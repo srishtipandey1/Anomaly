@@ -1,11 +1,11 @@
 # Probes: undocumented TTS behavior
 
 Run (UTC): 20261225T062557Z. Model: sarvam-latest-tts. Speaker: simran_hi_narration. Language: hi-IN.
-These are observations only. No item is called a bug until the user listens.
+These are observations only. No item is called a bug until confirmed by ear.
 
 ## 1. Three identical requests
 
-Text: `नमस्ते, आज मौसम बहुत अच्छा है।` (30 chars). Same payload, repeat numbers 1, 2, 3 bypass our cache.
+Text: `नमस्ते, आज मौसम बहुत अच्छा है।` (30 chars). Same payload, repeat numbers 1, 2, 3 bypass the cache.
 
 | repeat | status | request_id | warnings | audio bytes | audio sha256 |
 |---|---|---|---|---|---|

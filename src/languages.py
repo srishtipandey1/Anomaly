@@ -1,11 +1,11 @@
 """Stray bracket prefix across languages (suspect measurement).
 
-Step 1: translate the control Hindi sentence into 9 languages with Sarvam
+Step 1: translate the control Hindi sentence into target languages with Sarvam
 Translate (POST /translate, model sarvam-translate:v1).
 Step 2: for each language, call TTS with and without a leading "<", 3 repeats
 each, save the audio, and transcribe with Saaras in that language.
 Observations only. Translations are unreviewed. Nothing is called a bug until
-the user listens.
+confirmed by ear.
 """
 
 import argparse
@@ -36,7 +36,7 @@ SOURCE_LANG = "hi-IN"
 SENTENCE = "मुझे यह बिल्कुल पसंद नहीं है।"
 PREFIX = "<"
 REPEATS = 3
-# Clips the user confirmed by ear: (language_code, condition, repeat) -> what the user heard.
+# Clips confirmed by ear: (language_code, condition, repeat) -> what I heard.
 CONFIRMED_BY_EAR = {
     ("bn-IN", "bracket", 1): 'heard "less than" at the start (copy at data/raw/listen/bn-IN.wav)',
     ("pa-IN", "bracket", 1): 'heard "less than" at the start (copy at data/raw/listen/pa-IN.wav)',
@@ -55,7 +55,9 @@ LANGS = [
     {"code": "gu-IN", "name": "Gujarati", "speaker": "pooja_gu_conversational"},
     {"code": "kn-IN", "name": "Kannada", "speaker": "suchitra_kn_narration"},
     {"code": "ml-IN", "name": "Malayalam", "speaker": "simran_hi_narration",
-     "voice_note": "Hindi voice, chosen by the user; the docs allow it with language_code ml-IN and the model lists no Malayalam voice"},
+     "voice_note": "Hindi voice used with language_code ml-IN; the docs allow this pairing and the model lists no Malayalam voice"},
+    {"code": "od-IN", "name": "Odia", "speaker": "simran_hi_narration",
+     "voice_note": "Hindi voice used with language_code od-IN"},
     {"code": "mr-IN", "name": "Marathi", "speaker": "mrunal_mr_narration"},
     {"code": "pa-IN", "name": "Punjabi", "speaker": "harpreet_pa_narration"},
     {"code": "en-IN", "name": "English", "speaker": "simran_en_narration"},
@@ -464,30 +466,47 @@ def do_run(model_id, api_key, translations):
 
 def write_findings(run, model_id, translations):
     stamp = run["timestamp_utc"]
+    total_clips = sum(len(c["rows"]) for c in run["conditions"])
+    unheard_clips = total_clips - len(CONFIRMED_BY_EAR)
+    native = [l for l in LANGS if not l.get("voice_note")]
+    other = [l for l in LANGS if l.get("voice_note")]
+    other_names = ", ".join(l["name"] for l in other)
+    other_codes = ", ".join(l["code"] for l in other)
     lines = [
         "# Stray bracket prefix across languages (suspect)",
         "",
         f"Run (UTC): {stamp}. Model: sarvam-latest-tts. Prefix: `<`. Repeats per condition: {REPEATS}.",
         f"Source sentence ({SOURCE_LANG}): `{SENTENCE}`. Test input: `prefix + translated sentence`.",
         "",
-        "Status: SUSPECT for all clips except the three `<` clips the user listened to (bn-IN, pa-IN, en-IN, repeat 1). "
-        "Confirmed by ear for those clips only. Do not call the other clips a bug until the user listens.",
+        "Status: SUSPECT for all clips except the three `<` clips confirmed by ear (bn-IN, pa-IN, en-IN, repeat 1). "
+        "Confirmed for those clips only. The other clips are not called bugs until confirmed by ear.",
         "",
-        "## User listening note",
+        "## Listening notes",
         "",
-        "- The user listened to copies of the `<` repeat-1 clip for Bengali, Punjabi and English "
+        "- I listened to copies of the `<` repeat-1 clip for Bengali, Punjabi and English "
         "(data/raw/listen/bn-IN.wav, pa-IN.wav, en-IN.wav): all three say \"less than\" at the start.",
-        "- Confirmed by ear for those three clips only. The other 51 clips from this run were not listened to and stay suspects.",
+        f"- Confirmed by ear for those three clips only. The other {unheard_clips} clips from this run were not listened to and stay suspects.",
         "",
         "## Run history",
         "",
         "- First attempt (UTC 20261225T080333Z): 54 TTS calls, 1563 TTS input chars. "
         "42 clips (bn-IN, te-IN, gu-IN, kn-IN, mr-IN, pa-IN, en-IN) returned 200. "
         "12 calls returned 400: 6 for ta-IN and 6 for ml-IN (see Voice checks).",
-        f"- This report (UTC {stamp}): {run.get('new_tts_calls')} new TTS calls and "
-        f"{run.get('new_tts_chars')} new TTS input chars (ta-IN and ml-IN), then one Saaras call per clip. "
-        "The other 42 clips reuse the cached 200 responses from the first attempt.",
-        "- Total TTS calls sent for this finding: 66. Total TTS input chars: 1983.",
+        "- Second run (UTC 20261225T080804Z): 12 new TTS calls and 420 new TTS input chars (ta-IN and ml-IN), "
+        "then one Saaras call per clip. The other 42 clips reused cached 200 responses from the first attempt.",
+    ]
+    if stamp != "20261225T080804Z":
+        new_calls = run.get("new_tts_calls") or 0
+        new_chars = run.get("new_tts_chars") or 0
+        lines += [
+            f"- This report (UTC {stamp}): {new_calls} new TTS calls and "
+            f"{new_chars} new TTS input chars, then one Saaras call per clip. "
+            "Earlier clips reused cached 200 responses.",
+            f"- Total TTS calls sent for this finding: {66 + new_calls}. Total TTS input chars: {1983 + new_chars}.",
+        ]
+    else:
+        lines.append("- Total TTS calls sent for this finding: 66. Total TTS input chars: 1983.")
+    lines += [
         "",
         "## Translations (UNREVIEWED)",
         "",
@@ -525,9 +544,8 @@ def write_findings(run, model_id, translations):
         "Voices used in the clips below: " + ", ".join(
             f"{lang['code']} `{lang['speaker']}`" for lang in LANGS
         ) + ".",
-        "Malayalam is reported separately from the native-voice results: it used `simran_hi_narration`, a Hindi voice, "
-        "with `language_code` ml-IN. The docs accept ml-IN as a language code and do not require the voice to match "
-        "the language of the text; the API accepted this pairing (status 200).",
+        f"Non-native voices are reported separately from the native-voice results: {other_names} used "
+        f"`simran_hi_narration`, a Hindi voice, with `language_code` {other_codes}.",
         "",
         "## Method",
         "",
@@ -571,16 +589,15 @@ def write_findings(run, model_id, translations):
     native = [l for l in LANGS if not l.get("voice_note")]
     other = [l for l in LANGS if l.get("voice_note")]
     lines += [
-        "## Summary: native-voice results (8 languages)",
+        f"## Summary: native-voice results ({len(native)} languages)",
         "",
     ] + table_head + summary_rows(native)
     lines += [
         "",
-        "## Summary: non-native voice, reported separately (Malayalam)",
+        f"## Summary: non-native voice, reported separately ({other_names})",
         "",
-        "Malayalam used `simran_hi_narration`, a Hindi voice, with `language_code` ml-IN. "
-        "The docs accept ml-IN as a language code and do not require the voice to match the language of the text; "
-        "the API accepted the pairing (status 200). This result is reported separately from the native-voice results.",
+        f"{other_names} used `simran_hi_narration`, a Hindi voice, with `language_code` {other_codes}. "
+        "These results are reported separately from the native-voice results.",
         "",
     ] + table_head + summary_rows(other) + [
         "",
@@ -653,8 +670,8 @@ def write_findings(run, model_id, translations):
         "## Open questions",
         "",
         "- Translations are unreviewed. A wrong translation can affect the spoken text and the detector.",
-        "- The user confirmed three `<` clips by ear: bn-IN, pa-IN and en-IN, repeat 1, \"less than\" at the start. "
-        "The other 51 clips from this run were not listened to and stay suspects.",
+        "- I confirmed three `<` clips by ear: bn-IN, pa-IN and en-IN, repeat 1, \"less than\" at the start. "
+        f"The other {unheard_clips} clips from this run were not listened to and stay suspects.",
         "- Status codes, warnings and transcripts are real responses; audio files are in `data/raw/`.",
         "",
     ]

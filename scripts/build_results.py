@@ -232,7 +232,7 @@ def probes_html():
         ],
     ))
     parts.append(
-        f"<p>The malformed_tag clip is the clip the user confirmed by ear (heard \"less than\" at the start). "
+        f"<p>The malformed_tag clip is confirmed by ear (I heard \"less than\" at the start). "
         "The other tag clips were not listened to.</p>"
     )
 
@@ -274,9 +274,9 @@ def build():
         "</header>",
         '<section class="callout" id="confirmed">',
         "<h2>Confirmed by ear</h2>",
-        "<p>These five clips were confirmed by the user listening to them:</p>",
+        "<p>These five clips are confirmed by ear:</p>",
         '<div class="table-wrap"><table><thead><tr><th>Language</th><th>Input</th>'
-        "<th>TTS request_id</th><th>What the user heard</th></tr></thead><tbody>",
+        "<th>TTS request_id</th><th>What I heard</th></tr></thead><tbody>",
         f"<tr><td>Hindi</td><td>{c('<</angry>मुझे यह बिल्कुल पसंद नहीं है।')}</td>"
         f"<td>{c('20261225_469557d3-f70b-4655-8297-2e09d4837ab8')}</td>"
         "<td>The voice said \"less than\" at the start, before the sentence.</td></tr>",

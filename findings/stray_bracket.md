@@ -3,12 +3,12 @@
 Run (UTC): 20261225T063939Z. Model: sarvam-latest-tts. Speaker: simran_hi_narration. Language: hi-IN.
 Sentence: `मुझे यह बिल्कुल पसंद नहीं है।` (29 chars). Test input is `prefix + sentence`.
 
-Status: SUSPECT for all clips except the `<angry>>` clip the user listened to. Confirmed by ear for that clip only. Do not call the other clips a bug until the user listens.
+Status: SUSPECT for all clips except the `<angry>>` clip confirmed by ear. Confirmed for that clip only. The other clips are not called bugs until confirmed by ear.
 
-## User listening note
+## Listening notes
 
-- From PROBES.md, the user listened to the `<</angry>...` clip and heard "less than" at the start.
-- The user listened to one `<angry>>` clip (repeat number not recorded): the voice sounded angry and said "greater than" before the sentence. Confirmed by ear for that clip only.
+- From PROBES.md, I listened to the `<</angry>...` clip and heard "less than" at the start.
+- I listened to one `<angry>>` clip (repeat number not recorded): the voice sounded angry and said "greater than" before the sentence. Confirmed by ear for that clip only.
 
 ## Method
 
@@ -62,7 +62,7 @@ Warnings seen: `null`.
 
 Extra leading words: 5 of 5 clips (5 clips transcribed).
 Warnings seen: `null`.
-Listening check: the user confirmed one `<angry>>` clip by ear (repeat number not recorded): the voice sounded angry and said "greater than" before the sentence. Other repeats and other prefixes were not listened to.
+Listening check: confirmed by ear for one `<angry>>` clip (repeat number not recorded): the voice sounded angry and said "greater than" before the sentence. Other repeats and other prefixes were not listened to.
 
 | repeat | TTS request_id | warnings | transcript | extra leading words | STT request_id | audio |
 |---|---|---|---|---|---|---|
@@ -149,5 +149,5 @@ Extra leading word strings seen: `लेस देन`, `लेस दैन`.
 
 ## Open questions
 
-- The user confirmed one `<angry>>` clip by ear: angry voice and "greater than" before the sentence. The other 49 clips from this run were not listened to and stay suspects.
+- I confirmed one `<angry>>` clip by ear: angry voice and "greater than" before the sentence. The other 49 clips from this run were not listened to and stay suspects.
 - Status codes, warnings and transcripts are from real responses; audio files are in `data/raw/`.

@@ -3,7 +3,7 @@
 Runs each prefix 5 times, transcribes every clip with Saaras, then runs the
 shortest triggering prefix 20 times in total. Uses the probe cache scheme
 (rest payload + repeat) so an earlier identical request is reused.
-Observations only. Nothing is called a bug until the user listens.
+Observations only. Nothing is called a bug until confirmed by ear.
 """
 
 import argparse
@@ -247,11 +247,11 @@ def write_findings(run, model_id):
         f"Run (UTC): {stamp}. Model: sarvam-latest-tts. Speaker: {SPEAKER}. Language: {LANGUAGE}.",
         f"Sentence: `{SENTENCE}` ({len(SENTENCE)} chars). Test input is `prefix + sentence`.",
         "",
-        "Status: SUSPECT. The user has not confirmed this by ear yet. Do not call it a bug until then.",
+        "Status: SUSPECT. Not confirmed by ear yet. Do not call it a bug until then.",
         "",
-        "## User listening note",
+        "## Listening notes",
         "",
-        "- From PROBES.md, the user listened to the `<</angry>...` clip and heard \"less than\" at the start.",
+        "- From PROBES.md, I listened to the `<</angry>...` clip and heard \"less than\" at the start.",
         "",
         "## Method",
         "",
@@ -328,7 +328,7 @@ def write_findings(run, model_id):
     lines += [
         "## Open questions",
         "",
-        "- The user has not listened to any clip from this run. It stays a suspect until the user confirms by ear.",
+        "- No clip from this run has been listened to yet. It stays a suspect until confirmed by ear.",
         "- Status codes, warnings and transcripts are from real responses; audio files are in `data/raw/`.",
         "",
     ]
