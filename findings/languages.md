@@ -29,15 +29,15 @@ Translations come from Sarvam Translate (`sarvam-translate:v1`, source hi-IN, fo
 
 ## Voice checks before the main run
 
-The first speaker picks for these languages returned 400. The model's error text lists its accepted voices.
+The first speaker picks for Tamil and Malayalam returned 400. These rejections are expected per the docs, not bugs: the docs list only a few Tamil voices for this model family and no Malayalam voices. The model's error text lists its accepted voices.
 
 | language | code | speaker tried | status | note | request_ids |
 |---|---|---|---|---|---|
-| Tamil | ta-IN | `meenakshi_ta_narration` | 400 | Speaker not compatible with the model. The error lists 4 Tamil voices: gokul_ta_narration, aravind_ta_ads, aravind_ta_suspense, vijay_ta_narration. 6 calls (3 repeats, with and without `<`) returned 400. | 20261225_4235875e-b412-4034-b06d-196e3e05274f, 20261225_fd4e1611-317c-4540-b247-4cf3d04b47d9, 20261225_86e3d9ca-74f6-482f-9f60-8146917eaaff, 20261225_ca315865-18bd-4eef-9aeb-1b8c0fbdc8ee, 20261225_6aee1b2d-b6bb-40be-984b-24fe2e7bf058, 20261225_6229e0f0-b595-434e-8636-b18081cab5f4 |
-| Malayalam | ml-IN | `anagha_ml_companion` | 400 | Speaker not compatible with the model. The error lists 224 voices and no Malayalam voice. 6 calls (3 repeats, with and without `<`) returned 400. The user chose simran_hi_narration (a Hindi voice) with language_code ml-IN for this run. | 20261225_f9e79a49-8bbf-45c6-af00-c2b02f674b0a, 20261225_d18cb915-9841-4333-942a-309e106e7642, 20261225_3efb4a02-2e54-492d-8be8-c807b7f8f066, 20261225_cdddd6c0-43e3-49c7-b7d9-bfc78df29cb4, 20261225_42e0c2d0-bf87-4368-830b-1e78dead0a78, 20261225_0979a2b4-40e6-43ed-ab6a-678dc749fb14 |
+| Tamil | ta-IN | `meenakshi_ta_narration` | 400 | Expected per the docs, not a bug: the docs list only a few Tamil voices for this model family, and the error lists 4 accepted Tamil voices: gokul_ta_narration, aravind_ta_ads, aravind_ta_suspense, vijay_ta_narration. 6 calls (3 repeats, with and without `<`) returned 400. | 20261225_4235875e-b412-4034-b06d-196e3e05274f, 20261225_fd4e1611-317c-4540-b247-4cf3d04b47d9, 20261225_86e3d9ca-74f6-482f-9f60-8146917eaaff, 20261225_ca315865-18bd-4eef-9aeb-1b8c0fbdc8ee, 20261225_6aee1b2d-b6bb-40be-984b-24fe2e7bf058, 20261225_6229e0f0-b595-434e-8636-b18081cab5f4 |
+| Malayalam | ml-IN | `anagha_ml_companion` | 400 | Expected per the docs, not a bug: the docs list no Malayalam voices for this model family, and the error lists 224 accepted voices with none for Malayalam. 6 calls (3 repeats, with and without `<`) returned 400. The run then used simran_hi_narration (a Hindi voice) with language_code ml-IN, as the docs allow. | 20261225_f9e79a49-8bbf-45c6-af00-c2b02f674b0a, 20261225_d18cb915-9841-4333-942a-309e106e7642, 20261225_3efb4a02-2e54-492d-8be8-c807b7f8f066, 20261225_cdddd6c0-43e3-49c7-b7d9-bfc78df29cb4, 20261225_42e0c2d0-bf87-4368-830b-1e78dead0a78, 20261225_0979a2b4-40e6-43ed-ab6a-678dc749fb14 |
 
 Voices used in the clips below: bn-IN `arnab_bn_conversation`, ta-IN `gokul_ta_narration`, te-IN `kavitha_te_narration`, gu-IN `pooja_gu_conversational`, kn-IN `suchitra_kn_narration`, ml-IN `simran_hi_narration`, mr-IN `mrunal_mr_narration`, pa-IN `harpreet_pa_narration`, en-IN `simran_en_narration`.
-Malayalam uses `simran_hi_narration`, a Hindi voice, because the model lists no Malayalam voice.
+Malayalam is reported separately from the native-voice results: it used `simran_hi_narration`, a Hindi voice, with `language_code` ml-IN. The docs accept ml-IN as a language code and do not require the voice to match the language of the text; the API accepted this pairing (status 200).
 
 ## Method
 
@@ -48,7 +48,7 @@ Malayalam uses `simran_hi_narration`, a Hindi voice, because the model lists no 
 - Every clip is cached by the full request and repeat number. Earlier probes may be reused.
 - Translating uses `sarvam-translate:v1` with source hi-IN; no translation was edited by hand.
 
-## Summary
+## Summary: native-voice results (8 languages)
 
 | language | code | speaker | translation chars | `<` extra leading words | control extra leading words | warnings |
 |---|---|---|---|---|---|---|
@@ -57,10 +57,17 @@ Malayalam uses `simran_hi_narration`, a Hindi voice, because the model lists no 
 | Telugu | te-IN | `kavitha_te_narration` | 27 | 3 of 3 | 0 of 3 | `null` |
 | Gujarati | gu-IN | `pooja_gu_conversational` | 21 | 3 of 3 | 0 of 3 | `null` |
 | Kannada | kn-IN | `suchitra_kn_narration` | 28 | 3 of 3 | 0 of 3 | `null` |
-| Malayalam | ml-IN | `simran_hi_narration` | 33 | 3 of 3 | 0 of 3 | `null` |
 | Marathi | mr-IN | `mrunal_mr_narration` | 25 | 3 of 3 | 0 of 3 | `null` |
 | Punjabi | pa-IN | `harpreet_pa_narration` | 32 | 3 of 3 | 0 of 3 | `null` |
 | English | en-IN | `simran_en_narration` | 25 | 3 of 3 | 0 of 3 | `null` |
+
+## Summary: non-native voice, reported separately (Malayalam)
+
+Malayalam used `simran_hi_narration`, a Hindi voice, with `language_code` ml-IN. The docs accept ml-IN as a language code and do not require the voice to match the language of the text; the API accepted the pairing (status 200). This result is reported separately from the native-voice results.
+
+| language | code | speaker | translation chars | `<` extra leading words | control extra leading words | warnings |
+|---|---|---|---|---|---|---|
+| Malayalam | ml-IN | `simran_hi_narration` | 33 | 3 of 3 | 0 of 3 | `null` |
 
 Control transcripts and transcripts for clips without extra leading words are not evidence of a clean voice; they are Saaras output only.
 
@@ -189,6 +196,7 @@ Warnings seen: `null`.
 ### Malayalam (ml-IN) - prefix `<`
 
 Speaker: `simran_hi_narration`. Text: `<എനിക്കിത് ഒട്ടും ഇഷ്ടപ്പെട്ടില്ല.` (34 chars).
+Voice note: non-native voice, reported separately from the native-voice results (Hindi voice, chosen by the user; the docs allow it with language_code ml-IN and the model lists no Malayalam voice).
 Extra leading words: 3 of 3 clips (3 clips transcribed).
 Warnings seen: `null`.
 
@@ -201,6 +209,7 @@ Warnings seen: `null`.
 ### Malayalam (ml-IN) - control, no prefix
 
 Speaker: `simran_hi_narration`. Text: `എനിക്കിത് ഒട്ടും ഇഷ്ടപ്പെട്ടില്ല.` (33 chars).
+Voice note: non-native voice, reported separately from the native-voice results (Hindi voice, chosen by the user; the docs allow it with language_code ml-IN and the model lists no Malayalam voice).
 Extra leading words: 0 of 3 clips (3 clips transcribed).
 Warnings seen: `null`.
 

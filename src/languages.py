@@ -49,7 +49,7 @@ LANGS = [
     {"code": "gu-IN", "name": "Gujarati", "speaker": "pooja_gu_conversational"},
     {"code": "kn-IN", "name": "Kannada", "speaker": "suchitra_kn_narration"},
     {"code": "ml-IN", "name": "Malayalam", "speaker": "simran_hi_narration",
-     "voice_note": "Hindi voice, chosen by the user; the model lists no Malayalam voice"},
+     "voice_note": "Hindi voice, chosen by the user; the docs allow it with language_code ml-IN and the model lists no Malayalam voice"},
     {"code": "mr-IN", "name": "Marathi", "speaker": "mrunal_mr_narration"},
     {"code": "pa-IN", "name": "Punjabi", "speaker": "harpreet_pa_narration"},
     {"code": "en-IN", "name": "English", "speaker": "simran_en_narration"},
@@ -59,9 +59,9 @@ LANGS = [
 REJECTED_SPEAKERS = [
     {
         "code": "ta-IN", "name": "Tamil", "speaker": "meenakshi_ta_narration", "status_code": 400,
-        "note": "Speaker not compatible with the model. The error lists 4 Tamil voices: "
-                "gokul_ta_narration, aravind_ta_ads, aravind_ta_suspense, vijay_ta_narration. "
-                "6 calls (3 repeats, with and without `<`) returned 400.",
+        "note": "Expected per the docs, not a bug: the docs list only a few Tamil voices for this model family, "
+                "and the error lists 4 accepted Tamil voices: gokul_ta_narration, aravind_ta_ads, "
+                "aravind_ta_suspense, vijay_ta_narration. 6 calls (3 repeats, with and without `<`) returned 400.",
         "request_ids": [
             "20261225_4235875e-b412-4034-b06d-196e3e05274f",
             "20261225_fd4e1611-317c-4540-b247-4cf3d04b47d9",
@@ -73,9 +73,10 @@ REJECTED_SPEAKERS = [
     },
     {
         "code": "ml-IN", "name": "Malayalam", "speaker": "anagha_ml_companion", "status_code": 400,
-        "note": "Speaker not compatible with the model. The error lists 224 voices and no Malayalam "
-                "voice. 6 calls (3 repeats, with and without `<`) returned 400. The user chose "
-                "simran_hi_narration (a Hindi voice) with language_code ml-IN for this run.",
+        "note": "Expected per the docs, not a bug: the docs list no Malayalam voices for this model family, "
+                "and the error lists 224 accepted voices with none for Malayalam. 6 calls (3 repeats, "
+                "with and without `<`) returned 400. The run then used simran_hi_narration (a Hindi voice) "
+                "with language_code ml-IN, as the docs allow.",
         "request_ids": [
             "20261225_f9e79a49-8bbf-45c6-af00-c2b02f674b0a",
             "20261225_d18cb915-9841-4333-942a-309e106e7642",
@@ -494,7 +495,9 @@ def write_findings(run, model_id, translations):
         "",
         "## Voice checks before the main run",
         "",
-        "The first speaker picks for these languages returned 400. The model's error text lists its accepted voices.",
+        "The first speaker picks for Tamil and Malayalam returned 400. These rejections are expected per the docs, "
+        "not bugs: the docs list only a few Tamil voices for this model family and no Malayalam voices. "
+        "The model's error text lists its accepted voices.",
         "",
         "| language | code | speaker tried | status | note | request_ids |",
         "|---|---|---|---|---|---|",
@@ -509,7 +512,9 @@ def write_findings(run, model_id, translations):
         "Voices used in the clips below: " + ", ".join(
             f"{lang['code']} `{lang['speaker']}`" for lang in LANGS
         ) + ".",
-        "Malayalam uses `simran_hi_narration`, a Hindi voice, because the model lists no Malayalam voice.",
+        "Malayalam is reported separately from the native-voice results: it used `simran_hi_narration`, a Hindi voice, "
+        "with `language_code` ml-IN. The docs accept ml-IN as a language code and do not require the voice to match "
+        "the language of the text; the API accepted this pairing (status 200).",
         "",
         "## Method",
         "",
@@ -520,27 +525,46 @@ def write_findings(run, model_id, translations):
         "- Every clip is cached by the full request and repeat number. Earlier probes may be reused.",
         "- Translating uses `sarvam-translate:v1` with source hi-IN; no translation was edited by hand.",
         "",
-        "## Summary",
-        "",
+    ]
+    by_key = {(c["code"], c["condition"]): c for c in run["conditions"]}
+
+    def summary_rows(lang_list):
+        out = []
+        for lang in lang_list:
+            b = by_key[(lang["code"], "bracket")]
+            ctl = by_key[(lang["code"], "control")]
+            hb = sum(1 for r in b["rows"] if r["begins_with_extra"])
+            hc = sum(1 for r in ctl["rows"] if r["begins_with_extra"])
+            warns = sorted({
+                json.dumps(r["warnings"], ensure_ascii=False)
+                for r in b["rows"] + ctl["rows"]
+            })
+            out.append(
+                f"| {lang['name']} | {lang['code']} | `{lang['speaker']}` | {len(b['text']) - 1} | "
+                f"{hb} of {len(b['rows'])} | {hc} of {len(ctl['rows'])} | "
+                f"{', '.join(f'`{w}`' for w in warns)} |"
+            )
+        return out
+
+    table_head = [
         "| language | code | speaker | translation chars | `<` extra leading words | control extra leading words | warnings |",
         "|---|---|---|---|---|---|---|",
     ]
-    by_key = {(c["code"], c["condition"]): c for c in run["conditions"]}
-    for lang in LANGS:
-        b = by_key[(lang["code"], "bracket")]
-        ctl = by_key[(lang["code"], "control")]
-        hb = sum(1 for r in b["rows"] if r["begins_with_extra"])
-        hc = sum(1 for r in ctl["rows"] if r["begins_with_extra"])
-        warns = sorted({
-            json.dumps(r["warnings"], ensure_ascii=False)
-            for r in b["rows"] + ctl["rows"]
-        })
-        lines.append(
-            f"| {lang['name']} | {lang['code']} | `{lang['speaker']}` | {len(b['text']) - 1} | "
-            f"{hb} of {len(b['rows'])} | {hc} of {len(ctl['rows'])} | "
-            f"{', '.join(f'`{w}`' for w in warns)} |"
-        )
+    native = [l for l in LANGS if not l.get("voice_note")]
+    other = [l for l in LANGS if l.get("voice_note")]
     lines += [
+        "## Summary: native-voice results (8 languages)",
+        "",
+    ] + table_head + summary_rows(native)
+    lines += [
+        "",
+        "## Summary: non-native voice, reported separately (Malayalam)",
+        "",
+        "Malayalam used `simran_hi_narration`, a Hindi voice, with `language_code` ml-IN. "
+        "The docs accept ml-IN as a language code and do not require the voice to match the language of the text; "
+        "the API accepted the pairing (status 200). This result is reported separately from the native-voice results.",
+        "",
+    ] + table_head + summary_rows(other) + [
         "",
         "Control transcripts and transcripts for clips without extra leading words are not evidence of a clean voice; "
         "they are Saaras output only.",
@@ -554,10 +578,18 @@ def write_findings(run, model_id, translations):
         hits = sum(1 for r in rows if r["begins_with_extra"])
         ok = sum(1 for r in rows if r["status_code"] == 200 and r["transcript"] is not None)
         warns = sorted({json.dumps(r["warnings"], ensure_ascii=False) for r in rows})
+        voice_note = next((l.get("voice_note") for l in LANGS if l["code"] == cond["code"]), None)
         lines += [
             f"### {cond['name']} ({cond['code']}) - {kind}",
             "",
             f"Speaker: `{cond['speaker']}`. Text: `{cond['text']}` ({len(cond['text'])} chars).",
+        ]
+        if voice_note:
+            lines.append(
+                "Voice note: non-native voice, reported separately from the native-voice results "
+                f"({voice_note})."
+            )
+        lines += [
             f"Extra leading words: {hits} of {len(rows)} clips ({ok} clips transcribed).",
             f"Warnings seen: {', '.join(f'`{w}`' for w in warns)}.",
             "",
