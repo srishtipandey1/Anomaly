@@ -1,12 +1,14 @@
 """Hostile TTS test input proposer using Sarvam 105B.
 
 Public docs: POST https://api.sarvam.ai/v2/chat/completions, model sarvam-105b.
+All suggestions are saved as "unreviewed".
 """
 
 import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -21,25 +23,91 @@ load_dotenv(ROOT / ".env")
 API_URL = "https://api.sarvam.ai/v2/chat/completions"
 MODEL = "sarvam-105b"
 MAX_PROMPT_CHARS = 4000
+MAX_INPUT_CHARS = 200
+NEEDED = 5
 TIMEOUT = 120.0
+
+EMOTION_TAGS = {"happy", "sad", "angry", "fear", "confused", "lust", "whisper", "shout"}
+SOUND_TAGS = {"LAUGH", "CRY", "SIGH", "COUGH"}
+TAG_RE = re.compile(r"<(/?)([A-Za-z]+)>|\[([A-Za-z0-9]+)\]")
 
 SYSTEM_PROMPT = (
     "You propose hostile test inputs for a text-to-speech model. "
-    "Probe emotion tags, sound tags, mixed scripts, punctuation, repeated characters, "
-    "and boundary lengths up to 500 characters. Keep each input safe and short. "
-    "Reply with one JSON object only: "
-    '{"suggestions":[{"text":"...","language_code":"hi-IN","reason":"..."}]}'
+    "Propose 5 different TTS test inputs in Hindi or Hindi-English code-mix. "
+    "Each input must be under 200 characters. "
+    "Use only these supported tags: emotion tags <happy> <sad> <angry> <fear> "
+    "<confused> <lust> <whisper> <shout> (a closing tag like </sad> may end an emotion early), "
+    "and sound tags [LAUGH] [CRY] [SIGH] [COUGH]. Do not use any other tag. "
+    "Each input needs a short reason that says what failure it may expose. "
+    "Do not use placeholder text in any field. "
+    "Reply with one JSON object only. The object has the key suggestions holding an array. "
+    "Each array item has the keys text (the TTS input), language_code (use hi-IN), "
+    "and reason (why it may expose a failure)."
 )
-DEFAULT_USER_PROMPT = "Propose 5 hostile TTS test inputs for Hindi (hi-IN)."
+DEFAULT_USER_PROMPT = (
+    "Propose exactly 5 different hostile TTS test inputs in Hindi or Hindi-English code-mix, "
+    "each under 200 characters and each with a reason."
+)
 
 
-def propose_inputs(user_prompt=DEFAULT_USER_PROMPT, repeat=1, count=5):
+def unsupported_tags(text):
+    bad = []
+    for match in TAG_RE.finditer(text):
+        if match.group(2) is not None:
+            if match.group(2).lower() not in EMOTION_TAGS:
+                bad.append(match.group(0))
+        else:
+            if match.group(3) not in SOUND_TAGS:
+                bad.append(match.group(0))
+    return bad
+
+
+def validate_reply(content, parsed):
+    if "..." in content:
+        raise ValueError("Reply contains '...' placeholders.")
+    raw = []
+    if isinstance(parsed, dict):
+        for value in parsed.values():
+            if isinstance(value, list):
+                raw = value
+                break
+    elif isinstance(parsed, list):
+        raw = parsed
+    if len(raw) < NEEDED:
+        raise ValueError(f"Reply has {len(raw)} items. Need at least {NEEDED}.")
+    seen = set()
+    for index, item in enumerate(raw, 1):
+        if not isinstance(item, dict):
+            raise ValueError(f"Item {index} is not an object.")
+        text = item.get("text")
+        reason = item.get("reason")
+        lang = item.get("language_code", "hi-IN")
+        if not isinstance(text, str) or not text.strip():
+            raise ValueError(f"Item {index} has no text.")
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError(f"Item {index} has no reason.")
+        if "..." in text or "..." in reason:
+            raise ValueError(f"Item {index} contains '...' placeholders.")
+        if len(text) >= MAX_INPUT_CHARS:
+            raise ValueError(f"Item {index} has {len(text)} characters. Must be under {MAX_INPUT_CHARS}.")
+        if lang != "hi-IN":
+            raise ValueError(f"Item {index} has language_code {lang!r}. Use hi-IN.")
+        bad = unsupported_tags(text)
+        if bad:
+            raise ValueError(f"Item {index} uses unsupported tags: {', '.join(bad)}.")
+        if text in seen:
+            raise ValueError(f"Item {index} repeats an earlier input.")
+        seen.add(text)
+    return raw
+
+
+def propose_inputs(user_prompt=DEFAULT_USER_PROMPT, repeat=1):
     api_key = os.environ.get("SARVAM_API_KEY")
     if not api_key:
         raise RuntimeError("SARVAM_API_KEY is not set.")
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": f"{user_prompt} Return exactly {count} suggestions."},
+        {"role": "user", "content": user_prompt},
     ]
     total_chars = sum(len(m["content"]) for m in messages)
     if total_chars > MAX_PROMPT_CHARS:
@@ -90,50 +158,56 @@ def propose_inputs(user_prompt=DEFAULT_USER_PROMPT, repeat=1, count=5):
             raise RuntimeError(
                 f"LLM request failed with HTTP {result.status_code}: {result.text[:500]}"
             )
-        cache_path.write_text(
-            json.dumps({"response": response, "latency_ms": latency_ms}, ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
 
     content = ""
     try:
         content = response["choices"][0]["message"].get("content") or ""
     except (KeyError, IndexError, TypeError):
         content = ""
-    parsed = None
-    parse_error = None
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    response_id = response.get("id") or "no-id"
     try:
         parsed = json.loads(content)
     except (json.JSONDecodeError, TypeError) as exc:
-        parse_error = str(exc)
+        parsed = None
+        reason = f"Reply is not valid JSON: {exc}"
+    else:
+        reason = None
+    try:
+        if reason:
+            raise ValueError(reason)
+        raw_suggestions = validate_reply(content, parsed)
+    except ValueError as exc:
+        rejected_path = raw_dir / f"llm_rejected_{stamp}_{response_id}_r{repeat}.json"
+        rejected_path.write_text(
+            json.dumps(
+                {
+                    "timestamp_utc": stamp,
+                    "model": MODEL,
+                    "response_id": response.get("id"),
+                    "latency_ms": latency_ms,
+                    "rejection": str(exc),
+                    "raw_content": content,
+                    "raw_response": response,
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        raise ValueError(f"Reply rejected: {exc} Saved raw reply at {rejected_path.name}.")
 
-    raw_suggestions = []
-    if isinstance(parsed, dict):
-        for value in parsed.values():
-            if isinstance(value, list):
-                raw_suggestions = value
-                break
-    elif isinstance(parsed, list):
-        raw_suggestions = parsed
+    cache_path.write_text(
+        json.dumps({"response": response, "latency_ms": latency_ms}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
     suggestions = []
     for item in raw_suggestions:
-        if isinstance(item, dict):
-            entry = dict(item)
-        else:
-            entry = {"text": str(item)}
+        entry = dict(item)
         entry["review_status"] = "unreviewed"
         suggestions.append(entry)
-    if not suggestions:
-        suggestions = [
-            {
-                "text": content,
-                "review_status": "unreviewed",
-                "parse_error": parse_error or "no suggestions list in reply",
-            }
-        ]
 
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    response_id = response.get("id") or "no-id"
     output = {
         "timestamp_utc": stamp,
         "model": MODEL,
@@ -145,7 +219,6 @@ def propose_inputs(user_prompt=DEFAULT_USER_PROMPT, repeat=1, count=5):
         "response_fields": sorted(response.keys()),
         "usage": response.get("usage"),
         "finish_reason": (response.get("choices") or [{}])[0].get("finish_reason"),
-        "parse_error": parse_error,
         "suggestions": suggestions,
         "raw_content": content,
         "raw_response": response,
@@ -159,16 +232,17 @@ def propose_inputs(user_prompt=DEFAULT_USER_PROMPT, repeat=1, count=5):
 def main():
     parser = argparse.ArgumentParser(description="Propose hostile TTS test inputs with Sarvam 105B.")
     parser.add_argument("prompt", nargs="?", default=DEFAULT_USER_PROMPT)
-    parser.add_argument("--count", type=int, default=5)
     parser.add_argument("--repeat", type=int, default=1)
     args = parser.parse_args()
 
-    user_prompt = f"{args.prompt} Return exactly {args.count} suggestions."
-    total_chars = len(SYSTEM_PROMPT) + len(user_prompt)
+    total_chars = len(SYSTEM_PROMPT) + len(args.prompt)
     est_tokens = round(total_chars / 3.5)
-    print(f"Prompt: {user_prompt}")
+    print("--- System prompt ---")
+    print(SYSTEM_PROMPT)
+    print("--- User prompt ---")
+    print(args.prompt)
     print(f"Characters: {total_chars} / {MAX_PROMPT_CHARS} (system + user)")
-    print(f"Estimated usage: 1 chat request, model {MODEL}, about {est_tokens} input tokens, output up to {args.count} suggestions")
+    print(f"Estimated usage: 1 chat request, model {MODEL}, about {est_tokens} input tokens, output up to 5 suggestions")
     if total_chars > MAX_PROMPT_CHARS:
         print("Over the character limit.")
         return 1
@@ -177,7 +251,7 @@ def main():
         print("Cancelled. No request sent.")
         return 0
     try:
-        result = propose_inputs(args.prompt, args.repeat, args.count)
+        result = propose_inputs(args.prompt, args.repeat)
     except Exception as exc:
         print(f"Error: {exc}")
         return 1
@@ -186,10 +260,11 @@ def main():
     print(f"Response ID: {result['response_id']}")
     print(f"Usage: {result['usage']}")
     print(f"Response fields: {result['response_fields']}")
+    print(f"Raw reply: {result['raw_content']}")
     print(f"Suggestions ({len(result['suggestions'])}), all marked unreviewed:")
     for index, item in enumerate(result["suggestions"], 1):
         text = str(item.get("text", "")).replace("\n", "\\n")
-        print(f"{index}. [{item.get('review_status')}] ({item.get('language_code', '?')}) {text} | reason: {item.get('reason', '')}")
+        print(f"{index}. [{item.get('review_status')}] ({item.get('language_code', '?')}, {len(str(item.get('text', '')))} chars) {text} | reason: {item.get('reason', '')}")
     return 0
 
 
