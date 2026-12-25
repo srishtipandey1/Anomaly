@@ -36,6 +36,12 @@ SOURCE_LANG = "hi-IN"
 SENTENCE = "मुझे यह बिल्कुल पसंद नहीं है।"
 PREFIX = "<"
 REPEATS = 3
+# Clips the user confirmed by ear: (language_code, condition, repeat) -> what the user heard.
+CONFIRMED_BY_EAR = {
+    ("bn-IN", "bracket", 1): 'heard "less than" at the start (copy at data/raw/listen/bn-IN.wav)',
+    ("pa-IN", "bracket", 1): 'heard "less than" at the start (copy at data/raw/listen/pa-IN.wav)',
+    ("en-IN", "bracket", 1): 'heard "less than" at the start (copy at data/raw/listen/en-IN.wav)',
+}
 TIMEOUT = 90.0
 RAW_DIR = ROOT / "data" / "raw"
 CACHE_DIR = RAW_DIR / "cache"
@@ -464,7 +470,14 @@ def write_findings(run, model_id, translations):
         f"Run (UTC): {stamp}. Model: sarvam-latest-tts. Prefix: `<`. Repeats per condition: {REPEATS}.",
         f"Source sentence ({SOURCE_LANG}): `{SENTENCE}`. Test input: `prefix + translated sentence`.",
         "",
-        "Status: SUSPECT. The user has not listened to any clip from this run yet. Do not call it a bug until then.",
+        "Status: SUSPECT for all clips except the three `<` clips the user listened to (bn-IN, pa-IN, en-IN, repeat 1). "
+        "Confirmed by ear for those clips only. Do not call the other clips a bug until the user listens.",
+        "",
+        "## User listening note",
+        "",
+        "- The user listened to copies of the `<` repeat-1 clip for Bengali, Punjabi and English "
+        "(data/raw/listen/bn-IN.wav, pa-IN.wav, en-IN.wav): all three say \"less than\" at the start.",
+        "- Confirmed by ear for those three clips only. The other 51 clips from this run were not listened to and stay suspects.",
         "",
         "## Run history",
         "",
@@ -539,9 +552,14 @@ def write_findings(run, model_id, translations):
                 json.dumps(r["warnings"], ensure_ascii=False)
                 for r in b["rows"] + ctl["rows"]
             })
+            bracket_cell = f"{hb} of {len(b['rows'])}"
+            ear = [r["repeat"] for r in b["rows"]
+                   if (lang["code"], "bracket", r["repeat"]) in CONFIRMED_BY_EAR]
+            if ear:
+                bracket_cell += " (repeat " + ", ".join(str(rep) for rep in ear) + " confirmed by ear)"
             out.append(
                 f"| {lang['name']} | {lang['code']} | `{lang['speaker']}` | {len(b['text']) - 1} | "
-                f"{hb} of {len(b['rows'])} | {hc} of {len(ctl['rows'])} | "
+                f"{bracket_cell} | {hc} of {len(ctl['rows'])} | "
                 f"{', '.join(f'`{w}`' for w in warns)} |"
             )
         return out
@@ -592,6 +610,19 @@ def write_findings(run, model_id, translations):
         lines += [
             f"Extra leading words: {hits} of {len(rows)} clips ({ok} clips transcribed).",
             f"Warnings seen: {', '.join(f'`{w}`' for w in warns)}.",
+        ]
+        ear_rows = [r["repeat"] for r in rows
+                    if (cond["code"], cond["condition"], r["repeat"]) in CONFIRMED_BY_EAR]
+        if ear_rows:
+            heard = "; ".join(
+                f"repeat {rep}: {CONFIRMED_BY_EAR[(cond['code'], cond['condition'], rep)]}"
+                for rep in ear_rows
+            )
+            lines.append(
+                f"Listening check: confirmed by ear for this clip only ({heard}). "
+                "Other repeats and other clips were not listened to."
+            )
+        lines += [
             "",
             "| repeat | TTS request_id | warnings | transcript | extra leading words | STT request_id | audio |",
             "|---|---|---|---|---|---|---|",
@@ -622,7 +653,8 @@ def write_findings(run, model_id, translations):
         "## Open questions",
         "",
         "- Translations are unreviewed. A wrong translation can affect the spoken text and the detector.",
-        "- No clip from this run was listened to. All clips stay suspects until the user listens.",
+        "- The user confirmed three `<` clips by ear: bn-IN, pa-IN and en-IN, repeat 1, \"less than\" at the start. "
+        "The other 51 clips from this run were not listened to and stay suspects.",
         "- Status codes, warnings and transcripts are real responses; audio files are in `data/raw/`.",
         "",
     ]

@@ -253,6 +253,7 @@ def probes_html():
 
 
 def build():
+    en_prefix = c("<I don't like this at all.")
     parts = [
         "<!doctype html>",
         '<html lang="en">',
@@ -273,16 +274,27 @@ def build():
         "</header>",
         '<section class="callout" id="confirmed">',
         "<h2>Confirmed by ear</h2>",
-        "<p>Only these two clips were confirmed by the user listening to them:</p>",
-        '<div class="table-wrap"><table><thead><tr><th>Input (prefix + sentence)</th>'
+        "<p>These five clips were confirmed by the user listening to them:</p>",
+        '<div class="table-wrap"><table><thead><tr><th>Language</th><th>Input</th>'
         "<th>TTS request_id</th><th>What the user heard</th></tr></thead><tbody>",
-        f"<tr><td>{c('<</angry>मुझे यह बिल्कुल पसंद नहीं है।')}</td>"
+        f"<tr><td>Hindi</td><td>{c('<</angry>मुझे यह बिल्कुल पसंद नहीं है।')}</td>"
         f"<td>{c('20261225_469557d3-f70b-4655-8297-2e09d4837ab8')}</td>"
         "<td>The voice said \"less than\" at the start, before the sentence.</td></tr>",
-        f"<tr><td>{c('<angry>>मुझे यह बिल्कुल पसंद नहीं है।')} (one clip)</td>"
+        f"<tr><td>Hindi</td><td>{c('<angry>>मुझे यह बिल्कुल पसंद नहीं है।')} (one clip)</td>"
         "<td>Repeat number not recorded; all five <code>&lt;angry&gt;&gt;</code> request IDs are in the table below.</td>"
         "<td>The voice sounded angry and said \"greater than\" before the sentence.</td></tr>",
+        f"<tr><td>Bengali (bn-IN)</td><td>{c('<আমার এটা একটুও ভালো লাগছে না।')} (<code>&lt;</code>, repeat 1)</td>"
+        f"<td>{c('20261225_4f8f004f-2963-4525-9645-1119760c1169')}</td>"
+        "<td>The voice said \"less than\" at the start.</td></tr>",
+        f"<tr><td>Punjabi (pa-IN)</td><td>{c('<ਮੈਨੂੰ ਇਹ ਬਿਲਕੁਲ ਵੀ ਪਸੰਦ ਨਹੀਂ ਹੈ।')} (<code>&lt;</code>, repeat 1)</td>"
+        f"<td>{c('20261225_74ebc7f7-220a-4491-a7a9-e45df421927a')}</td>"
+        "<td>The voice said \"less than\" at the start.</td></tr>",
+        f"<tr><td>English (en-IN)</td><td>{en_prefix} (<code>&lt;</code>, repeat 1)</td>"
+        f"<td>{c('20261225_2e5fc978-9542-49ce-9c38-7c80bb7c8609')}</td>"
+        "<td>The voice said \"Less than\" at the start.</td></tr>",
         "</tbody></table></div>",
+        "<p>The Bengali, Punjabi and English clips are the <code>&lt;</code> repeat-1 clips for those languages. "
+        "Each one is confirmed for repeat 1 only.</p>",
         '<p class="note"><strong>All other results on this page are Saaras transcript results.</strong> '
         "A transcript result is a suspect, not a confirmed bug. Those clips were not listened to.</p>",
         "</section>",

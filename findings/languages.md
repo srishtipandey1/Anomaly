@@ -3,7 +3,12 @@
 Run (UTC): 20261225T080804Z. Model: sarvam-latest-tts. Prefix: `<`. Repeats per condition: 3.
 Source sentence (hi-IN): `मुझे यह बिल्कुल पसंद नहीं है।`. Test input: `prefix + translated sentence`.
 
-Status: SUSPECT. The user has not listened to any clip from this run yet. Do not call it a bug until then.
+Status: SUSPECT for all clips except the three `<` clips the user listened to (bn-IN, pa-IN, en-IN, repeat 1). Confirmed by ear for those clips only. Do not call the other clips a bug until the user listens.
+
+## User listening note
+
+- The user listened to copies of the `<` repeat-1 clip for Bengali, Punjabi and English (data/raw/listen/bn-IN.wav, pa-IN.wav, en-IN.wav): all three say "less than" at the start.
+- Confirmed by ear for those three clips only. The other 51 clips from this run were not listened to and stay suspects.
 
 ## Run history
 
@@ -52,14 +57,14 @@ Malayalam is reported separately from the native-voice results: it used `simran_
 
 | language | code | speaker | translation chars | `<` extra leading words | control extra leading words | warnings |
 |---|---|---|---|---|---|---|
-| Bengali | bn-IN | `arnab_bn_conversation` | 29 | 3 of 3 | 0 of 3 | `null` |
+| Bengali | bn-IN | `arnab_bn_conversation` | 29 | 3 of 3 (repeat 1 confirmed by ear) | 0 of 3 | `null` |
 | Tamil | ta-IN | `gokul_ta_narration` | 36 | 3 of 3 | 0 of 3 | `null` |
 | Telugu | te-IN | `kavitha_te_narration` | 27 | 3 of 3 | 0 of 3 | `null` |
 | Gujarati | gu-IN | `pooja_gu_conversational` | 21 | 3 of 3 | 0 of 3 | `null` |
 | Kannada | kn-IN | `suchitra_kn_narration` | 28 | 3 of 3 | 0 of 3 | `null` |
 | Marathi | mr-IN | `mrunal_mr_narration` | 25 | 3 of 3 | 0 of 3 | `null` |
-| Punjabi | pa-IN | `harpreet_pa_narration` | 32 | 3 of 3 | 0 of 3 | `null` |
-| English | en-IN | `simran_en_narration` | 25 | 3 of 3 | 0 of 3 | `null` |
+| Punjabi | pa-IN | `harpreet_pa_narration` | 32 | 3 of 3 (repeat 1 confirmed by ear) | 0 of 3 | `null` |
+| English | en-IN | `simran_en_narration` | 25 | 3 of 3 (repeat 1 confirmed by ear) | 0 of 3 | `null` |
 
 ## Summary: non-native voice, reported separately (Malayalam)
 
@@ -78,6 +83,7 @@ Control transcripts and transcripts for clips without extra leading words are no
 Speaker: `arnab_bn_conversation`. Text: `<আমার এটা একটুও ভালো লাগছে না।` (30 chars).
 Extra leading words: 3 of 3 clips (3 clips transcribed).
 Warnings seen: `null`.
+Listening check: confirmed by ear for this clip only (repeat 1: heard "less than" at the start (copy at data/raw/listen/bn-IN.wav)). Other repeats and other clips were not listened to.
 
 | repeat | TTS request_id | warnings | transcript | extra leading words | STT request_id | audio |
 |---|---|---|---|---|---|---|
@@ -248,6 +254,7 @@ Warnings seen: `null`.
 Speaker: `harpreet_pa_narration`. Text: `<ਮੈਨੂੰ ਇਹ ਬਿਲਕੁਲ ਵੀ ਪਸੰਦ ਨਹੀਂ ਹੈ।` (33 chars).
 Extra leading words: 3 of 3 clips (3 clips transcribed).
 Warnings seen: `null`.
+Listening check: confirmed by ear for this clip only (repeat 1: heard "less than" at the start (copy at data/raw/listen/pa-IN.wav)). Other repeats and other clips were not listened to.
 
 | repeat | TTS request_id | warnings | transcript | extra leading words | STT request_id | audio |
 |---|---|---|---|---|---|---|
@@ -272,6 +279,7 @@ Warnings seen: `null`.
 Speaker: `simran_en_narration`. Text: `<I don't like this at all.` (26 chars).
 Extra leading words: 3 of 3 clips (3 clips transcribed).
 Warnings seen: `null`.
+Listening check: confirmed by ear for this clip only (repeat 1: heard "less than" at the start (copy at data/raw/listen/en-IN.wav)). Other repeats and other clips were not listened to.
 
 | repeat | TTS request_id | warnings | transcript | extra leading words | STT request_id | audio |
 |---|---|---|---|---|---|---|
@@ -294,5 +302,5 @@ Warnings seen: `null`.
 ## Open questions
 
 - Translations are unreviewed. A wrong translation can affect the spoken text and the detector.
-- No clip from this run was listened to. All clips stay suspects until the user listens.
+- The user confirmed three `<` clips by ear: bn-IN, pa-IN and en-IN, repeat 1, "less than" at the start. The other 51 clips from this run were not listened to and stay suspects.
 - Status codes, warnings and transcripts are real responses; audio files are in `data/raw/`.

@@ -109,7 +109,7 @@ Run the leak check before a commit (the hooks also run it):
 
 Full tables with inputs, transcripts and request IDs: `docs/index.html`, `findings/stray_bracket.md`, `findings/languages.md`, `PROBES.md`.
 
-**Only two clips were confirmed by ear so far. All other results are Saaras transcript results and stay suspects until the user listens.**
+**Five clips were confirmed by ear so far: two Hindi clips and three language clips. All other results are Saaras transcript results and stay suspects until the user listens.**
 
 ### Stray bracket prefix, Hindi
 
@@ -155,9 +155,10 @@ Malayalam is reported separately, because it has no native voice: it used the Hi
 |---|---|---|---|---|---|
 | Malayalam | ml-IN | `simran_hi_narration` (Hindi voice) | `<എനിക്കിത് ഒട്ടും ഇഷ്ടപ്പെട്ടില്ല.` | 3 of 3 | 0 of 3 |
 
+Confirmed by ear: the `<` clip, repeat 1, for Bengali, Punjabi and English. The user heard "less than" at the start of each. Those three clips are confirmed for repeat 1 only; the other 51 clips from this run were not listened to and stay suspects.
+
 The first speaker picks for Tamil (`meenakshi_ta_narration`) and Malayalam (`anagha_ml_companion`) returned 400. This is expected per the docs, not a bug: the model's error lists 224 accepted voices, 4 of them Tamil and none Malayalam. The voices and request IDs are recorded in `findings/languages.md`.
 
-No clip from the language run was listened to yet.
 
 ### Probes
 
@@ -170,7 +171,7 @@ From `PROBES.md` (each case run once, Hindi, speaker `simran_hi_narration`):
 
 ## Limits
 
-- Two clips confirmed by ear (one `<</angry>`, one `<angry>>`). Everything else is a transcript result from Saaras and stays a suspect.
+- Five clips confirmed by ear: one `<</angry>` and one `<angry>>` in Hindi, and the `<` repeat-1 clips for Bengali, Punjabi and English. Everything else is a transcript result from Saaras and stays a suspect.
 - The detector is simple: extra words at the start of the transcript before the known sentence.
 - One Hindi sentence was used. The language test has one translated sentence per language and 3 repeats; in Hindi, `<` was run 20 times.
 - Translations are unreviewed. Malayalam used a Hindi voice.
