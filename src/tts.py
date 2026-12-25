@@ -173,7 +173,7 @@ def main():
     parser = argparse.ArgumentParser(description="Call Sarvam's latest TTS model.")
     parser.add_argument("text")
     parser.add_argument("--lang", default="hi-IN")
-    parser.add_argument("--speaker", required=True)
+    parser.add_argument("--speaker", default=None)
     parser.add_argument("--pace", type=float)
     parser.add_argument("--pitch", type=float)
     parser.add_argument("--loudness", type=float)
@@ -182,8 +182,15 @@ def main():
     parser.add_argument("--repeat", type=int, default=1)
     args = parser.parse_args()
 
+    if args.speaker is None:
+        if args.lang == "hi-IN":
+            args.speaker = "simran_hi_narration"
+        else:
+            print("Missing --speaker.")
+            return 1
     print(f"Text: {args.text}")
     print(f"Characters: {len(args.text)} / {MAX_CHARS}")
+    print(f"Speaker: {args.speaker} ({args.lang})")
     if len(args.text) > MAX_CHARS:
         print("Over the character limit.")
         return 1

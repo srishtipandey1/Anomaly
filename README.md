@@ -45,11 +45,31 @@ response by a hash of the request and repeat number, and saves audio plus
 latency, request ID and warnings under `data/raw/`.
 
 ```powershell
-.venv\Scripts\python.exe src/tts.py "नमस्ते" --lang hi-IN --speaker aparna_en_companion
+.venv\Scripts\python.exe src/tts.py "नमस्ते" --lang hi-IN --speaker simran_hi_narration
 ```
 
 The command prints the text and its character count and waits for `yes` before
-it calls the API.
+it calls the API. For `hi-IN`, the default speaker is `simran_hi_narration`.
+
+## Speech to text
+
+`src/stt.py` transcribes a clip with Saaras (`saaras:v4`). It uses the public
+REST endpoint `POST /speech-to-text` with multipart form data and checks the
+30 second audio limit.
+
+```powershell
+.venv\Scripts\python.exe src/stt.py data/raw/clip.wav --lang hi-IN --mode transcribe
+```
+
+## Test input generation
+
+`src/llm.py` asks Sarvam 105B (`sarvam-105b`) for hostile TTS test inputs via
+`POST /v2/chat/completions`. Every suggestion is saved with
+`review_status: unreviewed`.
+
+```powershell
+.venv\Scripts\python.exe src/llm.py
+```
 
 ## Rules
 
