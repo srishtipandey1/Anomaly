@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+docs/private/
+private/
+data/raw/
+.clinerules
+AGENT_PROMPTS.md
+WINNING_PLAYBOOK.md
+PROGRESS.md
