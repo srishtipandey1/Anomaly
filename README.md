@@ -67,7 +67,8 @@ Anomaly sends test text to the TTS model, transcribes the audio with Saaras spee
 | Warning summaries | `src/summary_llm.py` | Asks Sarvam 105B to turn raw warnings into plain-language sentences (unreviewed until read). |
 | Acoustic check | `scripts/acoustic_check.py` | Lightweight WAV duration/energy check on saved `[LAUGH]` clips. Output in `data/raw/acoustic_check.json` (ignored). |
 | Findings package | `scripts/build_findings_json.py` | Builds `findings.json` from the saved run data and applies the status rule (confirmed_by_ear / transcript_only / suspect). |
-| Results page | `docs/index.html` | Static page with the thesis, the measured findings, inputs, counts and request IDs. Built by `scripts/build_results.py`. No audio. |
+| Text checker | `scripts/checker.js` | Browser-only checker in `docs/index.html`. Highlights risky brackets and markup, shows matching evidence and request IDs, labels untested patterns "Not tested", and offers a cleaned copy with a copy button. Never removes a lone `<`. No API calls. Tests: `tests/test_checker.js`. |
+| Results page | `docs/index.html` | Static page with the text checker and the three strongest findings at the top, the thesis, and the measured findings with inputs, counts and request IDs. Long tables are collapsed. Built by `scripts/build_results.py`. No audio and no API calls. |
 
 Not built yet: fuzzer, 105B hunting agent, regression suite.
 
@@ -204,6 +205,12 @@ Rebuild the results page:
 .venv\Scripts\python.exe scripts\build_results.py
 ```
 
+Run the checker tests (Node; every pattern in `findings/typos.md`, no API calls):
+
+```powershell
+node tests\test_checker.js
+```
+
 Run the leak check:
 
 ```powershell
@@ -301,6 +308,7 @@ From `PROBES.md` (each case run once, Hindi, speaker `simran_hi_narration`):
 - Translations and the 105B expected speech are unreviewed. Malayalam and Odia used a Hindi voice.
 - The 10 adversarial inputs and the probes ran once each; no failure rate and no repeat rate. Adversarial items 2, 3 and 10 were heard by ear at repeat 1; the other 7 were not listened to. The acoustic check only measures duration and energy, not the sound type.
 - The fuzzer, 105B hunting agent and regression suite are not built yet.
+- The text checker in `docs/index.html` has 26 Node tests covering every pattern in `findings/typos.md`. Untested patterns are labeled "Not tested". The page was checked in a browser at desktop width; the phone layout was checked for horizontal overflow only, not viewed.
 - `data/raw/` (audio, cache) is local only, so audio paths in the documents are not in the repo.
 
 ## Products and languages used

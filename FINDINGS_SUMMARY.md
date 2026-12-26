@@ -49,4 +49,4 @@ Sarvam 105B proposed 10 plausible malformed inputs in 5 categories; 3 leaked in 
 - Expected speech from 105B and the 10 translations from Sarvam Translate were not reviewed by a person.
 - The acoustic check is a simple duration/energy heuristic; it does not identify the sound type.
 - The exact 500-character limit boundary and whether tags count in the limit were not tested.
-- `docs/index.html` was checked as HTML text only, not viewed in a browser.
+- `docs/index.html` text checker was exercised in a local browser at desktop width; phone layout was checked for horizontal overflow only, not viewed.

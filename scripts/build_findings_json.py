@@ -575,7 +575,8 @@ def main():
             "The LLM expected speech and the translations from Sarvam Translate were not reviewed by a person.",
             "The acoustic check is a simple energy/duration heuristic; the sound type (laugh, sigh) was not checked.",
             "The exact 500-character boundary and tag counting in the limit were not tested.",
-            "The results page was not viewed in a browser.",
+            "The results page text checker was exercised in a local browser at desktop width; the phone layout "
+            "was checked for horizontal overflow only, not viewed.",
         ],
         "sources": [
             "findings/stray_bracket.md", "findings/languages.md", "findings/typos.md",

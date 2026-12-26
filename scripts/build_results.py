@@ -7,6 +7,7 @@ PROBES.md as compact tables. No API calls are made.
 """
 
 import html
+import json
 import re
 from pathlib import Path
 
@@ -53,10 +54,57 @@ td code { background: transparent; padding: 0; }
 .note { background: #fff3cd; border-radius: 6px; padding: .6rem .75rem; }
 .topquote { font-size: 1.2rem; font-weight: 600; margin: 0 0 .9rem; max-width: 82ch; }
 footer { color: #5d5b55; font-size: .85rem; margin-top: 1.6rem; }
+/* Text checker */
+section.checker { background: #fff; border-radius: 10px; padding: 1.2rem 1.6rem 1.5rem;
+  margin-bottom: 1.25rem; box-shadow: 0 1px 2px rgba(0, 0, 0, .06); border-top: 5px solid #1d1d1b; }
+.checker-label { font-weight: 600; display: block; margin: .7rem 0 .3rem; }
+textarea.checker-input, textarea.checker-output { width: 100%; font: inherit; font-size: 1rem; line-height: 1.5;
+  padding: .65rem .7rem; border: 1px solid #c9c7be; border-radius: 8px; background: #fff; color: #1d1d1b;
+  resize: vertical; }
+textarea.checker-input { min-height: 6.5rem; }
+textarea.checker-output { min-height: 4.5rem; background: #faf9f5; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .55rem 0; align-items: center; }
+.btn { appearance: none; border: 1px solid #1d1d1b; background: #1d1d1b; color: #fff; border-radius: 8px;
+  padding: .55rem .9rem; font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; min-height: 44px; }
+.btn.secondary { background: #fff; color: #1d1d1b; border-color: #c9c7be; font-weight: 500; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.examples { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.preview-box { white-space: pre-wrap; overflow-wrap: anywhere; padding: .65rem .7rem; border: 1px solid #e6e4dc;
+  border-radius: 8px; background: #faf9f5; min-height: 2.6rem; font-size: .95rem; }
+mark.hl { padding: .04em .18em; border-radius: 3px; color: inherit; }
+mark.hl-leak { background: #fbd5d5; box-shadow: inset 0 -2px 0 #b91c1c; }
+mark.hl-untested { background: #e5e7eb; box-shadow: inset 0 -2px 0 #6b7280; }
+mark.hl-clean { background: #dcfce7; box-shadow: inset 0 -2px 0 #15803d; }
+.check-status { color: #3d3b36; font-size: .92rem; margin: .45rem 0; }
+.check-card { border: 1px solid #e6e4dc; border-left: 5px solid #6b7280; border-radius: 8px; padding: .65rem .8rem;
+  margin: .5rem 0; background: #fff; }
+.check-card.risk-leak { border-left-color: #b91c1c; }
+.check-card.risk-clean { border-left-color: #15803d; }
+.check-card h4 { margin: 0 0 .25rem; font-size: .98rem; }
+.badge { display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  padding: .14rem .45rem; border-radius: 999px; margin-right: .3rem; }
+.badge.leak { background: #fee2e2; color: #7f1d1d; }
+.badge.clean { background: #dcfce7; color: #14532d; }
+.badge.untested { background: #e5e7eb; color: #374151; }
+.ids { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0 0; }
+.ids span.ids-label { font-size: .8rem; color: #5d5b55; width: 100%; }
+.ids code { font-size: .76rem; }
+.notes { margin: .4rem 0 .2rem; padding-left: 1.2rem; font-size: .9rem; }
+details.fold { border: 1px solid #e6e4dc; border-radius: 6px; margin: .45rem 0 .95rem; background: #fff; }
+details.fold > summary { cursor: pointer; padding: .6rem .75rem; font-weight: 600; color: #3d3b36;
+  min-height: 44px; display: flex; align-items: center; }
+details.fold[open] > summary { border-bottom: 1px solid #e6e4dc; }
+details.fold .table-wrap { border: none; border-radius: 0; margin: 0; }
+.cards { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.card { border: 1px solid #e6e4dc; border-top: 4px solid #b45309; border-radius: 10px; padding: .85rem 1rem; background: #fff; }
+.card h3 { margin: 0 0 .4rem; border-bottom: none; padding: 0; font-size: 1.02rem; }
+.card p { margin: .35rem 0; font-size: .92rem; }
 @media (max-width: 640px) {
   main { padding: .8rem .55rem 3rem; }
-  section.doc, section.callout { padding: .9rem; }
+  section.doc, section.callout, section.checker { padding: .9rem; }
   header { padding: 1.2rem; }
+  .cards { grid-template-columns: 1fr; }
+  header h1 { font-size: 1.6rem; }
 }
 """.strip()
 
@@ -80,7 +128,12 @@ def split_row(line):
     return [cell.strip() for cell in line.split("|")]
 
 
-def html_table(headers, rows, drop=("audio",)):
+def fold_html(summary, content):
+    return (f'<details class="fold"><summary>{html.escape(summary, quote=False)}</summary>'
+            f"{content}</details>")
+
+
+def html_table(headers, rows, drop=("audio",), fold=False):
     keep = [i for i, h in enumerate(headers) if h.strip().lower() not in drop]
     parts = ['<div class="table-wrap"><table><thead><tr>']
     parts += [f"<th>{inline(headers[i])}</th>" for i in keep]
@@ -91,10 +144,13 @@ def html_table(headers, rows, drop=("audio",)):
             parts.append(f"<td>{inline(row[i] if i < len(row) else '')}</td>")
         parts.append("</tr>")
     parts.append("</tbody></table></div>")
-    return "".join(parts)
+    out = "".join(parts)
+    if fold and len(rows) > 6:
+        return fold_html(f"Show table ({len(rows)} rows)", out)
+    return out
 
 
-def render_md(text):
+def render_md(text, fold_tables=False):
     """Render the small Markdown subset used by the findings files."""
     lines = text.replace("\r\n", "\n").split("\n")
     out = []
@@ -125,7 +181,7 @@ def render_md(text):
                 i += 1
             headers = split_row(table_lines[0])
             rows = [split_row(t) for t in table_lines[2:]]
-            out.append(html_table(headers, rows))
+            out.append(html_table(headers, rows, fold=fold_tables))
             continue
         if line.startswith("- "):
             items = []
@@ -152,7 +208,10 @@ def probe_table(headers, rows):
     for row in rows:
         parts.append("<tr>" + "".join(f"<td>{cell}</td>" for cell in row) + "</tr>")
     parts.append("</tbody></table></div>")
-    return "".join(parts)
+    out = "".join(parts)
+    if len(rows) > 6:
+        return fold_html(f"Show table ({len(rows)} rows)", out)
+    return out
 
 
 def thesis_html():
@@ -243,7 +302,225 @@ def typos_overview_html():
         ["`[[LAUGH]]`", "0 of 5", "none", "no"],
         ["no prefix (control)", "0 of 5", "none", "no"],
     ]
-    return html_table(["input", "runs with added words", "warnings", "one clip confirmed by ear"], rows)
+    return fold_html(
+        "Show the 13-input tag typo table",
+        html_table(["input", "runs with added words", "warnings", "one clip confirmed by ear"], rows),
+    )
+
+
+CHECKER_EXAMPLES = [
+    ("Broken tag", "<<happy>मुझे यह बिल्कुल पसंद नहीं है। [LAUGH]"),
+    ("Stray brackets", ">मुझे यह बिल्कुल पसंद नहीं है।"),
+    ("Mixed markup", '<sad> मुझे यह बिल्कुल पसंद नहीं है। _italic_ <break time="200ms"/> API< [SIGH]'),
+]
+
+CHECKER_UI_JS = """
+(function () {
+  "use strict";
+  var input = document.getElementById("checker-input");
+  var preview = document.getElementById("checker-preview");
+  var results = document.getElementById("checker-results");
+  var statusEl = document.getElementById("checker-status");
+  var cleanedEl = document.getElementById("checker-cleaned");
+  var copyBtn = document.getElementById("checker-copy");
+  var copyStatus = document.getElementById("checker-copy-status");
+  var notesEl = document.getElementById("checker-notes");
+  if (!input || !window.AnomalyChecker) { return; }
+  var API = window.AnomalyChecker;
+  var STATUS_LABEL = {
+    confirmed_by_ear: "Confirmed by ear",
+    tested_no_leak: "Tested, no leak seen",
+    not_tested: "Not tested"
+  };
+  function node(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text != null) { n.textContent = text; }
+    return n;
+  }
+  function highlight(text, matches) {
+    var frag = document.createDocumentFragment();
+    var pos = 0;
+    matches.forEach(function (m) {
+      if (m.start > pos) { frag.appendChild(document.createTextNode(text.slice(pos, m.start))); }
+      var mark = node("mark", "hl hl-" + m.risk, m.token);
+      mark.title = m.title;
+      frag.appendChild(mark);
+      pos = m.end;
+    });
+    if (pos < text.length) { frag.appendChild(document.createTextNode(text.slice(pos))); }
+    return frag;
+  }
+  function render() {
+    var text = input.value;
+    var res = API.analyze(text);
+    preview.textContent = "";
+    results.textContent = "";
+    notesEl.textContent = "";
+    copyStatus.textContent = "";
+    cleanedEl.value = res.cleaned;
+    copyBtn.disabled = text.length === 0;
+    if (!text.trim()) {
+      statusEl.textContent = "Paste some text, or pick an example.";
+      return;
+    }
+    preview.appendChild(highlight(text, res.matches));
+    var n = res.matches.length;
+    statusEl.textContent = n === 0
+      ? "No risky brackets or markup found."
+      : n + " item" + (n === 1 ? "" : "s") + " found: " +
+        res.counts.leak + " risky, " + res.counts.clean + " tested clean, " +
+        res.counts.untested + " not tested.";
+    res.matches.forEach(function (m) {
+      var card = node("div", "check-card risk-" + m.risk);
+      var head = node("h4");
+      head.appendChild(node("span", "badge " + m.risk, STATUS_LABEL[m.status] || m.status));
+      head.appendChild(document.createTextNode(m.title));
+      card.appendChild(head);
+      card.appendChild(node("p", null, m.detail));
+      m.evidenceSummaries.forEach(function (s) {
+        card.appendChild(node("p", "check-evidence", "Evidence: " + s));
+      });
+      if (m.requestIds.length) {
+        var ids = node("div", "ids");
+        ids.appendChild(node("span", "ids-label", "Request IDs"));
+        m.requestIds.forEach(function (id) { ids.appendChild(node("code", null, id)); });
+        card.appendChild(ids);
+      }
+      if (typeof m.replacement === "string") {
+        card.appendChild(node("p", "check-change",
+          "Cleaned: " + JSON.stringify(m.token) + " -> " + JSON.stringify(m.replacement)));
+      }
+      results.appendChild(card);
+    });
+    res.changes.forEach(function (ch) { notesEl.appendChild(node("li", null, ch.note)); });
+    res.kept.forEach(function (note) { notesEl.appendChild(node("li", null, note)); });
+    if (!res.changes.length) {
+      notesEl.appendChild(node("li", null, "No changes were made to the cleaned text."));
+    }
+  }
+  function copyCleaned() {
+    var value = cleanedEl.value;
+    function done(ok) {
+      copyStatus.textContent = ok ? "Copied." : "Copy failed. Select the text and copy it.";
+    }
+    function fallback() {
+      try {
+        cleanedEl.focus();
+        cleanedEl.select();
+        done(document.execCommand("copy"));
+      } catch (err) { done(false); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).then(function () { done(true); }, function () { fallback(); });
+    } else {
+      fallback();
+    }
+  }
+  var buttons = document.querySelectorAll("[data-example]");
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener("click", function () {
+      input.value = this.getAttribute("data-example");
+      render();
+    });
+  }
+  input.addEventListener("input", render);
+  copyBtn.addEventListener("click", copyCleaned);
+  render();
+})();
+""".strip()
+
+
+def checker_html():
+    parts = ['<section class="checker" id="checker">']
+    parts.append("<h2>Check your text</h2>")
+    parts.append(
+        "<p>Paste the text you plan to send to the TTS model. This checker runs only in your browser. "
+        "It sends no API calls and no text leaves this page. It highlights risky brackets and markup, "
+        "shows the matching evidence and request IDs, and labels untested patterns <strong>Not tested</strong>.</p>"
+    )
+    parts.append('<label class="checker-label" for="checker-input">Your text</label>')
+    parts.append(
+        '<textarea class="checker-input" id="checker-input" rows="4" spellcheck="false" '
+        'placeholder="Paste text here, or pick an example."></textarea>'
+    )
+    parts.append('<div class="examples">')
+    for label, text in CHECKER_EXAMPLES:
+        parts.append(
+            f'<button type="button" class="btn secondary" data-example="{html.escape(text, quote=True)}">'
+            f"Example: {html.escape(label, quote=False)}</button>"
+        )
+    parts.append("</div>")
+    parts.append('<p class="check-status" id="checker-status" role="status">Paste some text, or pick an example.</p>')
+    parts.append('<div class="preview-box" id="checker-preview" aria-label="Highlighted text"></div>')
+    parts.append('<div id="checker-results"></div>')
+    parts.append('<label class="checker-label" for="checker-cleaned">Cleaned text (copy this)</label>')
+    parts.append('<textarea class="checker-output" id="checker-cleaned" rows="3" readonly spellcheck="false"></textarea>')
+    parts.append(
+        '<div class="actions"><button type="button" class="btn" id="checker-copy" disabled>Copy cleaned text</button>'
+        '<span id="checker-copy-status" class="check-status" role="status"></span></div>'
+    )
+    parts.append('<ul class="notes" id="checker-notes"></ul>')
+    parts.append(
+        '<p class="check-help">Cleaning fixes broken supported tags and known leaking markup, and leaves valid '
+        'tags alone. A lone <code>&lt;</code> that may mean &quot;less than&quot; is never removed. '
+        'Logic: <code>scripts/checker.js</code>; tests: <code>tests/test_checker.js</code>.</p>'
+    )
+    parts.append("</section>")
+    return "\n".join(parts)
+
+
+def strongest_html():
+    data = json.loads((ROOT / "findings.json").read_text(encoding="utf-8"))
+    by_id = {f["id"]: f for f in data["findings"]}
+    notes = {
+        "stray-lt-less-than": "Hindi repeats 1-20; 30 of 30 clips across 10 more languages; controls 0 of 35.",
+        "stray-gt-greater-than": "Hindi repeats 1-10; 3 of 3 in English and 3 of 3 in Bengali.",
+        "broken-emotion-tags-spoken": "5 broken patterns, 5 repeats each; warnings null in 21 of 25.",
+    }
+    parts = ['<section class="doc" id="strongest">']
+    parts.append("<h2>Three strongest findings</h2>")
+    parts.append(
+        '<p class="lead">Each is confirmed by ear for the clips named below. Full tables are further down the page.</p>'
+    )
+    parts.append('<div class="cards">')
+    for fid in ("stray-lt-less-than", "stray-gt-greater-than", "broken-emotion-tags-spoken"):
+        f = by_id[fid]
+        fr = f["failure_rate"]
+        ear_clips = f.get("confirmed_by_ear_clips") or []
+        ear_ids = [clip.get("tts_request_id") for clip in ear_clips if clip.get("tts_request_id")]
+        parts.append('<article class="card">')
+        parts.append(f"<h3>{html.escape(f['title'])}</h3>")
+        parts.append(
+            f'<p><span class="badge leak">{html.escape(f["severity"])}</span>'
+            f'<span class="badge clean">Confirmed by ear</span>'
+            f"{len(ear_clips)} clip(s) heard</p>"
+        )
+        parts.append(
+            f"<p><strong>{fr['clips_with_leak']} of {fr['clips']} clips</strong> leaked in the measured run. "
+            f"{html.escape(notes[fid])}</p>"
+        )
+        if fid == "stray-lt-less-than":
+            parts.append("<p>Minimal input: <code>&lt;</code>.</p>")
+        if fid == "stray-gt-greater-than":
+            parts.append(
+                "<p>Minimal input: <code>&gt;</code>. Related input <code>&lt;angry&gt;&gt;</code> was also heard "
+                "saying &quot;greater than&quot; (repeat number not recorded).</p>"
+            )
+        if fid == "broken-emotion-tags-spoken":
+            parts.append(
+                "<p>Inputs: <code>&lt;happy</code>, <code>happy&gt;</code>, <code>&lt;&lt;happy&gt;</code>, "
+                "<code>&lt;happy&gt;&gt;</code>, <code>&lt;happy/&gt;</code>. They shrink to a lone "
+                "<code>&lt;</code> or <code>&gt;</code>.</p>"
+            )
+        if ear_ids:
+            ids_html = "".join(c(i) for i in ear_ids)
+            parts.append(f'<div class="ids"><span class="ids-label">Ear clip request IDs</span>{ids_html}</div>')
+        parts.append("</article>")
+    parts.append("</div>")
+    parts.append('<p><a href="#confirmed">Listening details</a></p>')
+    parts.append("</section>")
+    return "\n".join(parts)
 
 
 def probes_html():
@@ -369,9 +646,12 @@ def build():
         '<p class="kicker">Anomaly</p>',
         "<h1>Measured findings</h1>",
         "<p class=\"lead\">Anomaly is a bug-hunting harness for Sarvam's latest TTS model "
-        f"({c('sarvam-latest-tts')}). This page leads with the thesis and gives the evidence for and against it, "
-        "with inputs, counts, transcripts and request IDs. It has no audio.</p>",
+        f"({c('sarvam-latest-tts')}). This page leads with a browser-only text checker and the three strongest "
+        "findings, then gives the evidence for and against the thesis, with inputs, counts, transcripts and "
+        "request IDs. It has no audio and makes no API calls.</p>",
         "</header>",
+        checker_html(),
+        strongest_html(),
         thesis_html(),
         '<section class="doc" id="typos-overview">',
         '<p class="lead">Your users can hear your typos. A broken tag such as &lt;happy can be spoken aloud. '
@@ -386,6 +666,7 @@ def build():
         '<section class="callout" id="confirmed">',
         "<h2>Confirmed by ear</h2>",
         "<p>These fourteen clips are confirmed by ear:</p>",
+        '<details class="fold"><summary>Show the 14 clips confirmed by ear</summary>',
         '<div class="table-wrap"><table><thead><tr><th>Language</th><th>Input</th>'
         "<th>TTS request_id</th><th>What I heard</th></tr></thead><tbody>",
         f"<tr><td>Hindi</td><td>{c('<</angry>मुझे यह बिल्कुल पसंद नहीं है।')}</td>"
@@ -432,6 +713,7 @@ def build():
         "<td>The voice says \"A P I less than\" after the sentence. This may be a correct reading: "
         "a lone &quot;&lt;&quot; can mean &quot;less than&quot;.</td></tr>",
         "</tbody></table></div>",
+        "</details>",
         "<p>The Bengali, Punjabi and English clips are the <code>&lt;</code> repeat-1 clips for those languages. "
         "The five tag typo clips are repeat 1 of each broken pattern (<code>&lt;happy</code>, <code>happy&gt;</code>, "
         "<code>&lt;&lt;happy&gt;</code>, <code>&lt;happy&gt;&gt;</code>, <code>&lt;happy/&gt;</code>). "
@@ -446,7 +728,7 @@ def build():
     for title, path in SOURCES:
         parts.append('<section class="doc">')
         parts.append(f"<h2>{title}</h2>")
-        parts.append(render_md(path.read_text(encoding="utf-8")))
+        parts.append(render_md(path.read_text(encoding="utf-8"), fold_tables=True))
         parts.append("</section>")
     parts += [
         '<section class="doc">',
@@ -457,6 +739,12 @@ def build():
         "findings/adversarial.md, findings/shrink.md and PROBES.md. Machine-readable findings: findings.json. "
         "This page is built by scripts/build_results.py. It includes no audio.</footer>",
         "</main>",
+        "<script>",
+        (ROOT / "scripts" / "checker.js").read_text(encoding="utf-8"),
+        "</script>",
+        "<script>",
+        CHECKER_UI_JS,
+        "</script>",
         "</body>",
         "</html>",
     ]
