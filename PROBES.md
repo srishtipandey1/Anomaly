@@ -1,7 +1,7 @@
 # Probes: undocumented TTS behavior
 
 Run (UTC): 20261225T062557Z. Model: sarvam-latest-tts. Speaker: simran_hi_narration. Language: hi-IN.
-These are observations only. No item is called a bug until confirmed by ear.
+These are observations only. No item is called a bug until a person confirms it by ear. A Saaras transcript result is transcript only.
 
 ## 1. Three identical requests
 

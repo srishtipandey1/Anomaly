@@ -277,21 +277,22 @@ def write_findings(run, model_id):
         for r in item["rows"]:
             recompute_row(r)
     lines = [
-        "# Shrinking and failure rates (suspect records, round-trip STT proof)",
+        "# Shrinking and failure rates (suspect records, transcript only)",
         "",
         f"Run (UTC): {run['timestamp_utc']}. Model: sarvam-latest-tts. Hindi speaker: {SPEAKER}. "
         f"Sentence: `{SENTENCE}`.",
         "",
         "Status: every record is a SUSPECT produced by the detector. The repeat-1 triggers were confirmed by ear "
-        "earlier. Round-trip STT proof here means Saaras transcribes the markup literal as speech.",
+        "earlier. Results marked as a leak here are transcript only: Saaras transcribes the markup literal as "
+        "speech, and no person listened to the clip.",
         "",
         "## Method",
         "",
         "- Shrinker: start from a trigger prefix confirmed by ear, remove one character at a time, keep the "
-        "removal when round-trip leakage is still present, stop when no single removal leaks. At most "
+        "removal when transcript-only leakage is still present, stop when no single removal leaks. At most "
         f"{MAX_SHRINK_STEPS} calls per trigger.",
         "- Minimal input: repeat it 10 times in Hindi (`repeat` 1-10, cache keys include the repeat number). "
-        "Failure rate = clips with round-trip leakage / clips, 95% Wilson interval.",
+        "Failure rate = clips with transcript-only leakage / clips, 95% Wilson interval.",
         "- Cross-language: a minimal input not already tested in `findings/languages.md` runs 3 times in English "
         "and Bengali with the same translated sentences and speakers as `findings/languages.md`.",
         "- Detector: `roundtrip_leak` (`src/detectors.py`). Added words = transcript words not in the sentence; "
@@ -409,7 +410,8 @@ def write_findings(run, model_id):
         "## Open questions",
         "",
         "- No new clip from this run was listened to; the triggers themselves were confirmed by ear at repeat 1.",
-        "- A leak on a shorter candidate is a round-trip STT result only.",
+        "- A leak on a shorter candidate is transcript only (Saaras wrote the markup literal); no person "
+        "listened to it.",
         "- The greedy shrinker removes one character at a time and can stop at a longer local minimum (for "
         "example `app>` or `gy>`); the shorter measured prefix (`<` or `>`) is reported as the minimal input.",
         "- Status codes, warnings and transcripts are real responses; audio is in `data/raw/`.",

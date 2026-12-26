@@ -9,7 +9,7 @@ derived from the documented tag grammar:
   acronym_bracket - an acronym followed by a stray bracket (SQL], API<)
 
 Then one REST TTS call and one Saaras transcription per input. Every record is
-a suspect record. A round-trip STT proof (Saaras transcribes the literal markup
+a suspect record. A transcript-only result (Saaras transcribes the literal markup
 as speech) is recorded, but the status stays "suspect" until packaging applies
 the explicit proof rule. Audio stays in data/raw (ignored).
 """
@@ -311,8 +311,9 @@ def write_findings(run, model_id):
         "sentence without markup; it is unreviewed, so a transcript difference is a suspect, not a bug.",
         "- Each input: one REST TTS call (repeat 1), then one Saaras (saaras:v4, hi-IN, mode transcribe) call.",
         "- Detector `roundtrip_leak` (`src/detectors.py`): match expected speech words in order inside the "
-        "transcript. Any other transcript word is an added word. A round-trip STT proof is recorded when the "
-        "transcript contains the spoken name of a markup character that exists in the input (for example "
+        "transcript. Any other transcript word is an added word. A transcript-only result (proof roundtrip_stt) "
+        "is recorded when the transcript contains the spoken name of a markup character that exists in the "
+        "input (for example "
         "'<' heard as 'less' / 'लेस', '_' heard as 'underscore' / 'अंडरस्कोर'). Expected speech comes from the "
         "LLM; for Hinglish it is Romanized while Saaras writes Devanagari, so a transcript difference there can "
         "be only a script difference. The proof is the spoken literal, not the difference.",
@@ -320,7 +321,7 @@ def write_findings(run, model_id):
         "",
         "## Summary",
         "",
-        "| category | inputs run | status 200 | warnings null | transcript differs from expected | round-trip STT proof | status |",
+        "| category | inputs run | status 200 | warnings null | transcript differs from expected | transcript-only proof | status |",
         "|---|---|---|---|---|---|---|",
     ]
     for name, _note in CATEGORIES:

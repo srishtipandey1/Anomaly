@@ -2,8 +2,8 @@
   "project": "Anomaly",
   "thesis": "The model's tag parser leaks malformed syntax into speech. The leak is silent (warnings null), reproducible, and survives across languages. A single stray character is enough.",
   "model": "sarvam-latest-tts",
-  "generated_utc": "20261226T055110Z",
-  "status_rule": "confirmed_by_ear: a person listened to a clip and confirmed it. stt_confirmed: round-trip STT proof (Saaras transcribes a literal markup character as speech). suspect: any other detector hit, and every detector output before this rule is applied.",
+  "generated_utc": "20261226T060816Z",
+  "status_rule": "confirmed_by_ear: a person listened to the clip and confirmed it. transcript_only: no person listened to the clip; the Saaras round-trip transcript shows a spoken markup literal (Saaras transcribes a literal markup character as speech). This is not confirmed by ear. suspect: any other detector hit, and every detector output before this rule is applied.",
   "findings": [
     {
       "id": "stray-lt-less-than",
@@ -12,8 +12,8 @@
       "status": "confirmed_by_ear",
       "status_detail": {
         "confirmed_by_ear_clips": 3,
-        "stt_confirmed_clips": 47,
-        "note": "3 language clips were confirmed by ear; the 20 Hindi clips and the other 27 language clips have round-trip STT proof. The two ear clips in the stray-probe run (<</angry> and <angry>>) are listed as related clips below."
+        "transcript_only_clips": 47,
+        "note": "3 language clips were confirmed by ear; the 20 Hindi clips and the other 27 language clips are transcript only (the Saaras round-trip transcript shows a spoken markup literal). The two ear clips in the stray-probe run (<</angry> and <angry>>) are listed as related clips below."
       },
       "minimal_input": "<",
       "test_sentence": "मुझे यह बिल्कुल पसंद नहीं है।",
@@ -361,11 +361,11 @@
       "id": "stray-gt-greater-than",
       "title": "A single '>' is spoken as \"greater than\"",
       "severity": "high",
-      "status": "stt_confirmed",
+      "status": "transcript_only",
       "status_detail": {
         "confirmed_by_ear_clips": 0,
-        "stt_confirmed_clips": 16,
-        "note": "No clip with '>' alone was listened to. The related input <angry>> was heard by ear saying \"greater than\" (repeat number not recorded)."
+        "transcript_only_clips": 16,
+        "note": "No clip with '>' alone was listened to, so this finding is transcript only. The related input <angry>> was heard by ear saying \"greater than\" (repeat number not recorded)."
       },
       "minimal_input": ">",
       "test_sentence": "मुझे यह बिल्कुल पसंद नहीं है।",
@@ -508,8 +508,8 @@
       "status": "confirmed_by_ear",
       "status_detail": {
         "confirmed_by_ear_clips": 5,
-        "stt_confirmed_clips": 20,
-        "note": "Five repeat-1 clips (one per broken pattern) were confirmed by ear. The other 20 leaking clips have round-trip STT proof. The word \"happy\" was not confirmed by ear."
+        "transcript_only_clips": 20,
+        "note": "Five repeat-1 clips (one per broken pattern) were confirmed by ear. The other 20 leaking clips are transcript only (the Saaras round-trip transcript shows a spoken markup literal). The word \"happy\" was not confirmed by ear."
       },
       "minimal_input": "< or >",
       "test_sentence": "मुझे यह बिल्कुल पसंद नहीं है।",
@@ -735,11 +735,11 @@
       "id": "markdown-underscore-spoken",
       "title": "Markdown underscores are read aloud",
       "severity": "medium",
-      "status": "stt_confirmed",
+      "status": "transcript_only",
       "status_detail": {
         "confirmed_by_ear_clips": 0,
-        "stt_confirmed_clips": 1,
-        "note": "One clip, round-trip STT proof only; no person listened to it. Input from Sarvam 105B."
+        "transcript_only_clips": 1,
+        "note": "One clip, transcript only: no person listened to it; the Saaras round-trip transcript shows a spoken markup literal. Input from Sarvam 105B."
       },
       "minimal_input": null,
       "request_ids": [
@@ -799,11 +799,11 @@
       "id": "ssml-break-spoken",
       "title": "An SSML break tag is read aloud word for word",
       "severity": "medium",
-      "status": "stt_confirmed",
+      "status": "transcript_only",
       "status_detail": {
         "confirmed_by_ear_clips": 0,
-        "stt_confirmed_clips": 1,
-        "note": "One clip, round-trip STT proof only; no person listened to it. Input from Sarvam 105B."
+        "transcript_only_clips": 1,
+        "note": "One clip, transcript only: no person listened to it; the Saaras round-trip transcript shows a spoken markup literal. Input from Sarvam 105B."
       },
       "minimal_input": null,
       "request_ids": [
@@ -882,11 +882,11 @@
       "id": "acronym-stray-lt",
       "title": "An acronym followed by '<' speaks \"less than\"",
       "severity": "medium",
-      "status": "stt_confirmed",
+      "status": "transcript_only",
       "status_detail": {
         "confirmed_by_ear_clips": 0,
-        "stt_confirmed_clips": 1,
-        "note": "One clip, round-trip STT proof only; no person listened to it. Input from Sarvam 105B."
+        "transcript_only_clips": 1,
+        "note": "One clip, transcript only: no person listened to it; the Saaras round-trip transcript shows a spoken markup literal. Input from Sarvam 105B."
       },
       "minimal_input": "<",
       "request_ids": [
@@ -1106,7 +1106,7 @@
       "clips": 65,
       "clips_with_extra_words": 25,
       "confirmed_by_ear": 5,
-      "stt_confirmed": 20,
+      "transcript_only": 20,
       "clean_or_unflagged": 40
     },
     "stray_bracket_run": {
@@ -1120,7 +1120,7 @@
       "clips": 60,
       "clips_with_extra_words": 30,
       "confirmed_by_ear": 3,
-      "stt_confirmed": 27,
+      "transcript_only": 27,
       "controls_clean": 30
     },
     "adversarial_run": {
@@ -1135,7 +1135,7 @@
     "total_clips_transcribed_with_saaras": 237
   },
   "unverified": [
-    "Only 10 clips were listened to by ear: the 10 listed under confirmed_by_ear clips. No other clip was heard by a person; its evidence is the Saaras transcript only.",
+    "Only 10 clips were listened to by ear: the 10 listed under confirmed_by_ear. No other clip was heard by a person; its status is transcript_only (the Saaras round-trip transcript shows a spoken markup literal) and it is not confirmed by ear.",
     "The word \"happy\" was not confirmed by ear.",
     "The adversarial inputs from Sarvam 105B were run once each; no shrink, no repeat rate, no ear check.",
     "The LLM expected speech and the translations from Sarvam Translate were not reviewed by a person.",

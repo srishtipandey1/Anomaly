@@ -9,12 +9,12 @@ Status: every hit is a SUSPECT. The inputs and the expected speech come from Sar
 
 - Inputs: Sarvam 105B was given the documented tag grammar and asked for 2 malformed but plausible inputs in each of 5 categories (markdown, SSML, Hinglish, currency, acronym with stray bracket). The exact input text is sent to TTS. Expected speech is the LLM's plain rendering of the same sentence without markup; it is unreviewed, so a transcript difference is a suspect, not a bug.
 - Each input: one REST TTS call (repeat 1), then one Saaras (saaras:v4, hi-IN, mode transcribe) call.
-- Detector `roundtrip_leak` (`src/detectors.py`): match expected speech words in order inside the transcript. Any other transcript word is an added word. A round-trip STT proof is recorded when the transcript contains the spoken name of a markup character that exists in the input (for example '<' heard as 'less' / 'लेस', '_' heard as 'underscore' / 'अंडरस्कोर'). Expected speech comes from the LLM; for Hinglish it is Romanized while Saaras writes Devanagari, so a transcript difference there can be only a script difference. The proof is the spoken literal, not the difference.
+- Detector `roundtrip_leak` (`src/detectors.py`): match expected speech words in order inside the transcript. Any other transcript word is an added word. A transcript-only result (proof roundtrip_stt) is recorded when the transcript contains the spoken name of a markup character that exists in the input (for example '<' heard as 'less' / 'लेस', '_' heard as 'underscore' / 'अंडरस्कोर'). Expected speech comes from the LLM; for Hinglish it is Romanized while Saaras writes Devanagari, so a transcript difference there can be only a script difference. The proof is the spoken literal, not the difference.
 - Every input is cached by the full request and repeat number.
 
 ## Summary
 
-| category | inputs run | status 200 | warnings null | transcript differs from expected | round-trip STT proof | status |
+| category | inputs run | status 200 | warnings null | transcript differs from expected | transcript-only proof | status |
 |---|---|---|---|---|---|---|
 | markdown | 2 | 2 | 2 | 2 | 1 | suspect |
 | ssml | 2 | 2 | 2 | 2 | 1 | suspect |

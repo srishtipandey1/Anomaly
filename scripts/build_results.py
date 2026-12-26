@@ -179,9 +179,9 @@ def thesis_html():
         "<code>happy&gt;</code> gave a generic warning in 4 of 5 runs.</li>"
     )
     parts.append(
-        "<li><strong>Round-trip proof.</strong> The API's own Saaras speech-to-text transcribes the leaked literal "
-        "markup as words (&quot;less than&quot;, &quot;greater than&quot;) inside the sentence. This self-contradiction "
-        "proof is the default evidence path for a tag leak.</li>"
+        "<li><strong>Transcript only.</strong> The API's own Saaras speech-to-text transcribes the leaked literal "
+        "markup as words (&quot;less than&quot;, &quot;greater than&quot;) inside the sentence. These results are "
+        "labeled transcript only: no person listened to those clips, and they are not confirmed by ear.</li>"
     )
     parts.append(
         "<li><strong>Confirmed by ear.</strong> Ten clips: one <code>&lt;&lt;/angry&gt;</code> clip, one "
@@ -202,13 +202,14 @@ def thesis_html():
         "The word &quot;happy&quot; is not confirmed by ear.</li>"
     )
     parts.append(
-        "<li>Only the 10 clips above were listened to. Every other hit is a Saaras transcript result and stays a "
-        "suspect until confirmed by ear or by the round-trip proof rule.</li>"
+        "<li>Only the 10 clips above were listened to by ear. Every other hit is transcript only: Saaras wrote "
+        "the markup literal in its transcript, but no person listened to that clip and it is not confirmed by "
+        "ear.</li>"
     )
     parts.append(
         "<li>In the 105B adversarial sweep (10 inputs, 1 run each): <code>_italic_</code> and "
-        "<code>&lt;break time=&quot;200ms&quot;/&gt;</code> leaked with round-trip STT proof, and "
-        "<code>API&lt;</code> spoke &quot;less than&quot;. <code>**bold**</code> (no asterisk heard), currency "
+        "<code>&lt;break time=&quot;200ms&quot;/&gt;</code> leaked in the Saaras transcript (transcript only), "
+        "and <code>API&lt;</code> spoke &quot;less than&quot; (transcript only). <code>**bold**</code> (no asterisk heard), currency "
         "strings, Hinglish, <code>SQL]</code> and <code>[SIGH] &lt;whisper&gt;</code> showed no markup literal.</li>"
     )
     parts.append(
@@ -417,8 +418,9 @@ def build():
         "<code>&lt;&lt;happy&gt;</code>, <code>&lt;happy&gt;&gt;</code>, <code>&lt;happy/&gt;</code>). "
         "Each one is confirmed for repeat 1 only. The word &quot;happy&quot; is not confirmed by ear; it appears in "
         "Saaras transcripts only.</p>",
-        '<p class="note"><strong>All other results on this page are Saaras transcript results.</strong> '
-        "A transcript result is a suspect, not a confirmed bug. Those clips were not listened to.</p>",
+        '<p class="note"><strong>All other results on this page are transcript only.</strong> '
+        "Saaras wrote the markup literal in the transcript, but no person listened to those clips. "
+        "They are not confirmed by ear.</p>",
         "</section>",
     ]
     for title, path in SOURCES:

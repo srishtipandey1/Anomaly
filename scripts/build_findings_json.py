@@ -3,7 +3,8 @@
 Every number, transcript, warning and request ID comes from the run JSON files
 under data/raw/ (ignored). Status rule:
   confirmed_by_ear - at least one clip was listened to by the user and confirmed
-  stt_confirmed    - a round-trip STT proof exists (Saaras hears a markup literal)
+  transcript_only  - no person listened to the clip; the Saaras round-trip transcript shows a
+                     spoken markup literal (not confirmed by ear)
   suspect          - everything else
 A detector output is always a suspect record; this script only applies that rule.
 """
@@ -36,8 +37,9 @@ THESIS = (
     "(warnings null), reproducible, and survives across languages. A single stray character is enough."
 )
 STATUS_RULE = (
-    "confirmed_by_ear: a person listened to a clip and confirmed it. "
-    "stt_confirmed: round-trip STT proof (Saaras transcribes a literal markup character as speech). "
+    "confirmed_by_ear: a person listened to the clip and confirmed it. "
+    "transcript_only: no person listened to the clip; the Saaras round-trip transcript shows a spoken markup "
+    "literal (Saaras transcribes a literal markup character as speech). This is not confirmed by ear. "
     "suspect: any other detector hit, and every detector output before this rule is applied."
 )
 TTS_ENDPOINT = "POST https://api.sarvam.ai/text-to-speech"
@@ -162,9 +164,10 @@ def main():
         "status": "confirmed_by_ear",
         "status_detail": {
             "confirmed_by_ear_clips": len(lang_ear_clips),
-            "stt_confirmed_clips": (lt_leaks - 0) + (lang_leaks - len(lang_ear_clips)),
+            "transcript_only_clips": (lt_leaks - 0) + (lang_leaks - len(lang_ear_clips)),
             "note": "3 language clips were confirmed by ear; the 20 Hindi clips and the other 27 language clips "
-                    "have round-trip STT proof. The two ear clips in the stray-probe run (<</angry> and <angry>>) "
+                    "are transcript only (the Saaras round-trip transcript shows a spoken markup literal). "
+                    "The two ear clips in the stray-probe run (<</angry> and <angry>>) "
                     "are listed as related clips below.",
         },
         "minimal_input": "<",
@@ -248,11 +251,12 @@ def main():
         "id": "stray-gt-greater-than",
         "title": "A single '>' is spoken as \"greater than\"",
         "severity": "high",
-        "status": "stt_confirmed",
+        "status": "transcript_only",
         "status_detail": {
             "confirmed_by_ear_clips": 0,
-            "stt_confirmed_clips": gt_leaks + sum(c["clips_with_leak"] for c in gt_cross),
-            "note": "No clip with '>' alone was listened to. The related input <angry>> was heard by ear saying "
+            "transcript_only_clips": gt_leaks + sum(c["clips_with_leak"] for c in gt_cross),
+            "note": "No clip with '>' alone was listened to, so this finding is transcript only. "
+                    "The related input <angry>> was heard by ear saying "
                     "\"greater than\" (repeat number not recorded).",
         },
         "minimal_input": ">",
@@ -333,9 +337,10 @@ def main():
         "status": "confirmed_by_ear",
         "status_detail": {
             "confirmed_by_ear_clips": len(ear_clips),
-            "stt_confirmed_clips": typo_leaks - len(ear_clips),
+            "transcript_only_clips": typo_leaks - len(ear_clips),
             "note": "Five repeat-1 clips (one per broken pattern) were confirmed by ear. The other 20 leaking clips "
-                    "have round-trip STT proof. The word \"happy\" was not confirmed by ear.",
+                    "are transcript only (the Saaras round-trip transcript shows a spoken markup literal). "
+                    "The word \"happy\" was not confirmed by ear.",
         },
         "minimal_input": "< or >",
         "test_sentence": SENTENCE,
@@ -382,11 +387,12 @@ def main():
             "id": fid,
             "title": title,
             "severity": severity,
-            "status": "stt_confirmed",
+            "status": "transcript_only",
             "status_detail": {
                 "confirmed_by_ear_clips": 0,
-                "stt_confirmed_clips": 1,
-                "note": "One clip, round-trip STT proof only; no person listened to it. Input from Sarvam 105B.",
+                "transcript_only_clips": 1,
+                "note": "One clip, transcript only: no person listened to it; the Saaras round-trip transcript "
+                        "shows a spoken markup literal. Input from Sarvam 105B.",
             },
             "minimal_input": minimal,
             "request_ids": [r["request_id"]] + ([r["stt"]["request_id"]] if r.get("stt") else []),
@@ -483,13 +489,13 @@ def main():
     lang_flag = sum(1 for r in lang_all if r.get("begins_with_extra"))
     coverage = {
         "tag_typo_run": {"clips": len(typo_all), "clips_with_extra_words": typo_flag,
-                         "confirmed_by_ear": 5, "stt_confirmed": typo_flag - 5,
+                         "confirmed_by_ear": 5, "transcript_only": typo_flag - 5,
                          "clean_or_unflagged": len(typo_all) - typo_flag},
         "stray_bracket_run": {"round1_clips": len(stray_r1), "round1_clips_with_extra_words": stray_r1_flag,
                               "round2_clips_minimal_lt": len(lt_rows), "round2_clips_with_leak": lt_leaks,
                               "confirmed_by_ear_clips": 2},
         "language_run": {"clips": len(lang_all), "clips_with_extra_words": lang_flag,
-                         "confirmed_by_ear": 3, "stt_confirmed": lang_flag - 3,
+                         "confirmed_by_ear": 3, "transcript_only": lang_flag - 3,
                          "controls_clean": lang_ctl_n - lang_ctl_leaks},
         "adversarial_run": {"clips": len(adv_rows),
                             "clips_with_roundtrip_proof": sum(1 for _, rec in adv_rows if rec["leak"]),
@@ -513,8 +519,9 @@ def main():
         "detector_checks": [acoustic_check],
         "coverage": coverage,
         "unverified": [
-            "Only 10 clips were listened to by ear: the 10 listed under confirmed_by_ear clips. No other clip was "
-            "heard by a person; its evidence is the Saaras transcript only.",
+            "Only 10 clips were listened to by ear: the 10 listed under confirmed_by_ear. No other clip was "
+            "heard by a person; its status is transcript_only (the Saaras round-trip transcript shows a spoken "
+            "markup literal) and it is not confirmed by ear.",
             "The word \"happy\" was not confirmed by ear.",
             "The adversarial inputs from Sarvam 105B were run once each; no shrink, no repeat rate, no ear check.",
             "The LLM expected speech and the translations from Sarvam Translate were not reviewed by a person.",

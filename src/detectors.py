@@ -3,8 +3,8 @@
 Two checks that do not depend on the same signal:
 
 1. roundtrip_leak: the API's own Saaras STT transcribes the tag's literal
-   characters as spoken words inside the expected sentence. This is a
-   self-contradiction proof and is the default evidence path for a tag leak.
+   characters as spoken words inside the expected sentence. This is
+   transcript-only evidence, not confirmed by ear.
 2. acoustic_signature: lightweight WAV energy check for sound tags
    ([LAUGH], [SIGH]). If the tag is silently skipped the transcript may look
    clean, so this flags "expected acoustic event absent" as a separate suspect.
@@ -12,7 +12,8 @@ Two checks that do not depend on the same signal:
 Every detector returns a suspect record with the keys
 {input, request_id, warnings, transcript, detector_name, detector_reason, status}.
 A detector always sets status to "suspect". Packaging upgrades it only with an
-explicit listening check (confirmed_by_ear) or a roundtrip STT proof (stt_confirmed).
+explicit listening check (confirmed_by_ear) or a roundtrip transcript result
+(transcript_only). A transcript result is not confirmed by ear.
 Nothing is silently promoted.
 """
 
