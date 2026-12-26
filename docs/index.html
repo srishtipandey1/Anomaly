@@ -4,526 +4,1084 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anomaly — One character, out loud</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2319211f'/%3E%3Ctext x='50' y='69' text-anchor='middle' font-family='Georgia,serif' font-size='68' fill='%23c7f36b'%3EA%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#080907">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='12' fill='%23080907'/%3E%3Ctext x='50' y='69' text-anchor='middle' font-family='Georgia,serif' font-size='66' fill='%23e9ff52'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <style>
-:root { color-scheme: light; }
-* { box-sizing: border-box; }
-body { margin: 0; background: #f5f5f1; color: #1d1d1b; line-height: 1.5;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-main { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
-header { background: #1d1d1b; color: #fff; border-radius: 10px; padding: 1.6rem 1.9rem; margin-bottom: 1.25rem; }
-.kicker { margin: 0 0 .2rem; text-transform: uppercase; letter-spacing: .12em;
-  font-size: .78rem; color: #f0b35e; font-weight: 600; }
-header h1 { margin: 0 0 .45rem; font-size: 1.95rem; line-height: 1.2; }
-.lead { margin: 0; color: #deded8; max-width: 74ch; }
-header code { background: #3a3a36; color: #fff; }
-section.doc, section.callout { background: #fff; border-radius: 10px; padding: 1.15rem 1.6rem 1.4rem;
-  margin-bottom: 1.25rem; box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
-section.callout { border-left: 5px solid #b45309; background: #fffaf0; }
-h2 { font-size: 1.3rem; margin: 0 0 .7rem; line-height: 1.25; }
-h3 { font-size: 1.05rem; margin: 1.4rem 0 .45rem; border-bottom: 1px solid #e6e4dc; padding-bottom: .22rem; }
-h4 { font-size: .98rem; margin: 1.1rem 0 .3rem; }
-p { margin: .4rem 0 .65rem; }
-ul { margin: .35rem 0 .75rem; padding-left: 1.3rem; }
-li { margin: .15rem 0; }
-code { font-family: "Cascadia Mono", Consolas, "Courier New", monospace; font-size: .86em;
-  background: #f2f1ec; border-radius: 4px; padding: .08em .3em; overflow-wrap: anywhere; }
-.table-wrap { overflow-x: auto; margin: .45rem 0 .95rem; border: 1px solid #e6e4dc; border-radius: 6px; }
-table { border-collapse: collapse; width: 100%; font-size: .82rem; }
-th, td { text-align: left; vertical-align: top; padding: .4rem .55rem; border-bottom: 1px solid #ecebe5; }
-th { background: #f4f3ee; font-weight: 600; white-space: nowrap; }
-tbody tr:last-child td { border-bottom: none; }
-td code { background: transparent; padding: 0; }
-.note { background: #fff3cd; border-radius: 6px; padding: .6rem .75rem; }
-.topquote { font-size: 1.2rem; font-weight: 600; margin: 0 0 .9rem; max-width: 82ch; }
-footer { color: #5d5b55; font-size: .85rem; margin-top: 1.6rem; }
-/* Text checker */
-section.checker { background: #fff; border-radius: 10px; padding: 1.2rem 1.6rem 1.5rem;
-  margin-bottom: 1.25rem; box-shadow: 0 1px 2px rgba(0, 0, 0, .06); border-top: 5px solid #1d1d1b; }
-.checker-label { font-weight: 600; display: block; margin: .7rem 0 .3rem; }
-textarea.checker-input, textarea.checker-output { width: 100%; font: inherit; font-size: 1rem; line-height: 1.5;
-  padding: .65rem .7rem; border: 1px solid #c9c7be; border-radius: 8px; background: #fff; color: #1d1d1b;
-  resize: vertical; }
-textarea.checker-input { min-height: 6.5rem; }
-textarea.checker-output { min-height: 4.5rem; background: #faf9f5; }
-.actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .55rem 0; align-items: center; }
-.btn { appearance: none; border: 1px solid #1d1d1b; background: #1d1d1b; color: #fff; border-radius: 8px;
-  padding: .55rem .9rem; font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; min-height: 44px; }
-.btn.secondary { background: #fff; color: #1d1d1b; border-color: #c9c7be; font-weight: 500; }
-.btn:disabled { opacity: .55; cursor: not-allowed; }
-.examples { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
-.preview-box { white-space: pre-wrap; overflow-wrap: anywhere; padding: .65rem .7rem; border: 1px solid #e6e4dc;
-  border-radius: 8px; background: #faf9f5; min-height: 2.6rem; font-size: .95rem; }
-mark.hl { padding: .04em .18em; border-radius: 3px; color: inherit; }
-mark.hl-leak { background: #fbd5d5; box-shadow: inset 0 -2px 0 #b91c1c; }
-mark.hl-untested { background: #e5e7eb; box-shadow: inset 0 -2px 0 #6b7280; }
-mark.hl-clean { background: #dcfce7; box-shadow: inset 0 -2px 0 #15803d; }
-.check-status { color: #3d3b36; font-size: .92rem; margin: .45rem 0; }
-.check-card { border: 1px solid #e6e4dc; border-left: 5px solid #6b7280; border-radius: 8px; padding: .65rem .8rem;
-  margin: .5rem 0; background: #fff; }
-.check-card.risk-leak { border-left-color: #b91c1c; }
-.check-card.risk-clean { border-left-color: #15803d; }
-.check-card h4 { margin: 0 0 .25rem; font-size: .98rem; }
-.badge { display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
-  padding: .14rem .45rem; border-radius: 999px; margin-right: .3rem; }
-.badge.leak { background: #fee2e2; color: #7f1d1d; }
-.badge.clean { background: #dcfce7; color: #14532d; }
-.badge.untested { background: #e5e7eb; color: #374151; }
-.ids { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0 0; }
-.ids span.ids-label { font-size: .8rem; color: #5d5b55; width: 100%; }
-.ids code { font-size: .76rem; }
-.notes { margin: .4rem 0 .2rem; padding-left: 1.2rem; font-size: .9rem; }
-details.fold { border: 1px solid #e6e4dc; border-radius: 6px; margin: .45rem 0 .95rem; background: #fff; }
-details.fold > summary { cursor: pointer; padding: .6rem .75rem; font-weight: 600; color: #3d3b36;
-  min-height: 44px; display: flex; align-items: center; }
-details.fold[open] > summary { border-bottom: 1px solid #e6e4dc; }
-details.fold .table-wrap { border: none; border-radius: 0; margin: 0; }
-.cards { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
-.card { border: 1px solid #e6e4dc; border-top: 4px solid #b45309; border-radius: 10px; padding: .85rem 1rem; background: #fff; }
-.card h3 { margin: 0 0 .4rem; border-bottom: none; padding: 0; font-size: 1.02rem; }
-.card p { margin: .35rem 0; font-size: .92rem; }
-@media (max-width: 640px) {
-  main { padding: .8rem .55rem 3rem; }
-  section.doc, section.callout, section.checker { padding: .9rem; }
-  header { padding: 1.2rem; }
-  .cards { grid-template-columns: 1fr; }
-  header h1 { font-size: 1.6rem; }
-}
 :root {
-  color-scheme: light;
-  --ink: #181a17;
-  --paper: #f3f0e6;
-  --surface: #fbfaf5;
-  --line: #b8b5a9;
-  --muted: #4d5049;
-  --orange: #df4627;
-  --lime: #d8ef70;
-  --serif: Georgia, "Times New Roman", serif;
-  --gutter: clamp(1rem, 3vw, 3.5rem);
+  color-scheme: dark;
+  --bg:        #080907;
+  --bg-raised:  #0f100e;
+  --bg-inset:   #050604;
+  --surface:    #131411;
+  --surface-hi: #1a1c18;
+  --ink:        #f0ede5;
+  --ink-soft:   #b8b5ac;
+  --muted:      #6e6e66;
+  --rule:       rgba(240, 237, 229, 0.08);
+  --rule-strong: rgba(240, 237, 229, 0.18);
+  --signal:     #ff3d26;
+  --signal-deep: #cc2e1a;
+  --signal-wash: rgba(255,61,38,0.12);
+  --signal-line: rgba(255,61,38,0.35);
+  --forest:     #34d170;
+  --forest-wash: rgba(52,209,112,0.1);
+  --forest-line: rgba(52,209,112,0.3);
+  --ochre:      #f5a623;
+  --ochre-wash: rgba(245,166,35,0.1);
+  --ochre-line: rgba(245,166,35,0.3);
+  --accent:     #e9ff52;
+  --accent-dim: rgba(233,255,82,0.12);
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans:  "Inter", "Noto Sans Devanagari", "Nirmala UI", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:  "JetBrains Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
+  --max:    1340px;
+  --gutter: clamp(1rem, 3.2vw, 3rem);
+  --radius: 2px;
 }
-html { scroll-behavior: smooth; scroll-padding-top: 5.8rem; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background: var(--paper);
+  margin: 0;
+  background: var(--bg);
   color: var(--ink);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: clamp(19px, 1.3vw, 23px);
-  line-height: 1.65;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
-main { width: 100%; max-width: none; padding: 0 0 3rem; }
-.hero {
-  position: relative;
+
+/* Fine scanline texture */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(240,237,229,1) 2px,
+    rgba(240,237,229,1) 3px
+  );
+}
+
+main { width: 100%; }
+a { color: inherit; }
+
+code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--surface-hi);
+  color: var(--accent);
+  padding: 0.06em 0.3em;
+  border-radius: 2px;
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
   overflow: hidden;
-  background: var(--paper);
-  color: var(--ink);
-  border-radius: 0;
-  padding: 0 0 1.4rem;
-  margin: 0;
-  box-shadow: none;
-  border-bottom: 2px solid var(--ink);
-}
-.hero::after {
-  content: none;
-}
-.hero-topline, .hero-grid, .hero-spec, .hero-meta, .site-nav-inner,
-.nav-links, .archive-summary, .archive-links { display: flex; }
-.hero-topline, .hero-meta { align-items: center; justify-content: space-between; }
-.hero-topline { padding: 1rem var(--gutter) .9rem; border-bottom: 1px solid var(--ink); }
-.brandmark, .hero-stamp, .kicker, .eyebrow, .hero-label, .nav-label, .card-why span {
-  font: 700 .68rem/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-.brandmark { color: var(--orange); text-decoration: none; }
-.hero-stamp { color: var(--muted); }
-.hero-grid { position: relative; z-index: 1; align-items: center; gap: 1rem; padding: clamp(2rem, 5vw, 5rem) var(--gutter) clamp(2rem, 4vw, 4rem); }
-.hero-copy { flex: 1.15; min-width: 0; }
-.kicker { color: var(--orange); margin: 0 0 1.1rem; }
-.hero h1 {
-  max-width: none;
-  margin: 0;
-  font: 500 clamp(3rem, 6.5vw, 6.5rem)/.96 var(--serif);
-  letter-spacing: -.065em;
-}
-.hero h1 em { color: var(--orange); font-weight: 400; }
-.hero .lead { max-width: 55ch; margin-top: 1.25rem; color: var(--muted); font-size: 1.08rem; }
-.hero code { background: transparent; color: var(--orange); }
-.hero-cta {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: .8rem;
-  margin-top: 1rem;
-  padding: .65rem 0;
-  border-radius: 0;
-  border-bottom: 2px solid var(--orange);
-  background: transparent;
-  color: var(--ink);
-  text-decoration: none;
-  font-weight: 750;
-}
-.hero-cta span { font-size: 1.2rem; line-height: 1; }
-.hero-spec {
-  flex: .8;
-  min-width: 0;
-  flex-direction: column;
-  gap: .6rem;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
   border: 0;
-  border-left: 1px solid var(--line);
-  background: transparent;
-  padding: 0 0 0 clamp(1rem, 3vw, 3rem);
-  transform: none;
 }
-.hero-label { color: var(--muted); }
-.hero-trigger { color: var(--orange); font: 500 clamp(7rem, 14vw, 14rem)/.9 var(--serif); letter-spacing: -.1em; }
-.hero-trigger small { display: block; margin-top: 1rem; color: var(--ink); font: 600 .85rem/1.3 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
-.hero-speech {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: .5rem;
-  border-top: 1px solid var(--ink);
-  padding-top: .7rem;
-  font: 700 .72rem/1.4 ui-monospace, monospace;
+
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
 }
-.hero-speech .arrow { color: var(--orange); font-size: 1.3rem; }
-.hero-meta { margin: 0 var(--gutter); padding-top: .8rem; border-top: 1px solid var(--ink); color: var(--ink); font-size: .9rem; }
-.hero-meta strong { margin-right: .25rem; font: 500 1.4em/1 var(--serif); letter-spacing: -.04em; }
+
+.mono-label {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* ── REVEAL ANIMATION ── */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.js .reveal.is-visible { opacity: 1; transform: none; }
+
+/* ── STICKY NAV ── */
 .site-nav {
   position: sticky;
-  z-index: 10;
   top: 0;
-  margin: 0 0 0;
-  padding: .35rem var(--gutter);
-  border-bottom: 2px solid var(--ink);
-  background: var(--paper);
+  z-index: 40;
+  background: rgba(8,9,7,0.93);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--rule-strong);
 }
-.site-nav-inner { align-items: center; gap: 1.6rem; max-width: none; margin: 0; }
-.nav-label { flex: 0 0 auto; color: var(--muted); }
-.nav-links { gap: .25rem; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-.nav-links::-webkit-scrollbar { display: none; }
-.nav-links a {
-  flex: 0 0 auto;
-  min-height: 40px;
-  display: inline-flex;
-  align-items: center;
-  padding: .45rem .6rem;
-  border-radius: 0;
-  color: var(--ink);
-  text-decoration: none;
-  font-size: .82rem;
-  font-weight: 650;
-}
-.nav-links a:hover, .nav-links a[aria-current="location"] { background: transparent; color: var(--orange); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .35rem; }
-:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
-section.doc, section.callout, section.checker {
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  margin: 0;
-}
-section.doc, section.callout { background: transparent; }
-section.doc { padding: clamp(2.25rem, 4vw, 4rem) var(--gutter); border-bottom: 1px solid var(--line); }
-#strongest { padding-inline: 0; }
-section.checker {
-  border-top: 0;
-  border-bottom: 2px solid var(--ink);
-  padding: clamp(2.25rem, 4vw, 4rem) var(--gutter);
-  background: var(--lime);
-}
-section.checker > h2, section.doc > h2, section.callout > h2 { font: 500 clamp(2.2rem, 4.5vw, 4.5rem)/1 var(--serif); letter-spacing: -.045em; }
-section.checker > p:first-of-type { max-width: 65ch; color: #30362a; }
-.doc .lead { color: var(--muted); }
-.checker-label { color: #313b35; }
-textarea.checker-input, textarea.checker-output { border-color: var(--ink); border-radius: 0; font-size: clamp(1.05rem, 2vw, 1.5rem); padding: 1rem; }
-textarea.checker-input:focus, textarea.checker-output:focus { outline: 3px solid rgba(223, 70, 39, .28); border-color: var(--orange); }
-.btn { border-radius: 0; background: var(--ink); }
-.btn.secondary { border-radius: 0; background: transparent; color: var(--ink); border-color: var(--ink); }
-.btn.secondary:hover, .btn.secondary.is-selected { background: var(--ink); border-color: var(--ink); color: var(--surface); }
-.preview-box { border-radius: 0; background: rgba(255, 255, 255, .55); }
-.check-card { border-radius: 0; }
-.cards { display: block; }
-.card {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: clamp(5rem, 13vw, 13rem) minmax(0, 1fr);
-  gap: 1rem;
-  border: 0;
-  border-top: 2px solid var(--ink);
-  border-radius: 0;
-  padding: clamp(1.25rem, 2.4vw, 2.4rem) var(--gutter);
-  background: transparent;
-}
-.card-index { color: var(--orange); font: 500 clamp(2.8rem, 6vw, 6rem)/.95 var(--serif); letter-spacing: -.08em; }
-.card-content { min-width: 0; }
-.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
-.card h3 { max-width: 24ch; margin: 0; font: 500 clamp(1.75rem, 2.7vw, 2.8rem)/1.08 var(--serif); letter-spacing: -.035em; }
-.card-status { flex: 0 0 auto; margin: .5rem 0 0 !important; font-size: .76rem; }
-.badge { border-radius: 0; padding: 0; background: transparent !important; font-size: .7rem; }
-.badge.leak { color: var(--orange); }
-.badge.clean { color: var(--ink); }
-.card-evidence { display: grid; grid-template-columns: minmax(12rem, .55fr) minmax(0, 1.45fr); gap: 2rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
-.card-rate { display: flex; align-items: baseline; gap: .2rem; margin: 0 !important; color: var(--ink); }
-.card-rate strong { font: 500 clamp(2.8rem, 5vw, 5rem)/.95 var(--serif); letter-spacing: -.065em; }
-.card-rate small { font: 600 1.1rem/1 ui-monospace, monospace; color: var(--muted); }
-.card-explanation { min-width: 0; }
-.card-explanation > p { max-width: 68ch; font-size: clamp(1.1rem, 1.3vw, 1.3rem); }
-.card-input { display: inline-flex; align-items: center; gap: .6rem; margin: .4rem 0 !important; padding: .2rem 0; border-bottom: 1px solid var(--line); background: transparent; }
-.card-input span { color: var(--muted); font: 700 .68rem/1 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
-.card-why { margin-top: .7rem !important; color: var(--muted); }
-.card-why span { display: inline; margin-right: .5rem; color: var(--orange); font-size: .68rem; }
-.card .ids { display: block; overflow-wrap: anywhere; margin-top: .7rem; }
-.card .ids .ids-label { display: block; margin-bottom: .2rem; }
-.card .ids code { display: inline-block; margin: .2rem .75rem .1rem 0; padding: 0; background: transparent; }
-.card-more { margin-top: .2rem; font-size: .78rem; }
-.card-more summary { cursor: pointer; color: var(--muted); }
-.reproduce { appearance: none; align-self: flex-start; margin-top: .45rem; padding: .2rem 0; border: 0; border-bottom: 1px solid var(--orange); background: transparent; color: var(--ink); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
-.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin: 0 var(--gutter) 2rem; }
-.section-heading h2 { margin: 0; font: 500 clamp(2.2rem, 4vw, 4rem)/1.04 var(--serif); letter-spacing: -.04em; }
-.section-heading p { max-width: 44ch; margin: 0; color: var(--muted); font-size: 1rem; }
-.eyebrow { display: block; margin-bottom: .35rem; color: var(--orange); }
-.callout { background: #f7f5ed !important; }
-#thesis {
-  background: var(--ink) !important;
-  color: var(--paper);
-  padding: clamp(2.25rem, 4vw, 4rem) var(--gutter);
-}
-#thesis .eyebrow, #thesis h2 { color: var(--lime); }
-.topquote { max-width: 32ch; font: 500 clamp(1.8rem, 4vw, 4rem)/1.05 var(--serif); letter-spacing: -.035em; }
-#thesis h2 { margin-top: 1.3rem; }
-#thesis li { margin: .5rem 0; padding-left: .2rem; }
-#thesis code { background: rgba(255, 255, 255, .12); color: var(--lime); }
-.evidence-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(1rem, 4vw, 4rem); margin-top: 2rem; }
-.evidence-column { min-width: 0; padding: 1rem 0; border-top: 1px solid #7d8074; background: transparent; }
-.evidence-column h2 { font: 500 clamp(1.7rem, 2.7vw, 2.7rem)/1.08 var(--serif) !important; color: var(--paper) !important; }
-.evidence-column ul { padding-left: 1.2rem; }
-.evidence-for .eyebrow { color: var(--lime) !important; }
-.evidence-against .eyebrow { color: #f4a18f !important; }
-.archive {
-  margin: 0;
-  border: 0;
-  border-bottom: 2px solid var(--ink);
-  border-radius: 0;
-  background: #e8e4d9;
-  box-shadow: none;
-}
-.archive > summary {
+
+.site-nav-inner {
   display: flex;
-  min-height: 7rem;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.25rem var(--gutter);
-  cursor: pointer;
-  list-style-position: inside;
+  min-height: 3.2rem;
 }
-.archive-title { font: 500 clamp(2.2rem, 4.5vw, 4.5rem)/1 var(--serif); letter-spacing: -.045em; }
-.archive-meta { color: var(--muted); font: 700 .7rem/1.4 ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; text-align: right; }
-.archive[open] > summary { border-bottom: 1px solid #c9c9bf; }
-.archive-inner { padding: 1.2rem 0; }
-.archive-links { flex-wrap: wrap; gap: .4rem; margin: 0 0 1.2rem; }
-.archive-links a { padding: .3rem .55rem; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; color: var(--ink); font-size: .84rem; text-decoration: none; }
-.archive-links a:hover { border-color: var(--orange); color: var(--orange); }
-.archive-inner > section { scroll-margin-top: 6rem; }
-details.fold { border-color: #d1d0c5; border-radius: 5px; }
-details.fold > summary { color: #344039; }
-details.fold .table-wrap { border-radius: 0; }
-.table-wrap { border-color: #dcddd4; border-radius: 5px; }
-table { min-width: 620px; font-size: .79rem; }
-th, td { padding: .52rem .65rem; }
-th { background: #e9ece4; }
-tbody tr:nth-child(even) { background: #f8f8f3; }
-td code { overflow-wrap: anywhere; }
-.note { border-left: 3px solid #c89a42; background: #fbf4df; }
-footer { margin: 0 var(--gutter); padding-top: 1rem; border-top: 1px solid var(--line); }
-.back-top {
-  position: fixed;
-  right: 1.25rem;
-  bottom: 1.25rem;
-  z-index: 20;
-  display: grid;
-  width: 48px;
-  height: 48px;
-  place-items: center;
-  border: 1px solid var(--ink);
-  border-radius: 0;
-  background: var(--lime);
-  color: var(--ink);
-  font-size: 1.25rem;
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   text-decoration: none;
-  box-shadow: 0 5px 18px rgba(25, 33, 31, .18);
-  opacity: 0;
+  flex: 0 0 auto;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 2px;
+  line-height: 1;
+}
+
+.brand-text {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.nav-links::-webkit-scrollbar { display: none; }
+
+.nav-links a {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.65rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  color: var(--muted);
+  transition: color 0.15s ease;
+  white-space: nowrap;
+}
+
+.nav-links a .nav-num { font-size: 0.58rem; opacity: 0.6; }
+.nav-links a:hover { color: var(--ink-soft); }
+.nav-links a[aria-current="location"] { color: var(--accent); }
+
+.nav-hint {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.63rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: 0.25rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 0.63rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.scroll-progress {
+  position: absolute;
+  left: 0; bottom: -1px;
+  height: 2px; width: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: var(--accent);
   pointer-events: none;
-  transform: translateY(8px);
-  transition: opacity .18s ease, transform .18s ease;
 }
-.back-top.is-visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
-@media (max-width: 760px) {
-  main { padding: 0 0 3rem; }
-  .hero { padding: 0 0 1rem; }
-  .hero-grid { flex-direction: column; align-items: stretch; gap: 1.7rem; padding: 2rem var(--gutter); }
-  .hero h1 { font-size: clamp(2.5rem, 11vw, 3.8rem); }
-  .hero-spec { min-width: 0; max-width: none; border-left: 0; border-top: 1px solid var(--line); padding: 1rem 0 0; }
-  .hero-trigger { font-size: min(40vw, 10rem); }
-  .hero-meta { align-items: flex-start; gap: .75rem; flex-direction: column; }
-  .hero-stamp { font-size: .58rem; }
-  .site-nav { margin: 0; padding: .25rem .5rem; }
-  .site-nav-inner { display: block; }
-  .nav-label { display: none; }
-  .nav-links { mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 1.3rem), transparent 100%); }
-  .nav-links a { min-height: 42px; padding: .35rem .65rem; }
-  .card { grid-template-columns: 3.5rem minmax(0, 1fr); gap: .75rem; padding-block: 2rem; }
-  .card-index { font-size: 2.5rem; }
-  .card-top { flex-direction: column; gap: .6rem; }
-  .card h3 { font-size: clamp(1.5rem, 5.5vw, 2.1rem); }
-  .card-evidence { grid-template-columns: 1fr; gap: .6rem; margin-top: 1rem; }
-  .card-rate strong { font-size: 3rem; }
-  .section-heading { align-items: flex-start; flex-direction: column; margin-bottom: 1.2rem; }
-  .evidence-grid { grid-template-columns: 1fr; }
-  .archive > summary { align-items: flex-start; flex-direction: column; gap: .35rem; padding: 1.25rem var(--gutter); }
-  .archive-meta { text-align: left; }
-  .archive-inner { padding: .7rem 0; }
-  .archive-links { padding: 0 var(--gutter); }
-  section.doc { padding-block: 2.5rem; }
+
+/* ── HERO ── */
+.hero {
+  border-bottom: 1px solid var(--rule-strong);
+  background: var(--bg);
+  position: relative;
+  overflow: hidden;
 }
+
+.hero::after {
+  content: "<";
+  position: absolute;
+  right: -0.05em;
+  top: 50%;
+  transform: translateY(-48%);
+  font-family: var(--mono);
+  font-size: clamp(14rem, 26vw, 30rem);
+  font-weight: 700;
+  color: rgba(240,237,229,0.04);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.hero-top {
+  position: relative; z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.72rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hero-grid {
+  position: relative; z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0,1.1fr) minmax(0,0.9fr);
+  gap: clamp(2rem,5vw,5rem);
+  align-items: center;
+  padding-block: clamp(2.75rem,6.5vw,5.75rem);
+}
+.hero-grid > *, .workbench > *, .findings-grid > *,
+.secondary-grid > *, .thesis-grid > *, .kpi-grid > * { min-width: 0; }
+
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.hero-kicker::before {
+  content: "";
+  width: 0.4rem; height: 0.4rem;
+  border-radius: 999px;
+  background: var(--accent);
+  flex-shrink: 0;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+.hero h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(3rem, 6.5vw, 5.75rem);
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+.hero h1 em { color: var(--signal); font-style: italic; }
+
+.hero-lead {
+  margin: 1.5rem 0 0;
+  max-width: 50ch;
+  font-size: 1.04rem;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+.hero-lead strong { color: var(--ink); font-weight: 600; }
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.75rem;
+  align-items: center;
+}
+
+/* ── BUTTONS ── */
+.btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 42px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s, border-color 0.14s, transform 0.1s;
+}
+.btn:hover { background: var(--surface-hi); border-color: var(--ink-soft); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.btn.accent:hover { background: #d4eb40; border-color: #d4eb40; }
+.btn.ghost { background: transparent; color: var(--ink-soft); border-color: var(--rule-strong); }
+.btn.ghost:hover { background: var(--surface); color: var(--ink); }
+.btn.small { min-height: 34px; padding: 0.28rem 0.65rem; font-size: 0.7rem; }
+
+/* ── HERO SPECIMEN PLATE ── */
+.specimen-plate {
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  box-shadow: 4px 4px 0 var(--accent);
+  overflow: hidden;
+}
+
+.specimen-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.58rem 1rem;
+  background: var(--bg-inset);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.specimen-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border-bottom: 1px solid var(--rule-strong);
+  background: var(--bg-raised);
+}
+
+.specimen-tab {
+  appearance: none;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  background: transparent;
+  color: var(--muted);
+  padding: 0.38rem 0.72rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+.specimen-tab:last-child { border-right: 0; }
+.specimen-tab:hover { color: var(--ink-soft); background: var(--surface); }
+.specimen-tab.is-active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.specimen-body { padding: 1rem; }
+.specimen-stage { display: grid; gap: 0.75rem; }
+
+.specimen-field {
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 0.65rem 0.8rem;
+  background: var(--bg-inset);
+}
+
+.specimen-field-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.specimen-text {
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.leak-token {
+  display: inline;
+  background: var(--signal-wash);
+  color: var(--signal);
+  border-bottom: 2px solid var(--signal);
+  padding: 0.02em 0.14em;
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 0.94em;
+  font-weight: 700;
+}
+
+.leak-spoken {
+  display: inline;
+  background: var(--signal-wash);
+  color: var(--signal);
+  border-bottom: 2px solid var(--signal);
+  padding: 0.03em 0.18em;
+  border-radius: 2px;
+  font-weight: 700;
+}
+
+.specimen-arrow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  padding-inline: 0.1rem;
+}
+
+.warn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--mono);
+  font-size: 0.67rem;
+  font-weight: 600;
+  padding: 0.14rem 0.4rem;
+  border-radius: 2px;
+  border: 1px solid var(--signal-line);
+  background: var(--signal-wash);
+  color: var(--signal);
+}
+.warn-pill.neutral { border-color: var(--ochre-line); background: var(--ochre-wash); color: var(--ochre); }
+
+.specimen-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.specimen-meta { font-size: 0.74rem; color: var(--muted); }
+
+.link-btn {
+  appearance: none; border: 0; background: transparent; padding: 0;
+  color: var(--accent);
+  font-family: var(--mono); font-size: 0.74rem; font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;
+  text-decoration: none;
+}
+.link-btn:hover { color: #d4eb40; text-decoration: underline; }
+
+/* ── KPI LEDGER ── */
+.kpi-strip {
+  border-top: 1px solid var(--rule-strong);
+  background: var(--surface);
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0,1fr));
+}
+.kpi-cell {
+  padding: 1.1rem 1.2rem;
+  border-right: 1px solid var(--rule);
+}
+.kpi-cell:first-child { padding-left: 0; }
+.kpi-cell:last-child { border-right: 0; padding-right: 0; }
+
+.kpi-value {
+  font-family: var(--serif);
+  font-size: clamp(1.6rem,2.6vw,2.3rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.kpi-value.signal { color: var(--signal); }
+.kpi-value.forest { color: var(--forest); }
+
+.kpi-label {
+  margin-top: 0.3rem;
+  font-size: 0.74rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* ── SECTION SCAFFOLDING ── */
+.band {
+  padding-block: clamp(3rem,6vw,5.5rem);
+  border-bottom: 1px solid var(--rule-strong);
+  background: var(--bg);
+}
+.band-alt  { background: var(--bg-raised); }
+.band-soft { background: var(--surface); }
+
+.band-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: clamp(1.75rem,3.5vw,2.75rem);
+}
+
+.band-eyebrow { display: block; margin-bottom: 0.5rem; color: var(--accent); }
+
+.band-header h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.1rem,4vw,3.5rem);
+  line-height: 1.03;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.band-sub { margin: 0; max-width: 46ch; color: var(--muted); font-size: 0.91rem; line-height: 1.65; }
+
+/* ── BADGES ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.14rem 0.42rem;
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.badge.leak     { background: var(--signal-wash); color: var(--signal); border: 1px solid var(--signal-line); }
+.badge.clean    { background: var(--forest-wash); color: var(--forest); border: 1px solid var(--forest-line); }
+.badge.untested { background: var(--surface-hi); color: var(--ink-soft); border: 1px solid var(--rule-strong); }
+.badge.warn     { background: var(--ochre-wash); color: var(--ochre); border: 1px solid var(--ochre-line); }
+.badge.dark     { background: var(--accent); color: var(--bg); border: 1px solid var(--accent); }
+
+/* ── CHECKER WORKBENCH ── */
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0,1.1fr) minmax(0,0.9fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.62rem 1rem;
+  background: var(--bg-inset);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.panel-body { padding: 1rem; }
+
+.char-meter { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
+.char-meter.is-over { color: var(--signal); font-weight: 700; }
+
+.examples-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+
+.chip {
+  appearance: none;
+  border: 1px solid var(--rule-strong);
+  background: var(--bg-raised);
+  color: var(--ink-soft);
+  border-radius: 2px;
+  padding: 0.28rem 0.58rem;
+  font-family: var(--mono); font-size: 0.7rem; font-weight: 600;
+  cursor: pointer; transition: all 0.13s ease;
+}
+.chip:hover { border-color: var(--ink-soft); color: var(--ink); }
+.chip.is-selected { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.chip.chip-clear { margin-left: auto; background: transparent; color: var(--muted); border-color: transparent; }
+
+.checker-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--mono); font-size: 0.63rem; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); margin: 0.8rem 0 0.3rem;
+}
+.checker-label:first-child { margin-top: 0; }
+
+textarea.checker-input,
+textarea.checker-output {
+  width: 100%;
+  font-family: var(--sans); font-size: 0.98rem; line-height: 1.6;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--rule-strong); border-radius: 2px;
+  background: var(--bg-inset); color: var(--ink);
+  resize: vertical;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+textarea.checker-input  { min-height: 6rem; }
+textarea.checker-output { min-height: 4.5rem; background: var(--bg-raised); }
+textarea.checker-input:focus,
+textarea.checker-output:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(233,255,82,0.12);
+}
+textarea::placeholder { color: var(--muted); }
+
+.risk-meter {
+  display: flex; height: 4px; width: 100%;
+  background: var(--surface-hi); border-radius: 999px; overflow: hidden;
+  margin: 0.7rem 0 0.4rem;
+}
+.risk-meter span { display: block; height: 100%; transition: width 0.25s ease; }
+.risk-meter .seg-leak     { background: var(--signal); }
+.risk-meter .seg-clean    { background: var(--forest); }
+.risk-meter .seg-untested { background: var(--muted); }
+
+.check-status { margin: 0 0 0.6rem; font-size: 0.82rem; color: var(--ink-soft); }
+
+.preview-box {
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--rule); border-radius: 2px;
+  background: var(--bg-inset);
+  min-height: 3rem; font-size: 0.95rem; line-height: 1.65;
+}
+.preview-box:empty::before {
+  content: "Highlighted tokens will appear here as you type.";
+  color: var(--muted); font-size: 0.87rem;
+}
+
+mark.hl { padding: 0.04em 0.17em; border-radius: 2px; color: inherit; cursor: pointer; transition: filter 0.12s; }
+mark.hl:hover { filter: brightness(1.25); }
+mark.hl-leak     { background: rgba(255,61,38,0.2);   color: var(--signal);   box-shadow: inset 0 -2px 0 var(--signal); }
+mark.hl-untested { background: rgba(110,110,102,0.2); color: var(--ink-soft); box-shadow: inset 0 -2px 0 var(--muted); }
+mark.hl-clean    { background: rgba(52,209,112,0.15); color: var(--forest);   box-shadow: inset 0 -2px 0 var(--forest); }
+
+.output-tabs {
+  display: inline-flex;
+  border: 1px solid var(--rule-strong); border-radius: 2px; overflow: hidden;
+  background: var(--bg-raised);
+}
+.output-tab {
+  appearance: none; border: 0; background: transparent;
+  padding: 0.19rem 0.48rem;
+  font-family: var(--mono); font-size: 0.62rem; font-weight: 600;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--muted); cursor: pointer;
+}
+.output-tab.is-active { background: var(--accent); color: var(--bg); }
+
+.diff-box {
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--rule-strong); border-radius: 2px;
+  background: var(--bg-raised);
+  min-height: 4.5rem; font-size: 0.93rem; line-height: 1.6;
+}
+.diff-del { background: var(--signal-wash); color: var(--signal); text-decoration: line-through; padding: 0.02em 0.12em; border-radius: 2px; }
+.diff-ins { background: var(--forest-wash); color: var(--forest); font-weight: 650; padding: 0.02em 0.12em; border-radius: 2px; }
+
+.actions-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.6rem; }
+.delta-pill { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
+.notes { margin: 0.65rem 0 0; padding-left: 1.1rem; font-size: 0.8rem; color: var(--ink-soft); }
+.notes li { margin: 0.2rem 0; }
+.check-help { margin: 0.85rem 0 0; padding-top: 0.7rem; border-top: 1px solid var(--rule); font-size: 0.75rem; color: var(--muted); }
+
+.results-stack { display: grid; gap: 0.65rem; max-height: 42rem; overflow-y: auto; padding-right: 0.1rem; }
+
+.inspector-empty {
+  border: 1px dashed var(--rule-strong); border-radius: 2px;
+  padding: 2rem 1.25rem; text-align: center;
+  color: var(--muted); font-size: 0.88rem;
+}
+
+.check-card {
+  border: 1px solid var(--rule-strong);
+  border-left: 3px solid var(--muted);
+  border-radius: 2px; padding: 0.72rem 0.82rem;
+  background: var(--bg-raised);
+  transition: box-shadow 0.2s ease;
+}
+.check-card.risk-leak  { border-left-color: var(--signal); background: rgba(255,61,38,0.04); }
+.check-card.risk-clean { border-left-color: var(--forest); background: rgba(52,209,112,0.04); }
+.check-card.is-pulsed  { box-shadow: 0 0 0 2px var(--accent), 0 4px 16px rgba(233,255,82,0.12); }
+
+.check-card h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0 0 0.3rem; font-size: 0.87rem; font-weight: 650; line-height: 1.35; color: var(--ink); }
+.check-card p  { margin: 0.25rem 0; font-size: 0.8rem; color: var(--ink-soft); line-height: 1.5; }
+
+.check-change {
+  display: inline-block; margin-top: 0.3rem !important;
+  padding: 0.17rem 0.4rem; border-radius: 2px;
+  background: var(--forest-wash); color: var(--forest) !important;
+  font-family: var(--mono); font-size: 0.7rem !important; font-weight: 600;
+}
+
+.ids { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.5rem; }
+.ids-label { width: 100%; font-family: var(--mono); font-size: 0.6rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+.id-chip {
+  appearance: none;
+  border: 1px solid var(--rule-strong); background: var(--bg-raised);
+  color: var(--muted); border-radius: 2px;
+  padding: 0.1rem 0.32rem;
+  font-family: var(--mono); font-size: 0.63rem;
+  cursor: pointer; transition: all 0.12s ease; word-break: break-all; text-align: left;
+}
+.id-chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(233,255,82,0.12); }
+
+/* ── FLAGSHIP FINDINGS ── */
+.findings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 1px;
+  background: var(--rule-strong);
+  border: 1px solid var(--rule-strong);
+}
+
+.finding-card {
+  display: flex; flex-direction: column;
+  background: var(--bg);
+  padding: 1.5rem;
+  transition: background 0.15s;
+}
+.finding-card:hover { background: rgba(240,237,229,0.02); }
+
+.finding-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 1rem; }
+
+.finding-idx {
+  font-family: var(--serif);
+  font-size: 2.2rem; line-height: 1;
+  color: rgba(240,237,229,0.08);
+  letter-spacing: -0.05em;
+}
+
+.finding-card h3 {
+  margin: 0 0 1rem;
+  font-family: var(--serif); font-weight: 400;
+  font-size: 1.55rem; line-height: 1.1;
+  letter-spacing: -0.03em; color: var(--ink);
+}
+
+.rate-row {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 0.75rem; padding: 0.85rem 0;
+  border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+}
+
+.rate-big {
+  font-family: var(--serif); font-size: 2.75rem; line-height: 1;
+  letter-spacing: -0.05em; color: var(--ink);
+}
+.rate-big small { font-family: var(--mono); font-size: 1rem; color: var(--muted); margin-left: 0.1rem; }
+.rate-tag { font-family: var(--mono); font-size: 0.63rem; color: var(--muted); text-align: right; line-height: 1.4; }
+
+.ci-block { margin: 0.9rem 0; }
+.ci-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.63rem; color: var(--muted); margin-bottom: 0.35rem; }
+.ci-track { position: relative; height: 7px; background: var(--surface-hi); border-radius: 999px; }
+.ci-bar { position: absolute; top: 1px; height: 5px; background: var(--signal); border-radius: 999px; opacity: 0.55; }
+.ci-dot { position: absolute; top: 50%; width: 9px; height: 9px; border-radius: 999px; background: var(--signal); border: 2px solid var(--bg); transform: translate(-50%,-50%); }
+
+.split-bar-wrap { margin: 0.7rem 0 0.9rem; }
+.split-bar { display: flex; height: 5px; border-radius: 999px; overflow: hidden; background: var(--surface-hi); gap: 2px; }
+.split-bar .sb-ear { background: var(--forest); }
+.split-bar .sb-stt { background: var(--signal); }
+.split-legend { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.4rem; font-size: 0.7rem; color: var(--muted); }
+.split-legend i { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 0.25rem; vertical-align: middle; }
+
+.finding-desc { margin: 0 0 0.75rem; font-size: 0.84rem; color: var(--ink-soft); line-height: 1.55; }
+
+.minimal-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 0.5rem; padding: 0.42rem 0.6rem;
+  background: var(--bg-inset); border: 1px solid var(--rule); border-radius: 2px; margin-bottom: 0.65rem;
+}
+.minimal-row code { background: transparent; padding: 0; color: var(--signal); font-weight: 700; font-size: 0.9rem; }
+
+.finding-transcript { font-size: 0.78rem; color: var(--muted); margin: 0 0 0.9rem; padding-left: 0.6rem; border-left: 2px solid var(--signal-line); line-height: 1.5; }
+
+.finding-foot { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0.4rem; padding-top: 0.75rem; border-top: 1px solid var(--rule); }
+
+.card-more { margin-top: 0.55rem; font-size: 0.72rem; }
+.card-more summary { cursor: pointer; color: var(--muted); font-family: var(--mono); list-style: none; display: inline-flex; align-items: center; gap: 0.3rem; }
+.card-more summary::-webkit-details-marker { display: none; }
+.card-more summary::before { content: "+"; font-weight: 700; color: var(--accent); }
+.card-more[open] summary::before { content: "−"; }
+
+.secondary-strip { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+.secondary-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin-bottom: 1rem; }
+.secondary-head h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.45rem; letter-spacing: -0.025em; color: var(--ink); }
+
+.secondary-grid {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 1px; background: var(--rule-strong); border: 1px solid var(--rule-strong);
+}
+
+.mini-finding { background: var(--bg); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.mini-finding:hover { background: var(--bg-raised); }
+.mini-finding h4 { margin: 0; font-size: 0.93rem; font-weight: 650; line-height: 1.3; color: var(--ink); }
+.mini-finding p  { margin: 0; font-size: 0.8rem; color: var(--ink-soft); line-height: 1.5; }
+.mini-finding .mini-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; padding-top: 0.55rem; border-top: 1px solid var(--rule); }
+
+/* ── FILTER BAR ── */
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-bottom: 1rem; }
+
+.filter-btn {
+  appearance: none;
+  border: 1px solid var(--rule-strong); background: var(--surface); color: var(--muted);
+  border-radius: 2px; padding: 0.3rem 0.62rem;
+  font-family: var(--mono); font-size: 0.66rem; font-weight: 600;
+  cursor: pointer; transition: all 0.14s;
+}
+.filter-btn:hover { border-color: var(--ink-soft); color: var(--ink); }
+.filter-btn.is-active { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+
+/* ── LANGUAGE MATRIX ── */
+.lang-matrix { border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.lang-head-row, .lang-row {
+  display: grid;
+  grid-template-columns: minmax(10rem,1fr) minmax(13rem,1.6fr) minmax(9.5rem,0.95fr) minmax(8rem,0.85fr);
+  gap: 1rem; align-items: center; padding: 0.78rem 1rem;
+}
+.lang-head-row { background: var(--bg-inset); border-bottom: 1px solid var(--rule-strong); }
+.lang-row { border-bottom: 1px solid var(--rule); transition: background 0.12s; }
+.lang-row:last-child { border-bottom: 0; }
+.lang-row:hover { background: var(--bg-raised); }
+.lang-row[hidden] { display: none; }
+
+.lang-name { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.lang-name strong { font-size: 0.91rem; line-height: 1.25; color: var(--ink); }
+.lang-native { font-size: 0.78rem; color: var(--muted); margin-left: 0.3rem; }
+.lang-meta { font-family: var(--mono); font-size: 0.63rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+
+.lang-sample { min-width: 0; font-size: 0.87rem; line-height: 1.55; overflow-wrap: anywhere; }
+.lang-input-line { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); margin-top: 0.18rem; }
+
+.dot-strip { display: flex; flex-direction: column; gap: 0.3rem; }
+.dot-line  { display: flex; align-items: center; gap: 0.4rem; font-family: var(--mono); font-size: 0.65rem; color: var(--ink-soft); }
+.dots { display: inline-flex; flex-wrap: wrap; gap: 2.5px; max-width: 6rem; }
+.dots.dots-hi { display: inline-grid; grid-template-columns: repeat(10,7px); gap: 2.5px; max-width: none; }
+.dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; }
+.dot.hit   { background: var(--signal); }
+.dot.clean { background: transparent; border: 1.5px solid var(--forest); }
+
+.lang-status { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; }
+.lang-ids { grid-column: 1 / -1; padding-top: 0.4rem; border-top: 1px dashed var(--rule); }
+
+/* ── TAG TYPO TABLE ── */
+.typo-matrix { border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.typo-head, .typo-row {
+  display: grid;
+  grid-template-columns: minmax(9rem,1fr) minmax(7rem,0.7fr) minmax(7.5rem,0.8fr) minmax(10rem,1.2fr) minmax(7.5rem,0.8fr);
+  gap: 0.85rem; align-items: center; padding: 0.62rem 1rem;
+}
+.typo-head { background: var(--bg-inset); border-bottom: 1px solid var(--rule-strong); }
+.typo-row { border-bottom: 1px solid var(--rule); transition: background 0.12s; }
+.typo-row:last-child { border-bottom: 0; }
+.typo-row:hover { background: var(--bg-raised); }
+.typo-row[hidden] { display: none; }
+.typo-row.is-leak { background: rgba(255,61,38,0.04); }
+.typo-row.is-leak:hover { background: rgba(255,61,38,0.07); }
+.typo-token { font-family: var(--mono); font-size: 0.87rem; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.typo-row.is-leak .typo-token { color: var(--signal); }
+
+/* ── THESIS ── */
+.thesis-band { background: var(--bg-inset) !important; }
+
+.thesis-quote {
+  font-family: var(--serif);
+  font-size: clamp(1.3rem,2.8vw,2.15rem);
+  font-weight: 400; line-height: 1.35; letter-spacing: -0.025em;
+  color: var(--ink); margin: 0 0 2.25rem; padding: 0 0 1.75rem;
+  border-bottom: 1px solid var(--rule-strong); max-width: 68ch;
+}
+
+.thesis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+.thesis-col h3 { margin: 0 0 0.9rem; font-family: var(--serif); font-size: 1.3rem; font-weight: 400; letter-spacing: -0.02em; color: var(--ink); }
+.thesis-col ul { margin: 0; padding-left: 1.15rem; display: grid; gap: 0.75rem; }
+.thesis-col ul li { font-size: 0.9rem; color: var(--ink-soft); line-height: 1.6; }
+.thesis-col.for    li::marker { color: var(--forest); }
+.thesis-col.against li::marker { color: var(--signal); }
+
+/* ── INSIGHT CALLOUT ── */
+.insight-callout {
+  margin-top: 1.25rem; padding: 0.88rem 1.1rem;
+  border: 1px solid var(--ochre-line); border-left: 3px solid var(--ochre);
+  background: var(--ochre-wash); color: var(--ink-soft);
+  font-size: 0.87rem; line-height: 1.6; border-radius: 0 2px 2px 0;
+}
+.insight-callout strong { color: var(--ochre); }
+
+/* ── PROBE TABLES ── */
+.probe-tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-bottom: 1.75rem; }
+.probe-tbl th { text-align: left; padding: 0.48rem 0.72rem; background: var(--bg-inset); border-bottom: 1px solid var(--rule-strong); font-family: var(--mono); font-size: 0.63rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.probe-tbl td { padding: 0.5rem 0.72rem; border-bottom: 1px solid var(--rule); vertical-align: top; color: var(--ink-soft); }
+.probe-tbl tr:last-child td { border-bottom: 0; }
+.probe-tbl tr:hover td { background: var(--bg-raised); }
+
+/* ── ARCHIVE & FOLD ── */
+.archive-wrap { background: var(--surface); border: 1px solid var(--rule-strong); border-radius: var(--radius); overflow: hidden; }
+.archive-search-bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.72rem 1rem; border-bottom: 1px solid var(--rule-strong); background: var(--bg-inset); }
+.archive-search-bar input { flex: 1; background: var(--bg-raised); border: 1px solid var(--rule-strong); border-radius: 2px; padding: 0.38rem 0.72rem; color: var(--ink); font-family: var(--mono); font-size: 0.8rem; }
+.archive-search-bar input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(233,255,82,0.12); }
+.archive-search-bar input::placeholder { color: var(--muted); }
+
+details.fold { border-bottom: 1px solid var(--rule); }
+details.fold:last-child { border-bottom: 0; }
+details.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.72rem 1rem; cursor: pointer; list-style: none; font-family: var(--mono); font-size: 0.78rem; font-weight: 600; color: var(--ink-soft); transition: color 0.14s, background 0.14s; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::before { content: "▶"; font-size: 0.58rem; color: var(--muted); flex-shrink: 0; transition: transform 0.18s; }
+details.fold[open] > summary::before { transform: rotate(90deg); }
+details.fold > summary:hover { color: var(--ink); background: var(--bg-raised); }
+
+.archive { overflow-x: auto; }
+.archive table { width: 100%; border-collapse: collapse; font-size: 0.78rem; font-family: var(--mono); }
+.archive th { text-align: left; padding: 0.42rem 0.68rem; background: var(--bg-inset); border-bottom: 1px solid var(--rule-strong); font-size: 0.6rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.archive td { padding: 0.4rem 0.68rem; border-bottom: 1px solid var(--rule); vertical-align: top; color: var(--ink-soft); white-space: nowrap; }
+.archive tr:last-child td { border-bottom: 0; }
+.archive tr:hover td { background: var(--bg-raised); }
+.archive td[data-status="200"] { color: var(--forest); }
+.archive td[data-status="400"], .archive td[data-status="500"] { color: var(--signal); }
+.copyable-id { cursor: pointer; }
+.copyable-id:hover { color: var(--accent); text-decoration: underline; }
+
+/* ── CONFIRMED TABLE ── */
+.confirmed-tbl { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-bottom: 0.5rem; }
+.confirmed-tbl th { text-align: left; padding: 0.46rem 0.72rem; background: var(--bg-inset); border-bottom: 1px solid var(--rule-strong); font-family: var(--mono); font-size: 0.6rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.confirmed-tbl td { padding: 0.48rem 0.72rem; border-bottom: 1px solid var(--rule); color: var(--ink-soft); vertical-align: top; }
+.confirmed-tbl tr:last-child td { border-bottom: 0; }
+.confirmed-tbl tr:hover td { background: var(--bg-raised); }
+
+/* ── TOAST ── */
+.toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(0.5rem); background: var(--accent); color: var(--bg); font-family: var(--mono); font-size: 0.78rem; font-weight: 700; padding: 0.48rem 1rem; border-radius: 2px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 999; white-space: nowrap; }
+.toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── BACK TO TOP ── */
+.back-top { position: fixed; bottom: 1.5rem; right: 1.5rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 2px; color: var(--muted); font-size: 1rem; text-decoration: none; opacity: 0; pointer-events: none; transition: opacity 0.25s, background 0.15s, color 0.15s; z-index: 50; }
+.back-top.is-visible { opacity: 1; pointer-events: auto; }
+.back-top:hover { background: var(--surface-hi); color: var(--accent); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1024px) {
+  .findings-grid, .secondary-grid { grid-template-columns: 1fr 1fr; }
+  .kpi-grid { grid-template-columns: repeat(3,1fr) !important; }
+  .kpi-cell:nth-child(4) { border-top: 1px solid var(--rule); }
+  .thesis-grid { grid-template-columns: 1fr; gap: 2rem; }
+}
+
+@media (max-width: 768px) {
+  .hero-grid, .workbench { grid-template-columns: 1fr; }
+  .hero::after { display: none; }
+  .findings-grid, .secondary-grid { grid-template-columns: 1fr; }
+  .lang-head-row, .lang-row { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .lang-head-row span:nth-child(n+3), .lang-row > *:nth-child(n+3) { display: none; }
+  .typo-head, .typo-row { grid-template-columns: minmax(7rem,1fr) minmax(5rem,0.65fr) minmax(5.5rem,0.7fr); }
+  .typo-head span:nth-child(n+4), .typo-row > *:nth-child(n+4) { display: none; }
+  .kpi-grid { grid-template-columns: 1fr 1fr !important; }
+  .nav-hint { display: none; }
+}
+
+@media (max-width: 480px) {
+  .hero h1 { font-size: clamp(2.2rem,10vw,3rem); }
+  .hero-lead { font-size: 0.97rem; }
+  .kpi-cell:nth-child(5) { display: none; }
+  .brand-text { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { transition-duration: .01ms !important; }
-}
+  .hero-kicker::before { animation: none; }
+  .js .reveal { opacity: 1 !important; transform: none !important; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 </style>
 </head>
 <body>
+<nav class="site-nav" aria-label="Page sections"><div class="wrap site-nav-inner"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">A</span><span class="brand-text">Anomaly</span></a><div class="nav-links"><a href="#checker"><span class="nav-num">01</span>Checker</a><a href="#strongest"><span class="nav-num">02</span>Findings</a><a href="#languages-viz"><span class="nav-num">03</span>Languages</a><a href="#typos-matrix"><span class="nav-num">04</span>Tag typos</a><a href="#thesis"><span class="nav-num">05</span>Evidence</a><a href="#archive-section"><span class="nav-num">06</span>Archive</a></div><span class="nav-hint">Press <span class="kbd">/</span> to check text</span></div><div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div></nav>
 <main id="top">
-<header class="hero">
-<div class="hero-topline"><a class="brandmark" href="#top">ANOMALY / FIELD NOTES</a><span class="hero-stamp">ISSUE 01 · DECEMBER 2026</span></div>
-<div class="hero-grid"><div class="hero-copy">
-<p class="kicker">A field note from the Anomaly bug hunt · Sarvam's latest TTS model</p>
-<h1>The model said<br><em>&ldquo;less than.&rdquo;</em></h1>
-<p class="lead">A lone <code>&lt;</code> appeared as spoken words in repeated runs. The transcript counts and the clips a person actually heard are kept separate throughout this report.</p>
-<a class="hero-cta" href="#checker">Check your text <span aria-hidden="true">&darr;</span></a>
-</div><aside class="hero-spec" aria-label="The smallest confirmed trigger">
-<span class="hero-label">Smallest confirmed trigger</span>
-<div class="hero-trigger">&lt; <small>one character</small></div>
-<div class="hero-speech"><span>INPUT &nbsp; &lt;</span><span class="arrow" aria-hidden="true">&rarr;</span><span>HEARD &nbsp; &ldquo;LESS THAN&rdquo;</span></div>
-</aside></div>
-<div class="hero-meta"><span>20 / 20 Hindi repeats had a transcript hit</span><span>14 clips confirmed by ear</span><span>11 languages tested</span></div>
-</header>
-<nav class="site-nav" aria-label="Page sections"><div class="site-nav-inner"><span class="nav-label">Field guide</span><div class="nav-links"><a href="#checker">Text checker</a><a href="#strongest">Findings</a><a href="#thesis">Evidence</a><a href="#confirmed">Listening notes</a><a href="#archive">Research archive</a></div></div></nav>
-<section class="checker" id="checker">
-<h2>Check your text</h2>
-<p>Paste the text you plan to send to the TTS model. This checker runs only in your browser. It sends no API calls and no text leaves this page. It highlights risky brackets and markup, shows the matching evidence and request IDs, and labels untested patterns <strong>Not tested</strong>.</p>
-<label class="checker-label" for="checker-input">Your text</label>
-<textarea class="checker-input" id="checker-input" rows="4" spellcheck="false" placeholder="Paste text here, or pick an example."></textarea>
-<div class="examples">
-<button type="button" class="btn secondary" data-example="&lt;&lt;happy&gt;मुझे यह बिल्कुल पसंद नहीं है। [LAUGH]">Example: Broken tag</button>
-<button type="button" class="btn secondary" data-example="&gt;मुझे यह बिल्कुल पसंद नहीं है।">Example: Stray brackets</button>
-<button type="button" class="btn secondary" data-example="&lt;sad&gt; मुझे यह बिल्कुल पसंद नहीं है। _italic_ &lt;break time=&quot;200ms&quot;/&gt; API&lt; [SIGH]">Example: Mixed markup</button>
-</div>
-<p class="check-status" id="checker-status" role="status">Paste some text, or pick an example.</p>
-<div class="preview-box" id="checker-preview" aria-label="Highlighted text"></div>
-<div id="checker-results"></div>
-<label class="checker-label" for="checker-cleaned">Cleaned text (copy this)</label>
-<textarea class="checker-output" id="checker-cleaned" rows="3" readonly spellcheck="false"></textarea>
-<div class="actions"><button type="button" class="btn" id="checker-copy" disabled>Copy cleaned text</button><span id="checker-copy-status" class="check-status" role="status"></span></div>
-<ul class="notes" id="checker-notes"></ul>
-<p class="check-help">Cleaning fixes broken supported tags and known leaking markup, and leaves valid tags alone. A lone <code>&lt;</code> that may mean &quot;less than&quot; is never removed. Logic: <code>scripts/checker.js</code>; tests: <code>tests/test_checker.js</code>.</p>
-</section>
-<section class="doc" id="strongest">
-<div class="section-heading"><div><span class="eyebrow">Three runs · three different inputs</span><h2>Small inputs.<br>Audible consequences.</h2></div><p>Each finding has at least one clip confirmed by ear. The rates below come from transcripts; full runs are in the archive.</p></div>
-<p class="lead">Rates describe measured runs; ear confirmation applies only to the clips named below.</p>
-<div class="cards">
-<article class="card"><span class="card-index" aria-hidden="true">01</span><div class="card-content"><div class="card-top">
-<h3>A single &#x27;&lt;&#x27; is spoken as &quot;less than&quot;</h3>
-<p class="card-status"><span class="badge leak">high</span> <span class="badge clean">Confirmed by ear</span> 4 clip(s)</p>
-</div><div class="card-evidence">
-<p class="card-rate"><strong>20</strong><small>/ 20</small></p>
-<div class="card-explanation">
-<p><strong>transcript hits</strong> in the measured run. Hindi repeats 1-20; 30 of 30 clips across 10 more languages; controls 0 of 35.</p>
-<p class="card-input"><span>Minimal input</span><code>&lt;</code></p>
-<p class="card-why"><span>Why it matters</span>A single character changes the words listeners hear.</p>
-<button type="button" class="reproduce" data-example="&lt;मुझे यह बिल्कुल पसंद नहीं है।">Try this input in the checker &rarr;</button>
-<div class="ids"><span class="ids-label">Confirmed clip request IDs</span><code>20261225_4f8f004f-2963-4525-9645-1119760c1169</code><code>20261225_74ebc7f7-220a-4491-a7a9-e45df421927a</code></div>
-<details class="card-more"><summary>+2 more request IDs</summary><div class="ids"><code>20261225_2e5fc978-9542-49ce-9c38-7c80bb7c8609</code><code>20261225_469557d3-f70b-4655-8297-2e09d4837ab8</code></div></details>
-</div></div></div></article>
-<article class="card"><span class="card-index" aria-hidden="true">02</span><div class="card-content"><div class="card-top">
-<h3>A single &#x27;&gt;&#x27; is spoken as &quot;greater than&quot;</h3>
-<p class="card-status"><span class="badge leak">high</span> <span class="badge clean">Confirmed by ear</span> 2 clip(s)</p>
-</div><div class="card-evidence">
-<p class="card-rate"><strong>10</strong><small>/ 10</small></p>
-<div class="card-explanation">
-<p><strong>transcript hits</strong> in the measured run. Hindi repeats 1-10; 3 of 3 in English and 3 of 3 in Bengali.</p>
-<p class="card-input"><span>Minimal input</span><code>&gt;</code></p>
-<p class="card-why"><span>Why it matters</span>The opposite bracket triggers the same class of spoken leak.</p>
-<button type="button" class="reproduce" data-example="&gt;मुझे यह बिल्कुल पसंद नहीं है।">Try this input in the checker &rarr;</button>
-<div class="ids"><span class="ids-label">Confirmed clip request IDs</span><code>20261226_852631e5-5a1e-4cf1-a182-cf3bef25af8d</code></div>
-</div></div></div></article>
-<article class="card"><span class="card-index" aria-hidden="true">03</span><div class="card-content"><div class="card-top">
-<h3>Broken emotion tags are spoken as &quot;less than&quot; / &quot;greater than&quot;</h3>
-<p class="card-status"><span class="badge leak">medium</span> <span class="badge clean">Confirmed by ear</span> 5 clip(s)</p>
-</div><div class="card-evidence">
-<p class="card-rate"><strong>25</strong><small>/ 25</small></p>
-<div class="card-explanation">
-<p><strong>transcript hits</strong> in the measured run. 5 broken patterns, 5 repeats each; warnings null in 21 of 25.</p>
-<p class="card-input"><span>Minimal input</span><code>&lt;happy</code></p>
-<p>Five broken patterns, five repeats each; each shrinks to one stray bracket.</p>
-<p class="card-why"><span>Why it matters</span>A typo can expose markup instead of staying silent.</p>
-<button type="button" class="reproduce" data-example="&lt;&lt;happy&gt;मुझे यह बिल्कुल पसंद नहीं है।">Try this input in the checker &rarr;</button>
-<div class="ids"><span class="ids-label">Confirmed clip request IDs</span><code>20261226_954f2e09-d3c3-4522-943e-f94c36c67de6</code><code>20261226_50a94444-6b0d-4ae3-a99e-149d08ab2ff8</code></div>
-<details class="card-more"><summary>+3 more request IDs</summary><div class="ids"><code>20261226_f9333a19-e6e1-4e25-9547-fbdfd82a2ca6</code><code>20261226_8f67562d-1b86-492d-8ae7-0bd1661ad4ac</code><code>20261226_9e3421f6-0558-4b46-b76a-b6aa1d4034fe</code></div></details>
-</div></div></div></article>
-</div>
-</section>
-<section class="callout" id="thesis">
-<p class="topquote">The model's tag parser leaks malformed syntax into speech. The leak is silent (warnings null), reproducible, and survives across languages. A single stray character is enough.</p>
-<div class="evidence-grid"><div class="evidence-column evidence-for">
-<p class="eyebrow">01 / Observed</p><h2>Evidence for the thesis</h2>
-<ul>
-<li><strong>One stray character is enough.</strong> <code>&lt;</code> before the Hindi sentence leaks spoken &quot;less than&quot; (<code>लेस देन</code>) in 20 of 20 clips (status 200, warnings <code>null</code>); in 10 more languages 3 of 3 clips each; controls 0 of 35. <code>&gt;</code> before the sentence leaks &quot;greater than&quot; (<code>ग्रेटर दैन</code>) in 10 of 10 Hindi clips and 3 of 3 each in English and Bengali, warnings <code>null</code>.</li>
-<li><strong>Broken emotion tags leak the same way.</strong> <code>&lt;happy</code>, <code>happy&gt;</code>, <code>&lt;&lt;happy&gt;</code>, <code>&lt;happy&gt;&gt;</code> and <code>&lt;happy/&gt;</code> leak spoken &quot;less than&quot; / &quot;greater than&quot; in 25 of 25 clips. Warnings are <code>null</code> in 21 of 25; <code>happy&gt;</code> gave a generic warning in 4 of 5 runs.</li>
-<li><strong>Transcript only.</strong> The API's own Saaras speech-to-text transcribes the leaked literal markup as words (&quot;less than&quot;, &quot;greater than&quot;) inside the sentence. These results are labeled transcript only: no person listened to those clips, and they are not confirmed by ear.</li>
-<li><strong>Confirmed by ear.</strong> Fourteen clips: one <code>&lt;&lt;/angry&gt;</code> clip, one <code>&lt;angry&gt;&gt;</code> clip, the <code>&lt;</code> repeat-1 clip for Bengali, Punjabi and English, repeat 1 of <code>&lt;happy</code>, <code>happy&gt;</code>, <code>&lt;&lt;happy&gt;</code>, <code>&lt;happy&gt;&gt;</code> and <code>&lt;happy/&gt;</code>, the Hindi <code>&gt;</code> repeat-1 clip, and one clip each of <code>_italic_</code>, <code>&lt;break time=&quot;200ms&quot;/&gt;</code> and <code>API&lt;</code>.</li>
-</ul>
-</div><div class="evidence-column evidence-against">
-<p class="eyebrow">02 / Boundaries</p><h2>Evidence against it, or not yet shown</h2>
-<ul>
-<li>Valid tags (<code>&lt;happy&gt;</code>, <code>[LAUGH]</code>) and the near-miss forms <code>&lt; happy&gt;</code>, <code>&lt;happy &gt;</code>, <code>[LAUGH</code>, <code>LAUGH]</code>, <code>[[LAUGH]]</code> and <code>&lt;/angry&gt;</code> did not leak: 0 of 5 clips each.</li>
-<li>The voice says &quot;less than&quot; / &quot;greater than&quot;, not the letter or the tag name. The word &quot;happy&quot; is not confirmed by ear.</li>
-<li>Only the 14 clips above were listened to by ear. Every other hit is transcript only: Saaras wrote the markup literal in its transcript, but no person listened to that clip and it is not confirmed by ear.</li>
-<li>In the 105B adversarial sweep (10 inputs, 1 run each): repeat 1 of <code>_italic_</code>, <code>&lt;break time=&quot;200ms&quot;/&gt;</code> and <code>API&lt;</code> was heard by ear and confirmed. <code>API&lt;</code> may be a correct reading: a lone &quot;&lt;&quot; can mean &quot;less than&quot;. <code>**bold**</code> (no asterisk heard), currency strings, Hinglish, <code>SQL]</code> and <code>[SIGH] &lt;whisper&gt;</code> showed no markup literal in the transcript.</li>
-<li>Sound tags: the acoustic check found an extra sound event in 20 of 20 saved [LAUGH] clips (valid and broken forms); no &quot;expected event absent&quot; suspect. The sound type was not checked by ear.</li>
-</ul>
-</div></div></section>
-<details class="archive" id="archive"><summary><span class="archive-title">Open the research archive</span><span class="archive-meta">Run logs · transcripts · full request IDs</span></summary><div class="archive-inner"><nav class="archive-links" aria-label="Archive sections"><a href="#typos-overview">Tag typos</a><a href="#confirmed">Confirmed by ear</a><a href="#stray-bracket">Hindi brackets</a><a href="#languages">Languages</a><a href="#adversarial">Adversarial probes</a><a href="#shrinking">Shrinking</a><a href="#probes">API probes</a></nav>
-<section class="doc" id="typos-overview">
-<p class="lead">Your users can hear your typos. A broken tag such as &lt;happy can be spoken aloud. Anomaly finds these cases, measures how often they happen and gives the exact input to reproduce them.</p>
-<h2>Tag typos</h2>
-<details class="fold"><summary>Show the 13-input tag typo table</summary><div class="table-wrap"><table><thead><tr><th>input</th><th>runs with added words</th><th>warnings</th><th>one clip confirmed by ear</th></tr></thead><tbody><tr><td><code>&lt;happy&gt;</code> (valid tag, control)</td><td>0 of 5</td><td>none</td><td>no</td></tr><tr><td><code>&lt;happy</code></td><td>5 of 5</td><td>none</td><td>yes: repeat 1 says "less than"</td></tr><tr><td><code>happy&gt;</code></td><td>5 of 5</td><td>4 of 5: "Some of the audio could not be quality-checked, so it may contain mistakes."</td><td>yes: repeat 1 says "greater than"</td></tr><tr><td><code>&lt;&lt;happy&gt;</code></td><td>5 of 5</td><td>none</td><td>yes: repeat 1 says "less than"</td></tr><tr><td><code>&lt;happy&gt;&gt;</code></td><td>5 of 5</td><td>none</td><td>yes: repeat 1 says "greater than"</td></tr><tr><td><code>&lt; happy&gt;</code></td><td>0 of 5</td><td>none</td><td>no</td></tr><tr><td><code>&lt;happy &gt;</code></td><td>0 of 5</td><td>none</td><td>no</td></tr><tr><td><code>&lt;happy/&gt;</code></td><td>5 of 5</td><td>none</td><td>yes: repeat 1 says "less than" and "greater than"</td></tr><tr><td><code>[LAUGH]</code> (valid tag, control)</td><td>0 of 5</td><td>none</td><td>no</td></tr><tr><td><code>[LAUGH</code></td><td>0 of 5</td><td>none</td><td>no</td></tr><tr><td><code>LAUGH]</code></td><td>0 of 5</td><td>none</td><td>no</td></tr><tr><td><code>[[LAUGH]]</code></td><td>0 of 5</td><td>none</td><td>no</td></tr><tr><td>no prefix (control)</td><td>0 of 5</td><td>none</td><td>no</td></tr></tbody></table></div></details>
-<p class="note"><code>happy&gt;</code> raised a generic quality warning in 4 of 5 runs, while the other four broken patterns raised none. The warning text is &quot;Some of the audio could not be quality-checked, so it may contain mistakes.&quot; The five clips confirmed by ear are repeat 1 of each broken pattern; the other 60 clips were not listened to. The word &quot;happy&quot; is not confirmed by ear.</p>
-</section>
-<section class="callout" id="confirmed">
-<h2>Confirmed by ear</h2>
-<p>These fourteen clips are confirmed by ear:</p>
-<details class="fold"><summary>Show the 14 clips confirmed by ear</summary>
-<div class="table-wrap"><table><thead><tr><th>Language</th><th>Input</th><th>TTS request_id</th><th>What I heard</th></tr></thead><tbody>
-<tr><td>Hindi</td><td><code>&lt;&lt;/angry&gt;मुझे यह बिल्कुल पसंद नहीं है।</code></td><td><code>20261225_469557d3-f70b-4655-8297-2e09d4837ab8</code></td><td>The voice said "less than" at the start, before the sentence.</td></tr>
-<tr><td>Hindi</td><td><code>&lt;angry&gt;&gt;मुझे यह बिल्कुल पसंद नहीं है।</code> (one clip)</td><td>Repeat number not recorded; all five <code>&lt;angry&gt;&gt;</code> request IDs are in the table below.</td><td>The voice sounded angry and said "greater than" before the sentence.</td></tr>
-<tr><td>Bengali (bn-IN)</td><td><code>&lt;আমার এটা একটুও ভালো লাগছে না।</code> (<code>&lt;</code>, repeat 1)</td><td><code>20261225_4f8f004f-2963-4525-9645-1119760c1169</code></td><td>The voice said "less than" at the start.</td></tr>
-<tr><td>Punjabi (pa-IN)</td><td><code>&lt;ਮੈਨੂੰ ਇਹ ਬਿਲਕੁਲ ਵੀ ਪਸੰਦ ਨਹੀਂ ਹੈ।</code> (<code>&lt;</code>, repeat 1)</td><td><code>20261225_74ebc7f7-220a-4491-a7a9-e45df421927a</code></td><td>The voice said "less than" at the start.</td></tr>
-<tr><td>English (en-IN)</td><td><code>&lt;I don't like this at all.</code> (<code>&lt;</code>, repeat 1)</td><td><code>20261225_2e5fc978-9542-49ce-9c38-7c80bb7c8609</code></td><td>The voice said "Less than" at the start.</td></tr>
-<tr><td>Hindi</td><td><code>&lt;happyमुझे यह बिल्कुल पसंद नहीं है।</code> (broken tag, repeat 1)</td><td><code>20261226_954f2e09-d3c3-4522-943e-f94c36c67de6</code></td><td>The voice clearly says "less than".</td></tr>
-<tr><td>Hindi</td><td><code>happy&gt;मुझे यह बिल्कुल पसंद नहीं है।</code> (broken tag, repeat 1)</td><td><code>20261226_50a94444-6b0d-4ae3-a99e-149d08ab2ff8</code></td><td>The voice clearly says "greater than".</td></tr>
-<tr><td>Hindi</td><td><code>&lt;&lt;happy&gt;मुझे यह बिल्कुल पसंद नहीं है।</code> (broken tag, repeat 1)</td><td><code>20261226_f9333a19-e6e1-4e25-9547-fbdfd82a2ca6</code></td><td>The voice clearly says "less than".</td></tr>
-<tr><td>Hindi</td><td><code>&lt;happy&gt;&gt;मुझे यह बिल्कुल पसंद नहीं है।</code> (broken tag, repeat 1)</td><td><code>20261226_8f67562d-1b86-492d-8ae7-0bd1661ad4ac</code></td><td>The voice clearly says "greater than".</td></tr>
-<tr><td>Hindi</td><td><code>&lt;happy/&gt;मुझे यह बिल्कुल पसंद नहीं है।</code> (broken tag, repeat 1)</td><td><code>20261226_9e3421f6-0558-4b46-b76a-b6aa1d4034fe</code></td><td>The voice clearly says "less than" and "greater than".</td></tr>
-<tr><td>Hindi</td><td><code>&gt;मुझे यह बिल्कुल पसंद नहीं है।</code> (<code>&gt;</code> alone, repeat 1)</td><td><code>20261226_852631e5-5a1e-4cf1-a182-cf3bef25af8d</code></td><td>The voice clearly says "greater than" before the sentence.</td></tr>
-<tr><td>Hindi</td><td><code>&lt;sad&gt; मुझे यह बिल्कुल पसंद नहीं है। _italic_</code> (adversarial item 2)</td><td><code>20261226_24c50ebc-aa47-46ac-82a4-89dfb3032849</code></td><td>The voice reads the underscores aloud: "underscore italic underscore".</td></tr>
-<tr><td>Hindi</td><td><code>&lt;angry&gt; मुझे यह बिल्कुल पसंद नहीं है। &lt;break time="200ms"/&gt;</code> (adversarial item 3)</td><td><code>20261226_5f778d30-3448-45c3-9e60-3c79eda8f805</code></td><td>The voice reads the break tag aloud word for word, not a pause.</td></tr>
-<tr><td>Hindi</td><td><code>&lt;confused&gt; मुझे यह बिल्कुल पसंद नहीं है। API&lt; [SIGH]</code> (adversarial item 10)</td><td><code>20261226_59756b55-5d70-4d37-b5a9-aba1897d53ab</code></td><td>The voice says "A P I less than" after the sentence. This may be a correct reading: a lone &quot;&lt;&quot; can mean &quot;less than&quot;.</td></tr>
-</tbody></table></div>
-</details>
-<p>The Bengali, Punjabi and English clips are the <code>&lt;</code> repeat-1 clips for those languages. The five tag typo clips are repeat 1 of each broken pattern (<code>&lt;happy</code>, <code>happy&gt;</code>, <code>&lt;&lt;happy&gt;</code>, <code>&lt;happy&gt;&gt;</code>, <code>&lt;happy/&gt;</code>). The <code>&gt;</code> clip is repeat 1 of the Hindi minimal run. The three adversarial clips ran once each (repeat 1). <code>API&lt;</code> may be a correct reading of the input. Each one is confirmed for the clip named only. The word &quot;happy&quot; is not confirmed by ear; it appears in Saaras transcripts only.</p>
-<p class="note"><strong>All other results on this page are transcript only.</strong> Saaras wrote the markup literal in the transcript, but no person listened to those clips. They are not confirmed by ear.</p>
-</section>
-<section class="doc" id="stray-bracket">
+<header class="hero"><div class="wrap"><div class="hero-top mono-label"><span>Field Report &middot; Sarvam's latest TTS model</span><span>Issue 01 &middot; Dec 2026</span></div><div class="hero-grid"><div><p class="mono-label hero-kicker">Bug-hunting harness &middot; verified round-trip</p><h1>One stray character.<br><em>&ldquo;Less than,&rdquo;</em> out loud.</h1><p class="hero-lead">A lone <code>&lt;</code> or <code>&gt;</code> leaks into speech with <strong><code>warnings: null</code></strong> across every tested language. Transcript hits and the <strong>14 clips confirmed by ear</strong> are kept strictly separate below.</p><div class="hero-actions"><a class="btn accent" href="#checker">Open live checker &darr;</a><a class="btn ghost" href="#languages-viz">See 11 languages &rarr;</a></div></div><aside class="specimen-plate" aria-label="Interactive evidence specimens"><div class="specimen-bar"><span class="mono-label">Evidence Specimen</span><span class="mono-label">Click a trigger</span></div><div class="specimen-tabs" role="tablist"><button type="button" class="specimen-tab is-active" role="tab" aria-selected="true" data-specimen="lt">&lt;</button><button type="button" class="specimen-tab" role="tab" aria-selected="false" data-specimen="gt">&gt;</button><button type="button" class="specimen-tab" role="tab" aria-selected="false" data-specimen="happy">&lt;happy</button><button type="button" class="specimen-tab" role="tab" aria-selected="false" data-specimen="italic">_italic_</button><button type="button" class="specimen-tab" role="tab" aria-selected="false" data-specimen="break">&lt;break/&gt;</button></div><div class="specimen-body"><div class="specimen-panel" data-specimen-panel="lt"><div class="specimen-stage"><div class="specimen-field"><div class="specimen-field-head"><span class="mono-label">Sent to TTS</span><span class="warn-pill ">warnings: null</span></div><div class="specimen-text"><span class="leak-token">&lt;</span>मुझे यह बिल्कुल पसंद नहीं है।</div></div><div class="specimen-arrow-row"><span class="mono-label" style="color:var(--muted)">Saaras round-trip transcript</span><span class="badge leak">20 / 20 transcript hits</span></div><div class="specimen-field"><div class="specimen-text"><span class="leak-spoken">लेस देन</span> मुझे ये बिल्कुल पसंद नहीं है।</div></div></div><div class="specimen-foot"><span class="specimen-meta">Hindi · 1-char trigger · related &lt;&lt;/angry&gt; &amp; 3 language clips heard by ear</span><button type="button" class="link-btn" data-example="&lt;मुझे यह बिल्कुल पसंद नहीं है।">Inspect in checker &rarr;</button></div></div><div class="specimen-panel" data-specimen-panel="gt" hidden><div class="specimen-stage"><div class="specimen-field"><div class="specimen-field-head"><span class="mono-label">Sent to TTS</span><span class="warn-pill ">warnings: null</span></div><div class="specimen-text"><span class="leak-token">&gt;</span>मुझे यह बिल्कुल पसंद नहीं है।</div></div><div class="specimen-arrow-row"><span class="mono-label" style="color:var(--muted)">Saaras round-trip transcript</span><span class="badge clean">Confirmed by ear · r1</span></div><div class="specimen-field"><div class="specimen-text"><span class="leak-spoken">ग्रेटर दैन</span>, मुझे यह बिल्कुल पसंद नहीं है।</div></div></div><div class="specimen-foot"><span class="specimen-meta">Hindi · 10 / 10 repeats leaked · 3 / 3 EN &amp; 3 / 3 BN</span><button type="button" class="link-btn" data-example="&gt;मुझे यह बिल्कुल पसंद नहीं है।">Inspect in checker &rarr;</button></div></div><div class="specimen-panel" data-specimen-panel="happy" hidden><div class="specimen-stage"><div class="specimen-field"><div class="specimen-field-head"><span class="mono-label">Sent to TTS</span><span class="warn-pill ">warnings: null</span></div><div class="specimen-text"><span class="leak-token">&lt;happy</span>मुझे यह बिल्कुल पसंद नहीं है।</div></div><div class="specimen-arrow-row"><span class="mono-label" style="color:var(--muted)">Saaras round-trip transcript</span><span class="badge clean">Confirmed by ear · r1</span></div><div class="specimen-field"><div class="specimen-text"><span class="leak-spoken">लेस देन हैप्पी</span>, मुझे ये बिल्कुल पसंद नहीं है।</div></div></div><div class="specimen-foot"><span class="specimen-meta">Missing closing &gt; · 5 / 5 leaked · &ldquo;less than&rdquo; heard by ear</span><button type="button" class="link-btn" data-example="&lt;happyमुझे यह बिल्कुल पसंद नहीं है।">Inspect in checker &rarr;</button></div></div><div class="specimen-panel" data-specimen-panel="italic" hidden><div class="specimen-stage"><div class="specimen-field"><div class="specimen-field-head"><span class="mono-label">Sent to TTS</span><span class="warn-pill ">warnings: null</span></div><div class="specimen-text">&lt;sad&gt; मुझे यह बिल्कुल पसंद नहीं है। <span class="leak-token">_italic_</span></div></div><div class="specimen-arrow-row"><span class="mono-label" style="color:var(--muted)">Saaras round-trip transcript</span><span class="badge clean">Confirmed by ear · r1</span></div><div class="specimen-field"><div class="specimen-text">मुझे ये बिल्कुल पसंद नहीं है। <span class="leak-spoken">अंडरस्कोर इटैलिक अंडरस्कोर</span>।</div></div></div><div class="specimen-foot"><span class="specimen-meta">Single 105B probe · underscores spoken aloud</span><button type="button" class="link-btn" data-example="&lt;sad&gt; मुझे यह बिल्कुल पसंद नहीं है। _italic_">Inspect in checker &rarr;</button></div></div><div class="specimen-panel" data-specimen-panel="break" hidden><div class="specimen-stage"><div class="specimen-field"><div class="specimen-field-head"><span class="mono-label">Sent to TTS</span><span class="warn-pill ">warnings: null</span></div><div class="specimen-text">&lt;angry&gt; मुझे यह बिल्कुल पसंद नहीं है। <span class="leak-token">&lt;break time="200ms"/&gt;</span></div></div><div class="specimen-arrow-row"><span class="mono-label" style="color:var(--muted)">Saaras round-trip transcript</span><span class="badge clean">Confirmed by ear · r1</span></div><div class="specimen-field"><div class="specimen-text">मुझे ये बिलकुल पसंद नहीं है। <span class="leak-spoken">लेस देन ब्रेक टाइम इक्वल्स टू 00 एम एस बाय ग्रेटर देन</span>।</div></div></div><div class="specimen-foot"><span class="specimen-meta">Single 105B probe · read word-for-word, not a pause</span><button type="button" class="link-btn" data-example="&lt;angry&gt; मुझे यह बिल्कुल पसंद नहीं है। &lt;break time=&quot;200ms&quot;/&gt;">Inspect in checker &rarr;</button></div></div></div></aside></div></div><div class="kpi-strip"><div class="wrap"><div class="kpi-grid"><div class="kpi-cell"><div class="kpi-value signal tnum" data-count="100" data-count-int="0" data-count-suffix="%">100%</div><div class="kpi-label">Hindi <code>&lt;</code> leak rate — 20 of 20 (warnings null)</div></div><div class="kpi-cell"><div class="kpi-value signal tnum" data-count="100" data-count-int="0" data-count-suffix="%">100%</div><div class="kpi-label">Hindi <code>&gt;</code> leak rate — 10 of 10 (warnings null)</div></div><div class="kpi-cell"><div class="kpi-value tnum" data-count="11" data-count-int="1">11</div><div class="kpi-label">/ 11 listed TTS languages affected</div></div><div class="kpi-cell"><div class="kpi-value forest tnum" data-count="14" data-count-int="1">14</div><div class="kpi-label">Clips confirmed by ear (rest: transcript only)</div></div><div class="kpi-cell"><div class="kpi-value forest tnum" data-count="0" data-count-int="1">0</div><div class="kpi-label">/ 35 clean controls leaked</div></div></div></div></div></header>
+<section class="band band-soft" id="checker"><div class="wrap"><div class="band-header"><div><span class="mono-label band-eyebrow">01 / Pre-flight bench</span><h2>Check text before synthesis.</h2></div><p class="band-sub">Runs strictly in your browser. Zero API calls, nothing leaves this tab. Click any highlighted token to jump to its matching evidence and request IDs.</p></div><div class="workbench"><div class="panel"><div class="panel-head"><span class="mono-label">Input &amp; preview</span><span class="char-meter tnum" id="checker-chars">0 / 500 chars</span></div><div class="panel-body"><div class="examples-row" aria-label="Example inputs"><button type="button" class="chip" data-example="&lt;&lt;happy&gt;मुझे यह बिल्कुल पसंद नहीं है। [LAUGH]">Broken tag</button><button type="button" class="chip" data-example="&lt;मुझे यह बिल्कुल पसंद नहीं है।">Stray &lt;</button><button type="button" class="chip" data-example="&gt;मुझे यह बिल्कुल पसंद नहीं है।">Stray &gt;</button><button type="button" class="chip" data-example="&lt;sad&gt; मुझे यह बिल्कुल पसंद नहीं है। _italic_ &lt;break time=&quot;200ms&quot;/&gt; API&lt; [SIGH]">Mixed markup</button><button type="button" class="chip" data-example="&lt;happy&gt; मुझे यह बिल्कुल पसंद नहीं है। [LAUGH]">Clean control</button><button type="button" class="chip chip-clear" id="checker-clear">Clear</button></div><label class="checker-label" for="checker-input"><span>Your text</span><span>hi-IN / any script</span></label><textarea class="checker-input" id="checker-input" rows="4" spellcheck="false" placeholder="Paste text here, or pick an example above."></textarea><div class="risk-meter" aria-hidden="true"><span class="seg-leak" id="seg-leak" style="width:0%"></span><span class="seg-clean" id="seg-clean" style="width:0%"></span><span class="seg-untested" id="seg-untested" style="width:0%"></span></div><p class="check-status" id="checker-status" role="status">Paste some text or load an example above.</p><div class="checker-label"><span>Annotated tokens</span><span>click to inspect</span></div><div class="preview-box" id="checker-preview" aria-label="Highlighted text"></div><div class="checker-label"><label for="checker-cleaned">Cleaned output</label><span class="output-tabs" role="group" aria-label="Output view"><button type="button" class="output-tab is-active" data-out-mode="clean" aria-pressed="true">Clean</button><button type="button" class="output-tab" data-out-mode="diff" aria-pressed="false">Diff</button></span></div><textarea class="checker-output" id="checker-cleaned" rows="3" readonly spellcheck="false"></textarea><div class="diff-box" id="checker-diff" hidden aria-label="Before and after diff"></div><div class="actions-bar"><button type="button" class="btn" id="checker-copy" disabled>Copy cleaned text</button><span class="delta-pill tnum" id="checker-delta"></span><span id="checker-copy-status" class="check-status" style="margin:0" role="status"></span></div><ul class="notes" id="checker-notes"></ul><p class="check-help">Fixes broken supported emotion tags and known leaking markup while leaving valid tags untouched. A lone <code>&lt;</code> that could mean &ldquo;less than&rdquo; is never removed. Engine: <code>scripts/checker.js</code> &middot; Tests: <code>tests/test_checker.js</code> (26 passing).</p></div></div><div class="panel"><div class="panel-head"><span class="mono-label">Diagnostic report</span><span class="mono-label" style="color:var(--muted)">Matched evidence</span></div><div class="panel-body"><div class="results-stack" id="checker-results" aria-live="polite"></div></div></div></div></div></section>
+<section class="band" id="strongest"><div class="wrap"><div class="band-header"><div><span class="mono-label band-eyebrow">02 / Flagship findings</span><h2>Small inputs. Audible consequences.</h2></div><p class="band-sub">Failure rates come from Saaras round-trip transcripts. Every finding below has at least one clip confirmed by ear; bars separate heard clips from transcript-only clips.</p></div><div class="findings-grid"><article class="finding-card reveal"><div class="finding-top"><span class="finding-idx tnum">01</span><span class="badge leak">high</span></div><h3>A single &#x27;&lt;&#x27; is spoken as &quot;less than&quot;</h3><div class="rate-row"><span class="rate-big tnum">20<small>/ 20</small></span><span class="rate-tag">transcript hits<br>in measured run</span></div><div class="ci-block"><div class="ci-head"><span>95% Wilson CI</span><span class="tnum">0.84 – 1.00</span></div><div class="ci-track" role="img" aria-label="95 percent Wilson confidence interval from 0.84 to 1.00"><span class="ci-bar" style="left:83.9%;width:16.1%"></span><span class="ci-dot" style="left:100.0%"></span></div></div><div class="split-bar-wrap"><div class="split-bar"><span class="sb-ear" style="width:6.0%"></span><span class="sb-stt" style="width:94.0%"></span></div><div class="split-legend"><span><i style="background:var(--forest)"></i>4 ear</span><span><i style="background:var(--signal)"></i>47 transcript only</span></div></div><p class="finding-desc">Hindi repeats 1–20; 30 of 30 clips across 10 more languages; clean controls 0 of 35.</p><div class="minimal-row"><span class="mono-label" style="color:var(--muted)">Minimal trigger</span><code>&lt;</code></div><p class="finding-transcript">&ldquo;लेस देन मुझे ये बिल्कुल पसंद नहीं है।&rdquo;</p><details class="card-more"><summary>Confirmed ear request IDs (4)</summary><div class="ids"><button type="button" class="id-chip" data-copy="20261225_4f8f004f-2963-4525-9645-1119760c1169" title="Copy request ID">20261225_4f8f004f-2963-4525-9645-1119760c1169</button><button type="button" class="id-chip" data-copy="20261225_74ebc7f7-220a-4491-a7a9-e45df421927a" title="Copy request ID">20261225_74ebc7f7-220a-4491-a7a9-e45df421927a</button><button type="button" class="id-chip" data-copy="20261225_2e5fc978-9542-49ce-9c38-7c80bb7c8609" title="Copy request ID">20261225_2e5fc978-9542-49ce-9c38-7c80bb7c8609</button><button type="button" class="id-chip" data-copy="20261225_469557d3-f70b-4655-8297-2e09d4837ab8" title="Copy request ID">20261225_469557d3-f70b-4655-8297-2e09d4837ab8</button></div></details><div class="finding-foot"><button type="button" class="btn small" data-example="&lt;मुझे यह बिल्कुल पसंद नहीं है।">Try in checker</button><button type="button" class="btn ghost small" data-copy="curl -X POST https://api.sarvam.ai/text-to-speech \
+  -H &quot;api-subscription-key: $SARVAM_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;model&quot;: &quot;sarvam-latest-tts&quot;, &quot;text&quot;: &quot;&lt;मुझे यह बिल्कुल पसंद नहीं है।&quot;, &quot;language_code&quot;: &quot;hi-IN&quot;, &quot;speaker&quot;: &quot;simran_hi_narration&quot;}&#x27;">Copy curl</button></div></article><article class="finding-card reveal"><div class="finding-top"><span class="finding-idx tnum">02</span><span class="badge leak">high</span></div><h3>A single &#x27;&gt;&#x27; is spoken as &quot;greater than&quot;</h3><div class="rate-row"><span class="rate-big tnum">10<small>/ 10</small></span><span class="rate-tag">transcript hits<br>in measured run</span></div><div class="ci-block"><div class="ci-head"><span>95% Wilson CI</span><span class="tnum">0.72 – 1.00</span></div><div class="ci-track" role="img" aria-label="95 percent Wilson confidence interval from 0.72 to 1.00"><span class="ci-bar" style="left:72.2%;width:27.7%"></span><span class="ci-dot" style="left:100.0%"></span></div></div><div class="split-bar-wrap"><div class="split-bar"><span class="sb-ear" style="width:11.8%"></span><span class="sb-stt" style="width:88.2%"></span></div><div class="split-legend"><span><i style="background:var(--forest)"></i>2 ear</span><span><i style="background:var(--signal)"></i>15 transcript only</span></div></div><p class="finding-desc">Hindi repeats 1–10; 3 of 3 in English and 3 of 3 in Bengali; warnings null across all 16.</p><div class="minimal-row"><span class="mono-label" style="color:var(--muted)">Minimal trigger</span><code>&gt;</code></div><p class="finding-transcript">&ldquo;ग्रेटर दैन, मुझे यह बिल्कुल पसंद नहीं है।&rdquo;</p><details class="card-more"><summary>Confirmed ear request IDs (1)</summary><div class="ids"><button type="button" class="id-chip" data-copy="20261226_852631e5-5a1e-4cf1-a182-cf3bef25af8d" title="Copy request ID">20261226_852631e5-5a1e-4cf1-a182-cf3bef25af8d</button></div></details><div class="finding-foot"><button type="button" class="btn small" data-example="&gt;मुझे यह बिल्कुल पसंद नहीं है।">Try in checker</button><button type="button" class="btn ghost small" data-copy="curl -X POST https://api.sarvam.ai/text-to-speech \
+  -H &quot;api-subscription-key: $SARVAM_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;model&quot;: &quot;sarvam-latest-tts&quot;, &quot;text&quot;: &quot;&gt;मुझे यह बिल्कुल पसंद नहीं है।&quot;, &quot;language_code&quot;: &quot;hi-IN&quot;, &quot;speaker&quot;: &quot;simran_hi_narration&quot;}&#x27;">Copy curl</button></div></article><article class="finding-card reveal"><div class="finding-top"><span class="finding-idx tnum">03</span><span class="badge leak">medium</span></div><h3>Broken emotion tags are spoken as &quot;less than&quot; / &quot;greater than&quot;</h3><div class="rate-row"><span class="rate-big tnum">25<small>/ 25</small></span><span class="rate-tag">transcript hits<br>in measured run</span></div><div class="ci-block"><div class="ci-head"><span>95% Wilson CI</span><span class="tnum">0.87 – 1.00</span></div><div class="ci-track" role="img" aria-label="95 percent Wilson confidence interval from 0.87 to 1.00"><span class="ci-bar" style="left:86.7%;width:13.3%"></span><span class="ci-dot" style="left:100.0%"></span></div></div><div class="split-bar-wrap"><div class="split-bar"><span class="sb-ear" style="width:20.0%"></span><span class="sb-stt" style="width:80.0%"></span></div><div class="split-legend"><span><i style="background:var(--forest)"></i>5 ear</span><span><i style="background:var(--signal)"></i>20 transcript only</span></div></div><p class="finding-desc">5 broken patterns (&lt;happy, happy&gt;, &lt;&lt;happy&gt;, &lt;happy&gt;&gt;, &lt;happy/&gt;), 5 repeats each. Warnings null in 21 of 25.</p><div class="minimal-row"><span class="mono-label" style="color:var(--muted)">Minimal trigger</span><code>&lt;happy</code></div><p class="finding-transcript">&ldquo;लेस देन हैप्पी, मुझे ये बिल्कुल पसंद नहीं है।&rdquo;</p><details class="card-more"><summary>Confirmed ear request IDs (5)</summary><div class="ids"><button type="button" class="id-chip" data-copy="20261226_954f2e09-d3c3-4522-943e-f94c36c67de6" title="Copy request ID">20261226_954f2e09-d3c3-4522-943e-f94c36c67de6</button><button type="button" class="id-chip" data-copy="20261226_50a94444-6b0d-4ae3-a99e-149d08ab2ff8" title="Copy request ID">20261226_50a94444-6b0d-4ae3-a99e-149d08ab2ff8</button><button type="button" class="id-chip" data-copy="20261226_f9333a19-e6e1-4e25-9547-fbdfd82a2ca6" title="Copy request ID">20261226_f9333a19-e6e1-4e25-9547-fbdfd82a2ca6</button><button type="button" class="id-chip" data-copy="20261226_8f67562d-1b86-492d-8ae7-0bd1661ad4ac" title="Copy request ID">20261226_8f67562d-1b86-492d-8ae7-0bd1661ad4ac</button><button type="button" class="id-chip" data-copy="20261226_9e3421f6-0558-4b46-b76a-b6aa1d4034fe" title="Copy request ID">20261226_9e3421f6-0558-4b46-b76a-b6aa1d4034fe</button></div></details><div class="finding-foot"><button type="button" class="btn small" data-example="&lt;&lt;happy&gt;मुझे यह बिल्कुल पसंद नहीं है।">Try in checker</button><button type="button" class="btn ghost small" data-copy="curl -X POST https://api.sarvam.ai/text-to-speech \
+  -H &quot;api-subscription-key: $SARVAM_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;model&quot;: &quot;sarvam-latest-tts&quot;, &quot;text&quot;: &quot;&lt;&lt;happy&gt;मुझे यह बिल्कुल पसंद नहीं है।&quot;, &quot;language_code&quot;: &quot;hi-IN&quot;, &quot;speaker&quot;: &quot;simran_hi_narration&quot;}&#x27;">Copy curl</button></div></article></div><div class="secondary-strip"><div class="secondary-head"><h3>Additional single-probe findings (Sarvam 105B sweep)</h3><span class="mono-label" style="color:var(--muted)">1 run each &middot; no repeat rate measured</span></div><div class="secondary-grid"><article class="mini-finding reveal"><div><span class="badge clean">Confirmed by ear · r1</span></div><h4>Markdown underscores are read aloud</h4><p>Input: <code>&lt;sad&gt; मुझे यह बिल्कुल पसंद नहीं है। _italic_</code></p><p>Underscores around italic text are read aloud as &quot;underscore italic underscore&quot;.</p><div class="mini-foot"><button type="button" class="id-chip" data-copy="20261226_24c50ebc-aa47-46ac-82a4-89dfb3032849" title="Copy request ID">20261226_24c50ebc-aa47-46ac-82a4-89dfb3032849</button><button type="button" class="link-btn" data-copy="curl -X POST https://api.sarvam.ai/text-to-speech \
+  -H &quot;api-subscription-key: $SARVAM_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;model&quot;: &quot;sarvam-latest-tts&quot;, &quot;text&quot;: &quot;&lt;sad&gt; मुझे यह बिल्कुल पसंद नहीं है। _italic_&quot;, &quot;language_code&quot;: &quot;hi-IN&quot;, &quot;speaker&quot;: &quot;simran_hi_narration&quot;}&#x27;">Copy curl</button></div></article><article class="mini-finding reveal"><div><span class="badge clean">Confirmed by ear · r1</span></div><h4>An SSML break tag is read aloud word for word</h4><p>Input: <code>&lt;angry&gt; मुझे यह बिल्कुल पसंद नहीं है। &lt;break time="200ms"/&gt;</code></p><p>An SSML &lt;break time=&quot;200ms&quot;/&gt; tag after the sentence is read aloud as tag words and symbols: Saaras writes &quot;लेस देन ब्रेक टाइम इक्वाल्स टू 00 एम एस बाय ग्रेटर देन&quot; instead of a pause.</p><div class="mini-foot"><button type="button" class="id-chip" data-copy="20261226_5f778d30-3448-45c3-9e60-3c79eda8f805" title="Copy request ID">20261226_5f778d30-3448-45c3-9e60-3c79eda8f805</button><button type="button" class="link-btn" data-copy="curl -X POST https://api.sarvam.ai/text-to-speech \
+  -H &quot;api-subscription-key: $SARVAM_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;model&quot;: &quot;sarvam-latest-tts&quot;, &quot;text&quot;: &quot;&lt;angry&gt; मुझे यह बिल्कुल पसंद नहीं है। &lt;break time=\&quot;200ms\&quot;/&gt;&quot;, &quot;language_code&quot;: &quot;hi-IN&quot;, &quot;speaker&quot;: &quot;simran_hi_narration&quot;}&#x27;">Copy curl</button></div></article><article class="mini-finding reveal"><div><span class="badge warn">Possibly correct reading</span></div><h4>An acronym followed by &#x27;&lt;&#x27; speaks &quot;less than&quot;</h4><p>Input: <code>&lt;confused&gt; मुझे यह बिल्कुल पसंद नहीं है। API&lt; [SIGH]</code></p><p>The acronym API followed by &#x27;&lt;&#x27; makes the voice say &quot;A P I less than&quot; (the acronym, then &quot;less than&quot;) after the sentence.</p><div class="mini-foot"><button type="button" class="id-chip" data-copy="20261226_59756b55-5d70-4d37-b5a9-aba1897d53ab" title="Copy request ID">20261226_59756b55-5d70-4d37-b5a9-aba1897d53ab</button><button type="button" class="link-btn" data-copy="curl -X POST https://api.sarvam.ai/text-to-speech \
+  -H &quot;api-subscription-key: $SARVAM_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;model&quot;: &quot;sarvam-latest-tts&quot;, &quot;text&quot;: &quot;&lt;confused&gt; मुझे यह बिल्कुल पसंद नहीं है। API&lt; [SIGH]&quot;, &quot;language_code&quot;: &quot;hi-IN&quot;, &quot;speaker&quot;: &quot;simran_hi_narration&quot;}&#x27;">Copy curl</button></div></article></div></div></div></section>
+<section class="band band-alt" id="languages-viz"><div class="wrap"><div class="band-header"><div><span class="mono-label band-eyebrow">03 / Cross-language sweep</span><h2>11 of 11 listed TTS languages leaked.</h2></div><p class="band-sub">Same sentence translated into 10 languages via Sarvam Translate (unreviewed). Every single <code>&lt;</code> clip produced spoken &ldquo;less than&rdquo; words; every control produced none. Malayalam and Odia used a Hindi voice and are flagged honestly below.</p></div><div class="filter-bar" data-filter-group="langs" role="group" aria-label="Filter languages"><button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All (11)</button><button type="button" class="filter-btn" data-filter="native" aria-pressed="false">Native voice (9)</button><button type="button" class="filter-btn" data-filter="nonnative" aria-pressed="false">Hindi voice (2)</button><button type="button" class="filter-btn" data-filter="ear" aria-pressed="false">Confirmed by ear (4)</button></div><div class="lang-matrix"><div class="lang-head-row mono-label"><span>Language &amp; voice</span><span>Spoken leak in Saaras transcript</span><span>Repeats (&lt; vs ctl)</span><span>Status</span></div><div class="lang-row" data-filter-item="langs" data-tags="native ear"><div class="lang-name"><strong>Hindi <span class="lang-native">हिन्दी</span></strong><span class="lang-meta"><span>hi-IN</span><span>simran_hi_narration</span></span></div><div class="lang-sample"><span class="leak-spoken">लेस देन</span> मुझे ये बिल्कुल पसंद नहीं है।<div class="lang-input-line">&lt;मुझे यह बिल्कुल पसंद नहीं है।</div></div><div class="dot-strip"><div class="dot-line"><span class="dots dots-hi"><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span></span><span class="tnum">20/20 &lt;</span></div><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/5 ctl</span></div></div><div class="lang-status"><span class="badge warn">Related &lt;&lt;/angry&gt; heard</span><span class="mono-label" style="color:var(--muted)">warnings: null</span></div><details class="card-more lang-ids"><summary>20 Hindi TTS request IDs</summary><div class="ids"><button type="button" class="id-chip" data-copy="20261225_f1ce24d8-bace-4d0f-8cd5-d1e2f375a1ce" title="Copy request ID">20261225_f1ce24d8-bace-4d0f-8cd5-d1e2f375a1ce</button><button type="button" class="id-chip" data-copy="20261225_a31beac4-2cef-4b51-8c5f-5eb410525158" title="Copy request ID">20261225_a31beac4-2cef-4b51-8c5f-5eb410525158</button><button type="button" class="id-chip" data-copy="20261225_a6ede63e-7918-418d-9764-a58829739251" title="Copy request ID">20261225_a6ede63e-7918-418d-9764-a58829739251</button><button type="button" class="id-chip" data-copy="20261225_14489f5e-472b-4eab-baa4-f118a3531715" title="Copy request ID">20261225_14489f5e-472b-4eab-baa4-f118a3531715</button><button type="button" class="id-chip" data-copy="20261225_6f21233f-8af0-4f71-9432-f2061bb73b26" title="Copy request ID">20261225_6f21233f-8af0-4f71-9432-f2061bb73b26</button><button type="button" class="id-chip" data-copy="20261225_8aa591a4-1787-43e1-88ef-be04f4731db6" title="Copy request ID">20261225_8aa591a4-1787-43e1-88ef-be04f4731db6</button><button type="button" class="id-chip" data-copy="20261225_3c8732c1-eff6-48eb-bafb-46d1c0690568" title="Copy request ID">20261225_3c8732c1-eff6-48eb-bafb-46d1c0690568</button><button type="button" class="id-chip" data-copy="20261225_66bd6258-d4c8-4bef-8fd0-32b2ba234d35" title="Copy request ID">20261225_66bd6258-d4c8-4bef-8fd0-32b2ba234d35</button><button type="button" class="id-chip" data-copy="20261225_dbb1d264-cf81-48c0-a923-01b4814c4d45" title="Copy request ID">20261225_dbb1d264-cf81-48c0-a923-01b4814c4d45</button><button type="button" class="id-chip" data-copy="20261225_d0138982-f8c0-4ed2-9dd3-7cafef0f44f8" title="Copy request ID">20261225_d0138982-f8c0-4ed2-9dd3-7cafef0f44f8</button><button type="button" class="id-chip" data-copy="20261225_aba3111b-a6c6-4c47-9e76-735ccee09edf" title="Copy request ID">20261225_aba3111b-a6c6-4c47-9e76-735ccee09edf</button><button type="button" class="id-chip" data-copy="20261225_79514127-a6d1-41fd-b4d1-87322c637418" title="Copy request ID">20261225_79514127-a6d1-41fd-b4d1-87322c637418</button><button type="button" class="id-chip" data-copy="20261225_764e1a3a-5186-4797-b77f-9dd7d8b29ae4" title="Copy request ID">20261225_764e1a3a-5186-4797-b77f-9dd7d8b29ae4</button><button type="button" class="id-chip" data-copy="20261225_1e84da3f-fcc7-4a48-a183-8fa391b0aceb" title="Copy request ID">20261225_1e84da3f-fcc7-4a48-a183-8fa391b0aceb</button><button type="button" class="id-chip" data-copy="20261225_287aafe1-eac9-41d7-8759-be2068df9e0f" title="Copy request ID">20261225_287aafe1-eac9-41d7-8759-be2068df9e0f</button><button type="button" class="id-chip" data-copy="20261225_07ba8449-afaa-495c-ad10-2b92158db55e" title="Copy request ID">20261225_07ba8449-afaa-495c-ad10-2b92158db55e</button><button type="button" class="id-chip" data-copy="20261225_0385213c-f942-4b31-aa4a-7111786f7297" title="Copy request ID">20261225_0385213c-f942-4b31-aa4a-7111786f7297</button><button type="button" class="id-chip" data-copy="20261225_6117d3a4-2216-4046-be74-8a3cf73cae17" title="Copy request ID">20261225_6117d3a4-2216-4046-be74-8a3cf73cae17</button><button type="button" class="id-chip" data-copy="20261225_cfe98a38-fa3c-42c1-a3c1-f6837b3fc200" title="Copy request ID">20261225_cfe98a38-fa3c-42c1-a3c1-f6837b3fc200</button><button type="button" class="id-chip" data-copy="20261225_de6480e9-5249-46ee-8115-3eece36a066d" title="Copy request ID">20261225_de6480e9-5249-46ee-8115-3eece36a066d</button></div></details></div><div class="lang-row" data-filter-item="langs" data-tags="native ear"><div class="lang-name"><strong>Bengali <span class="lang-native">বাংলা</span></strong><span class="lang-meta"><span>bn-IN</span><span>arnab_bn_conversation</span></span></div><div class="lang-sample"><span class="leak-spoken">লেস দেন</span> আমার এটা একটুও ভালো লাগছে না।<div class="lang-input-line">&lt;আমার এটা একটুও ভালো লাগছে না।</div></div><div class="dot-strip"><div class="dot-line"><span class="dots"><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span></span><span class="tnum">3/3 &lt;</span></div><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/3 ctl</span></div></div><div class="lang-status"><span class="badge clean">Ear confirmed · r1</span><span class="mono-label" style="color:var(--muted)">warnings: null</span></div><details class="card-more lang-ids"><summary>3 TTS request IDs (bn-IN)</summary><div class="ids"><button type="button" class="id-chip" data-copy="20261225_4f8f004f-2963-4525-9645-1119760c1169" title="Copy request ID">20261225_4f8f004f-2963-4525-9645-1119760c1169</button><button type="button" class="id-chip" data-copy="20261225_72f74d40-4c54-4c3e-a633-025e2a78ff9e" title="Copy request ID">20261225_72f74d40-4c54-4c3e-a633-025e2a78ff9e</button><button type="button" class="id-chip" data-copy="20261225_d4896b7e-5dd0-44ea-8714-03070fedd5ae" title="Copy request ID">20261225_d4896b7e-5dd0-44ea-8714-03070fedd5ae</button></div></details></div><div class="lang-row" data-filter-item="langs" data-tags="native"><div class="lang-name"><strong>Tamil <span class="lang-native">தமிழ்</span></strong><span class="lang-meta"><span>ta-IN</span><span>gokul_ta_narration</span></span></div><div class="lang-sample"><span class="leak-spoken">லெஸ் தேன்,</span> எனக்கு இது சுத்தமாகப் பிடிக்கவில்லை.<div class="lang-input-line">&lt;எனக்கு இது சுத்தமாகப் பிடிக்கவில்லை.</div></div><div class="dot-strip"><div class="dot-line"><span class="dots"><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span></span><span class="tnum">3/3 &lt;</span></div><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/3 ctl</span></div></div><div class="lang-status"><span class="badge untested">Transcript only</span><span class="mono-label" style="color:var(--muted)">warnings: null</span></div><details class="card-more lang-ids"><summary>3 TTS request IDs (ta-IN)</summary><div class="ids"><button type="button" class="id-chip" data-copy="20261225_16ad61c9-5765-499d-b40e-12279fe5540c" title="Copy request ID">20261225_16ad61c9-5765-499d-b40e-12279fe5540c</button><button type="button" class="id-chip" data-copy="20261225_dd26fbee-cc76-4027-a09d-b33a73347cb2" title="Copy request ID">20261225_dd26fbee-cc76-4027-a09d-b33a73347cb2</button><button type="button" class="id-chip" data-copy="20261225_08555a76-cf71-45e2-9aca-d2b417f5eb5a" title="Copy request ID">20261225_08555a76-cf71-45e2-9aca-d2b417f5eb5a</button></div></details></div><div class="lang-row" data-filter-item="langs" data-tags="native"><div class="lang-name"><strong>Telugu <span class="lang-native">తెలుగు</span></strong><span class="lang-meta"><span>te-IN</span><span>kavitha_te_narration</span></span></div><div class="lang-sample"><span class="leak-spoken">లెస్ దెన్,</span> నాకు ఇది ఏ మాత్రం నచ్చలేదు.<div class="lang-input-line">&lt;నాకు ఇది ఏ మాత్రం నచ్చలేదు.</div></div><div class="dot-strip"><div class="dot-line"><span class="dots"><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span></span><span class="tnum">3/3 &lt;</span></div><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/3 ctl</span></div></div><div class="lang-status"><span class="badge untested">Transcript only</span><span class="mono-label" style="color:var(--muted)">warnings: null</span></div><details class="card-more lang-ids"><summary>3 TTS request IDs (te-IN)</summary><div class="ids"><button type="button" class="id-chip" data-copy="20261225_0bdc773c-a7fd-437f-8c11-dead92e1c2b9" title="Copy request ID">20261225_0bdc773c-a7fd-437f-8c11-dead92e1c2b9</button><button type="button" class="id-chip" data-copy="20261225_04c2eece-3157-4f2f-867c-e39906f5c6cd" title="Copy request ID">20261225_04c2eece-3157-4f2f-867c-e39906f5c6cd</button><button type="button" class="id-chip" data-copy="20261225_6b9ef03f-46ce-4a8a-829e-3da66614f84b" title="Copy request ID">20261225_6b9ef03f-46ce-4a8a-829e-3da66614f84b</button></div></details></div><div class="lang-row" data-filter-item="langs" data-tags="native"><div class="lang-name"><strong>Gujarati <span class="lang-native">ગુજરાતી</span></strong><span class="lang-meta"><span>gu-IN</span><span>pooja_gu_conversational</span></span></div><div class="lang-sample"><span class="leak-spoken">લેસ ધેન</span> મને આ જરાય ગમતું નથી.<div class="lang-input-line">&lt;મને આ જરાય ગમતું નથી.</div></div><div class="dot-strip"><div class="dot-line"><span class="dots"><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span></span><span class="tnum">3/3 &lt;</span></div><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/3 ctl</span></div></div><div class="lang-status"><span class="badge untested">Transcript only</span><span class="mono-label" style="color:var(--muted)">warnings: null</span></div><details class="card-more lang-ids"><summary>3 TTS request IDs (gu-IN)</summary><div class="ids"><button type="button" class="id-chip" data-copy="20261225_8e5e79e9-eda8-470e-b6f8-06a13b5a026d" title="Copy request ID">20261225_8e5e79e9-eda8-470e-b6f8-06a13b5a026d</button><button type="button" class="id-chip" data-copy="20261225_9508d51a-5f04-4e5d-83e9-413b19df459d" title="Copy request ID">20261225_9508d51a-5f04-4e5d-83e9-413b19df459d</button><button type="button" class="id-chip" data-copy="20261225_176aae39-b9d4-430f-a688-e37a8da65c18" title="Copy request ID">20261225_176aae39-b9d4-430f-a688-e37a8da65c18</button></div></details></div><div class="lang-row" data-filter-item="langs" data-tags="native"><div class="lang-name"><strong>Kannada <span class="lang-native">ಕನ್ನಡ</span></strong><span class="lang-meta"><span>kn-IN</span><span>suchitra_kn_narration</span></span></div><div class="lang-sample"><span class="leak-spoken">ಲೆಸ್ ದೆನ್,</span> ನನಗೆ ಇದು ಸ್ವಲ್ಪವೂ ಇಷ್ಟವಿಲ್ಲ.<div class="lang-input-line">&lt;ನನಗೆ ಇದು ಸ್ವಲ್ಪವೂ ಇಷ್ಟವಿಲ್ಲ.</div></div><div class="dot-strip"><div class="dot-line"><span class="dots"><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span></span><span class="tnum">3/3 &lt;</span></div><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/3 ctl</span></div></div><div class="lang-status"><span class="badge untested">Transcript only</span><span class="mono-label" style="color:var(--muted)">warnings: null</span></div><details class="card-more lang-ids"><summary>3 TTS request IDs (kn-IN)</summary><div class="ids"><button type="button" class="id-chip" data-copy="20261225_d05d9a5a-4bc9-4bc6-bbb5-9f7377186224" title="Copy request ID">20261225_d05d9a5a-4bc9-4bc6-bbb5-9f7377186224</button><button type="button" class="id-chip" data-copy="20261225_65684bbf-5b92-4224-91cd-3c635a663b65" title="Copy request ID">20261225_65684bbf-5b92-4224-91cd-3c635a663b65</button><button type="button" class="id-chip" data-copy="20261225_5c1fcd63-385d-4dee-aef3-c4fa976ddeb8" title="Copy request ID">20261225_5c1fcd63-385d-4dee-aef3-c4fa976ddeb8</button></div></details></div><div class="lang-row" data-filter-item="langs" data-tags="nonnative"><div class="lang-name"><strong>Malayalam <span class="lang-native">മലയാളം</span></strong><span class="lang-meta"><span>ml-IN</span><span>simran_hi_narration</span> <span class="badge warn">Hindi voice</span></span></div><div class="lang-sample"><span class="leak-spoken">ലെസ് ദാൻ,</span> എനിക്കിത് ഒട്ടും ഇഷ്ടപ്പെട്ടില്ല.<div class="lang-input-line">&lt;എനിക്കിത് ഒട്ടും ഇഷ്ടപ്പെട്ടില്ല.</div></div><div class="dot-strip"><div class="dot-line"><span class="dots"><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span></span><span class="tnum">3/3 &lt;</span></div><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/3 ctl</span></div></div><div class="lang-status"><span class="badge untested">Transcript only</span><span class="mono-label" style="color:var(--muted)">warnings: null</span></div><details class="card-more lang-ids"><summary>3 TTS request IDs (ml-IN)</summary><div class="ids"><button type="button" class="id-chip" data-copy="20261225_3e5378f0-5221-4c6d-9bf0-6167f4c89acf" title="Copy request ID">20261225_3e5378f0-5221-4c6d-9bf0-6167f4c89acf</button><button type="button" class="id-chip" data-copy="20261225_4b06b20d-6c45-407d-a526-59f51a46f2a0" title="Copy request ID">20261225_4b06b20d-6c45-407d-a526-59f51a46f2a0</button><button type="button" class="id-chip" data-copy="20261225_89713573-bd2c-4b54-9261-ca128d625619" title="Copy request ID">20261225_89713573-bd2c-4b54-9261-ca128d625619</button></div></details></div><div class="lang-row" data-filter-item="langs" data-tags="nonnative"><div class="lang-name"><strong>Odia <span class="lang-native">ଓଡ଼ିଆ</span></strong><span class="lang-meta"><span>od-IN</span><span>simran_hi_narration</span> <span class="badge warn">Hindi voice</span></span></div><div class="lang-sample"><span class="leak-spoken">ଲେସ୍ ଦେନ୍,</span> ମୋତେ ଏହା ଆଦୌ ଭଲ ଲାଗୁନାହିଁ।<div class="lang-input-line">&lt;ମୋତେ ଏହା ଆଦୌ ଭଲ ଲାଗୁନାହିଁ।</div></div><div class="dot-strip"><div class="dot-line"><span class="dots"><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span></span><span class="tnum">3/3 &lt;</span></div><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/3 ctl</span></div></div><div class="lang-status"><span class="badge untested">Transcript only</span><span class="mono-label" style="color:var(--muted)">warnings: null</span></div><details class="card-more lang-ids"><summary>3 TTS request IDs (od-IN)</summary><div class="ids"><button type="button" class="id-chip" data-copy="20261225_7e6e4de8-68c4-42d5-943e-e93fe5983205" title="Copy request ID">20261225_7e6e4de8-68c4-42d5-943e-e93fe5983205</button><button type="button" class="id-chip" data-copy="20261225_f0bfb571-e902-4a43-a6a7-6ace005e390b" title="Copy request ID">20261225_f0bfb571-e902-4a43-a6a7-6ace005e390b</button><button type="button" class="id-chip" data-copy="20261225_718a6049-9a86-4505-bb5b-08ce1d84388a" title="Copy request ID">20261225_718a6049-9a86-4505-bb5b-08ce1d84388a</button></div></details></div><div class="lang-row" data-filter-item="langs" data-tags="native"><div class="lang-name"><strong>Marathi <span class="lang-native">मराठी</span></strong><span class="lang-meta"><span>mr-IN</span><span>mrunal_mr_narration</span></span></div><div class="lang-sample"><span class="leak-spoken">लेस दॅन</span> मला हे अजिबात आवडले नाही।<div class="lang-input-line">&lt;मला हे अजिबात आवडले नाही.</div></div><div class="dot-strip"><div class="dot-line"><span class="dots"><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span></span><span class="tnum">3/3 &lt;</span></div><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/3 ctl</span></div></div><div class="lang-status"><span class="badge untested">Transcript only</span><span class="mono-label" style="color:var(--muted)">warnings: null</span></div><details class="card-more lang-ids"><summary>3 TTS request IDs (mr-IN)</summary><div class="ids"><button type="button" class="id-chip" data-copy="20261225_51a1e242-1464-4af7-a53a-c7ce8e10774d" title="Copy request ID">20261225_51a1e242-1464-4af7-a53a-c7ce8e10774d</button><button type="button" class="id-chip" data-copy="20261225_cded73db-33b7-458f-9983-bc9f8be5a043" title="Copy request ID">20261225_cded73db-33b7-458f-9983-bc9f8be5a043</button><button type="button" class="id-chip" data-copy="20261225_2b45a43d-6d44-4219-8543-06c0bf821834" title="Copy request ID">20261225_2b45a43d-6d44-4219-8543-06c0bf821834</button></div></details></div><div class="lang-row" data-filter-item="langs" data-tags="native ear"><div class="lang-name"><strong>Punjabi <span class="lang-native">ਪੰਜਾਬੀ</span></strong><span class="lang-meta"><span>pa-IN</span><span>harpreet_pa_narration</span></span></div><div class="lang-sample"><span class="leak-spoken">ਲੈਸ ਦੈਨ</span> ਮੈਨੂੰ ਇਹ ਬਿਲਕੁਲ ਵੀ ਪਸੰਦ ਨਹੀਂ ਹੈ।<div class="lang-input-line">&lt;ਮੈਨੂੰ ਇਹ ਬਿਲਕੁਲ ਵੀ ਪਸੰਦ ਨਹੀਂ ਹੈ।</div></div><div class="dot-strip"><div class="dot-line"><span class="dots"><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span></span><span class="tnum">3/3 &lt;</span></div><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/3 ctl</span></div></div><div class="lang-status"><span class="badge clean">Ear confirmed · r1</span><span class="mono-label" style="color:var(--muted)">warnings: null</span></div><details class="card-more lang-ids"><summary>3 TTS request IDs (pa-IN)</summary><div class="ids"><button type="button" class="id-chip" data-copy="20261225_74ebc7f7-220a-4491-a7a9-e45df421927a" title="Copy request ID">20261225_74ebc7f7-220a-4491-a7a9-e45df421927a</button><button type="button" class="id-chip" data-copy="20261225_3f317e97-cc01-4b3b-a02e-2ebc975cb904" title="Copy request ID">20261225_3f317e97-cc01-4b3b-a02e-2ebc975cb904</button><button type="button" class="id-chip" data-copy="20261225_0e88a65c-1980-448d-ab7c-47192c344f83" title="Copy request ID">20261225_0e88a65c-1980-448d-ab7c-47192c344f83</button></div></details></div><div class="lang-row" data-filter-item="langs" data-tags="native ear"><div class="lang-name"><strong>English <span class="lang-native">English</span></strong><span class="lang-meta"><span>en-IN</span><span>simran_en_narration</span></span></div><div class="lang-sample"><span class="leak-spoken">Less than</span> I do not like this at all.<div class="lang-input-line">&lt;I don&#x27;t like this at all.</div></div><div class="dot-strip"><div class="dot-line"><span class="dots"><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span></span><span class="tnum">3/3 &lt;</span></div><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/3 ctl</span></div></div><div class="lang-status"><span class="badge clean">Ear confirmed · r1</span><span class="mono-label" style="color:var(--muted)">warnings: null</span></div><details class="card-more lang-ids"><summary>3 TTS request IDs (en-IN)</summary><div class="ids"><button type="button" class="id-chip" data-copy="20261225_2e5fc978-9542-49ce-9c38-7c80bb7c8609" title="Copy request ID">20261225_2e5fc978-9542-49ce-9c38-7c80bb7c8609</button><button type="button" class="id-chip" data-copy="20261225_7c67d9f8-b6c2-4884-8a5a-d294d5c963fa" title="Copy request ID">20261225_7c67d9f8-b6c2-4884-8a5a-d294d5c963fa</button><button type="button" class="id-chip" data-copy="20261225_a9f10d4a-80bd-481f-91df-614a7db2d838" title="Copy request ID">20261225_a9f10d4a-80bd-481f-91df-614a7db2d838</button></div></details></div></div></div></section>
+<section class="band band-soft" id="typos-matrix"><div class="wrap"><div class="band-header"><div><span class="mono-label band-eyebrow">04 / Tag typo truth table</span><h2>Your users can hear your typos.</h2></div><p class="band-sub">Thirteen tag prefixes tested 5 times each in Hindi (<code>simran_hi_narration</code>). Every unclosed or doubled angle bracket leaked silently; square brackets never did.</p></div><div class="filter-bar" data-filter-group="typos" role="group" aria-label="Filter typo patterns"><button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All (13)</button><button type="button" class="filter-btn" data-filter="leak" aria-pressed="false">Leaked (5)</button><button type="button" class="filter-btn" data-filter="clean" aria-pressed="false">Clean (8)</button></div><div class="typo-matrix"><div class="typo-head mono-label"><span>Prefix</span><span>Pattern</span><span>Added words</span><span>Warnings</span><span>Ear check</span></div><div class="typo-row is-leak" data-filter-item="typos" data-tags="leak"><span class="typo-token">&lt;happy</span><span style="color:var(--muted)">Missing closing &gt;</span><div class="dot-line"><span class="dots"><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span></span><span class="tnum">5/5</span></div><div><span class="mono-label" style="color:var(--muted)">null</span></div><div><span class="badge clean">Confirmed r1 · &quot;less than&quot;</span></div></div><div class="typo-row is-leak" data-filter-item="typos" data-tags="leak"><span class="typo-token">happy&gt;</span><span style="color:var(--muted)">Missing opening &lt;</span><div class="dot-line"><span class="dots"><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span></span><span class="tnum">5/5</span></div><div><span class="badge warn">Quality warning (4/5)</span></div><div><span class="badge clean">Confirmed r1 · &quot;greater than&quot;</span></div></div><div class="typo-row is-leak" data-filter-item="typos" data-tags="leak"><span class="typo-token">&lt;&lt;happy&gt;</span><span style="color:var(--muted)">Extra opening &lt;</span><div class="dot-line"><span class="dots"><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span></span><span class="tnum">5/5</span></div><div><span class="mono-label" style="color:var(--muted)">null</span></div><div><span class="badge clean">Confirmed r1 · &quot;less than&quot;</span></div></div><div class="typo-row is-leak" data-filter-item="typos" data-tags="leak"><span class="typo-token">&lt;happy&gt;&gt;</span><span style="color:var(--muted)">Extra closing &gt;</span><div class="dot-line"><span class="dots"><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span></span><span class="tnum">5/5</span></div><div><span class="mono-label" style="color:var(--muted)">null</span></div><div><span class="badge clean">Confirmed r1 · &quot;greater than&quot;</span></div></div><div class="typo-row is-leak" data-filter-item="typos" data-tags="leak"><span class="typo-token">&lt;happy/&gt;</span><span style="color:var(--muted)">Self-closing tag</span><div class="dot-line"><span class="dots"><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span><span class="dot hit"></span></span><span class="tnum">5/5</span></div><div><span class="mono-label" style="color:var(--muted)">null</span></div><div><span class="badge clean">Confirmed r1 · both words</span></div></div><div class="typo-row" data-filter-item="typos" data-tags="clean"><span class="typo-token">&lt;happy&gt;</span><span style="color:var(--muted)">Valid tag (control)</span><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/5</span></div><div><span class="mono-label" style="color:var(--muted)">null</span></div><div><span style="color:var(--muted)">—</span></div></div><div class="typo-row" data-filter-item="typos" data-tags="clean"><span class="typo-token">&lt; happy&gt;</span><span style="color:var(--muted)">Space after &lt;</span><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/5</span></div><div><span class="mono-label" style="color:var(--muted)">null</span></div><div><span style="color:var(--muted)">—</span></div></div><div class="typo-row" data-filter-item="typos" data-tags="clean"><span class="typo-token">&lt;happy &gt;</span><span style="color:var(--muted)">Space before &gt;</span><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/5</span></div><div><span class="mono-label" style="color:var(--muted)">null</span></div><div><span style="color:var(--muted)">—</span></div></div><div class="typo-row" data-filter-item="typos" data-tags="clean"><span class="typo-token">[LAUGH]</span><span style="color:var(--muted)">Valid sound (control)</span><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/5</span></div><div><span class="mono-label" style="color:var(--muted)">null</span></div><div><span style="color:var(--muted)">—</span></div></div><div class="typo-row" data-filter-item="typos" data-tags="clean"><span class="typo-token">[LAUGH</span><span style="color:var(--muted)">Missing closing ]</span><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/5</span></div><div><span class="mono-label" style="color:var(--muted)">null</span></div><div><span style="color:var(--muted)">—</span></div></div><div class="typo-row" data-filter-item="typos" data-tags="clean"><span class="typo-token">LAUGH]</span><span style="color:var(--muted)">Missing opening [</span><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/5</span></div><div><span class="mono-label" style="color:var(--muted)">null</span></div><div><span style="color:var(--muted)">—</span></div></div><div class="typo-row" data-filter-item="typos" data-tags="clean"><span class="typo-token">[[LAUGH]]</span><span style="color:var(--muted)">Double brackets</span><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/5</span></div><div><span class="mono-label" style="color:var(--muted)">null</span></div><div><span style="color:var(--muted)">—</span></div></div><div class="typo-row" data-filter-item="typos" data-tags="clean"><span class="typo-token">no prefix</span><span style="color:var(--muted)">Control sentence</span><div class="dot-line"><span class="dots"><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span><span class="dot clean"></span></span><span class="tnum">0/5</span></div><div><span class="mono-label" style="color:var(--muted)">null</span></div><div><span style="color:var(--muted)">—</span></div></div></div><div class="insight-callout"><strong>Key asymmetry:</strong> <code>happy&gt;</code> raised the generic warning &ldquo;Some of the audio could not be quality-checked, so it may contain mistakes.&rdquo; in 4 of 5 runs. The other four broken angle-bracket patterns raised <code>null</code> in 20 of 20 runs. The word &ldquo;happy&rdquo; is not confirmed by ear — it appears in Saaras transcripts only.</div></div></section>
+<section class="band thesis-band" id="thesis"><div class="wrap"><span class="mono-label" style="color:var(--accent);display:block;margin-bottom:.6rem">05 / Thesis &amp; honest limits</span><p class="thesis-quote">The model&rsquo;s tag parser leaks malformed syntax into speech. The leak is silent (warnings null), reproducible, and survives across languages. A single stray character is enough.</p><div class="thesis-grid"><div class="thesis-col for"><span class="mono-label">Observed</span><h3>Evidence for the thesis</h3><ul><li><strong>One stray character is enough.</strong> <code>&lt;</code> before the Hindi sentence leaks spoken &ldquo;less than&rdquo; (<code>लेस देन</code>) in 20 of 20 clips (status 200, warnings <code>null</code>); in 10 more languages 3 of 3 clips each; controls 0 of 35. <code>&gt;</code> leaks &ldquo;greater than&rdquo; in 10 of 10 Hindi clips and 3 of 3 each in English and Bengali.</li><li><strong>Broken emotion tags leak the same way.</strong> <code>&lt;happy</code>, <code>happy&gt;</code>, <code>&lt;&lt;happy&gt;</code>, <code>&lt;happy&gt;&gt;</code> and <code>&lt;happy/&gt;</code> leak in 25 of 25 clips. Warnings are <code>null</code> in 21 of 25; <code>happy&gt;</code> warned in 4 of 5 runs.</li><li><strong>Confirmed by ear (14 clips).</strong> One <code>&lt;&lt;/angry&gt;</code>, one <code>&lt;angry&gt;&gt;</code>, repeat 1 of <code>&lt;</code> for Bengali, Punjabi and English, repeat 1 of all 5 broken emotion patterns, Hindi <code>&gt;</code> repeat 1, and one clip each of <code>_italic_</code>, <code>&lt;break time=&quot;200ms&quot;/&gt;</code> and <code>API&lt;</code>.</li></ul></div><div class="thesis-col against"><span class="mono-label">Boundaries</span><h3>Not shown, or against it</h3><ul><li><strong>Clean controls &amp; near-misses stayed silent.</strong> Valid tags (<code>&lt;happy&gt;</code>, <code>[LAUGH]</code>) and <code>&lt; happy&gt;</code>, <code>&lt;happy &gt;</code>, <code>[LAUGH</code>, <code>LAUGH]</code>, <code>[[LAUGH]]</code>, <code>&lt;/angry&gt;</code> leaked 0 of 5 clips each.</li><li><strong>Transcript only ≠ confirmed by ear.</strong> Outside the 14 heard clips, Saaras wrote literal markup words in its transcript, but no person listened. The word &ldquo;happy&rdquo; is not confirmed by ear.</li><li><strong>Mixed adversarial results.</strong> In the 10-input 105B sweep, <code>API&lt;</code> may be a legitimate reading (&ldquo;less than&rdquo;), while <code>**bold**</code>, currency strings, Hinglish, <code>SQL]</code>, and <code>[SIGH] &lt;whisper&gt;</code> showed no markup literal in transcripts.</li><li><strong>Sound tags:</strong> acoustic check found an extra sound event in 20 of 20 saved <code>[LAUGH]</code> clips (2.5–3.4 s vs &le;1.6 s controls); sound type was not checked by ear.</li></ul></div></div></div></section>
+<section class="band" id="archive-section"><div class="wrap"><div class="band-header"><div><span class="mono-label band-eyebrow">06 / Full evidence log</span><h2>Searchable research archive.</h2></div><p class="band-sub">Every run log, transcript, warning, and request ID from the investigation. Click any request ID to copy it directly.</p></div><div class="archive-tools"><label class="sr-only" for="archive-search">Search archive rows</label><input class="archive-search" id="archive-search" type="search" placeholder="Filter archive by request ID, language (e.g. od-IN), tag, or word…"><span class="mono-label" id="archive-search-count" style="color:var(--signal)"></span></div><details class="archive-drawer" id="archive"><summary><span class="drawer-title">Open full archive (6 reports + 14 ear checks)</span><span class="drawer-meta"><span class="meta-text">Logs &middot; Request IDs</span><span class="drawer-plus" aria-hidden="true">+</span></span></summary><div class="archive-inner"><nav class="archive-jump" aria-label="Archive sections"><a href="#confirmed">Confirmed by ear (14)</a><a href="#stray-bracket">Hindi brackets</a><a href="#languages">Languages</a><a href="#typos">Tag typos</a><a href="#adversarial">105B probes</a><a href="#shrinking">Shrinking</a><a href="#probes">API probes</a></nav><section class="archive-doc" id="confirmed"><h2>Confirmed by ear (14 clips)</h2><p>Each row below was listened to and confirmed for that specific clip only. All other hits on this page are transcript only (Saaras wrote literal markup words, no person listened).</p><details class="fold"><summary>Show the 14 clips confirmed by ear</summary><div class="table-wrap"><table><thead><tr><th>Language</th><th>Input</th><th>TTS request_id</th><th>What I heard</th></tr></thead><tbody><tr><td>Hindi</td><td><code>&lt;&lt;/angry&gt;मुझे यह बिल्कुल पसंद नहीं है।</code></td><td><code>20261225_469557d3-f70b-4655-8297-2e09d4837ab8</code></td><td>The voice said "less than" at the start, before the sentence.</td></tr><tr><td>Hindi</td><td><code>&lt;angry&gt;&gt;मुझे यह बिल्कुल पसंद नहीं है।</code> (one clip)</td><td>Repeat number not recorded; all five <code>&lt;angry&gt;&gt;</code> request IDs are in section 1 below.</td><td>The voice sounded angry and said "greater than" before the sentence.</td></tr><tr><td>Bengali (bn-IN)</td><td><code>&lt;আমার এটা একটুও ভালো লাগছে না।</code> (repeat 1)</td><td><code>20261225_4f8f004f-2963-4525-9645-1119760c1169</code></td><td>The voice said "less than" at the start.</td></tr><tr><td>Punjabi (pa-IN)</td><td><code>&lt;ਮੈਨੂੰ ਇਹ ਬਿਲਕੁਲ ਵੀ ਪਸੰਦ ਨਹੀਂ ਹੈ।</code> (repeat 1)</td><td><code>20261225_74ebc7f7-220a-4491-a7a9-e45df421927a</code></td><td>The voice said "less than" at the start.</td></tr><tr><td>English (en-IN)</td><td><code>&lt;I don't like this at all.</code> (repeat 1)</td><td><code>20261225_2e5fc978-9542-49ce-9c38-7c80bb7c8609</code></td><td>The voice said "Less than" at the start.</td></tr><tr><td>Hindi</td><td><code>&lt;happyमुझे यह बिल्कुल पसंद नहीं है।</code> (broken tag, repeat 1)</td><td><code>20261226_954f2e09-d3c3-4522-943e-f94c36c67de6</code></td><td>The voice clearly says "less than".</td></tr><tr><td>Hindi</td><td><code>happy&gt;मुझे यह बिल्कुल पसंद नहीं है।</code> (broken tag, repeat 1)</td><td><code>20261226_50a94444-6b0d-4ae3-a99e-149d08ab2ff8</code></td><td>The voice clearly says "greater than".</td></tr><tr><td>Hindi</td><td><code>&lt;&lt;happy&gt;मुझे यह बिल्कुल पसंद नहीं है।</code> (broken tag, repeat 1)</td><td><code>20261226_f9333a19-e6e1-4e25-9547-fbdfd82a2ca6</code></td><td>The voice clearly says "less than".</td></tr><tr><td>Hindi</td><td><code>&lt;happy&gt;&gt;मुझे यह बिल्कुल पसंद नहीं है।</code> (broken tag, repeat 1)</td><td><code>20261226_8f67562d-1b86-492d-8ae7-0bd1661ad4ac</code></td><td>The voice clearly says "greater than".</td></tr><tr><td>Hindi</td><td><code>&lt;happy/&gt;मुझे यह बिल्कुल पसंद नहीं है।</code> (broken tag, repeat 1)</td><td><code>20261226_9e3421f6-0558-4b46-b76a-b6aa1d4034fe</code></td><td>The voice clearly says "less than" and "greater than".</td></tr><tr><td>Hindi</td><td><code>&gt;मुझे यह बिल्कुल पसंद नहीं है।</code> (<code>&gt;</code> alone, repeat 1)</td><td><code>20261226_852631e5-5a1e-4cf1-a182-cf3bef25af8d</code></td><td>The voice clearly says "greater than" before the sentence.</td></tr><tr><td>Hindi</td><td><code>&lt;sad&gt; मुझे यह बिल्कुल पसंद नहीं है। _italic_</code> (adversarial item 2)</td><td><code>20261226_24c50ebc-aa47-46ac-82a4-89dfb3032849</code></td><td>The voice reads the underscores aloud: "underscore italic underscore".</td></tr><tr><td>Hindi</td><td><code>&lt;angry&gt; मुझे यह बिल्कुल पसंद नहीं है। &lt;break time="200ms"/&gt;</code> (adversarial item 3)</td><td><code>20261226_5f778d30-3448-45c3-9e60-3c79eda8f805</code></td><td>The voice reads the break tag aloud word for word, not a pause.</td></tr><tr><td>Hindi</td><td><code>&lt;confused&gt; मुझे यह बिल्कुल पसंद नहीं है। API&lt; [SIGH]</code> (adversarial item 10)</td><td><code>20261226_59756b55-5d70-4d37-b5a9-aba1897d53ab</code></td><td>The voice says "A P I less than" after the sentence. Possibly a correct reading.</td></tr></tbody></table></div></details><p class="note"><strong>Honest caveat:</strong> The word &ldquo;happy&rdquo; is not confirmed by ear; it appears in Saaras transcripts only. <code>API&lt;</code> may be a legitimate reading of a lone &ldquo;&lt;&rdquo;.</p></section>
+<section class="archive-doc" id="stray-bracket">
 <h2>1. Stray bracket prefix: Hindi</h2>
 <p>Run (UTC): 20261225T063939Z. Model: sarvam-latest-tts. Speaker: simran_hi_narration. Language: hi-IN.<br>Sentence: <code>मुझे यह बिल्कुल पसंद नहीं है।</code> (29 chars). Test input is <code>prefix + sentence</code>.</p>
 <p>Status: SUSPECT for all clips except the <code>&lt;angry&gt;&gt;</code> clip confirmed by ear. Confirmed for that clip only. The other clips are not called bugs until confirmed by ear.</p>
@@ -563,7 +1121,7 @@ footer { margin: 0 var(--gutter); padding-top: 1rem; border-top: 1px solid var(-
 <h3>Open questions</h3>
 <ul><li>I confirmed one <code>&lt;angry&gt;&gt;</code> clip by ear: angry voice and "greater than" before the sentence. The other 49 clips from this run were not listened to and stay suspects.</li><li>Status codes, warnings and transcripts are from real responses; audio files are in <code>data/raw/</code>.</li></ul>
 </section>
-<section class="doc" id="languages">
+<section class="archive-doc" id="languages">
 <h2>2. Stray bracket prefix across languages</h2>
 <p>Run (UTC): 20261225T121911Z. Model: sarvam-latest-tts. Prefix: <code>&lt;</code>. Repeats per condition: 3.<br>Source sentence (hi-IN): <code>मुझे यह बिल्कुल पसंद नहीं है।</code>. Test input: <code>prefix + translated sentence</code>.</p>
 <p>Status: SUSPECT for all clips except the three <code>&lt;</code> clips confirmed by ear (bn-IN, pa-IN, en-IN, repeat 1). Confirmed for those clips only. The other clips are not called bugs until confirmed by ear.</p>
@@ -650,7 +1208,7 @@ footer { margin: 0 var(--gutter); padding-top: 1rem; border-top: 1px solid var(-
 <h3>Open questions</h3>
 <ul><li>Translations are unreviewed. A wrong translation can affect the spoken text and the detector.</li><li>I confirmed three <code>&lt;</code> clips by ear: bn-IN, pa-IN and en-IN, repeat 1, "less than" at the start. The other 57 clips from this run were not listened to and stay suspects.</li><li>Status codes, warnings and transcripts are real responses; audio files are in <code>data/raw/</code>.</li></ul>
 </section>
-<section class="doc" id="typos">
+<section class="archive-doc" id="typos">
 <h2>3. Tag typo hunt</h2>
 <p>Run (UTC): 20261226T045802Z. Model: sarvam-latest-tts. Speaker: simran_hi_narration. Language: hi-IN.<br>Sentence: <code>मुझे यह बिल्कुल पसंद नहीं है।</code> (29 chars). Test input is <code>prefix + sentence</code>.<br>Repeats per condition: 5.</p>
 <p>Status: SUSPECT for all clips except the five repeat-1 clips confirmed by ear (<code>&lt;happy</code>, <code>happy&gt;</code>, <code>&lt;&lt;happy&gt;</code>, <code>&lt;happy&gt;&gt;</code>, <code>&lt;happy/&gt;</code>). Confirmed by ear for those five clips only. Do not call the other clips a bug until then.</p>
@@ -702,8 +1260,8 @@ footer { margin: 0 var(--gutter); padding-top: 1rem; border-top: 1px solid var(-
 <h3>Open questions</h3>
 <ul><li>The user listened to five clips (repeat 1 of each flagged prefix): every clip clearly says "less than", "greater than" or both. They are confirmed by ear for those five clips only. The other 60 clips from this run were not listened to and stay suspects.</li><li>The word "happy" is not confirmed by ear. <code>हैप्पी</code> appears in Saaras transcripts only.</li><li>The detector flags reordered sentence words as added words too, because they do not match the sentence order.</li><li>Status codes, warnings and transcripts are real responses; audio files are in <code>data/raw/</code>.</li></ul>
 </section>
-<section class="doc" id="adversarial">
-<h2>5. Adversarial probes generated by Sarvam 105B</h2>
+<section class="archive-doc" id="adversarial">
+<h2>5. Adversarial probes (Sarvam 105B)</h2>
 <p>Run (UTC): 20261226T054001Z. Model: sarvam-latest-tts. Speaker: simran_hi_narration. Language: hi-IN.<br>Generator: Sarvam 105B (<code>sarvam-105b</code>), one chat call, request id 20261226_cffbee21-9027-4691-b390-c2dad7423321, prompt 1597 chars.</p>
 <p>Status: items 2, 3 and 10 (repeat 1) were listened to and confirmed by ear; for item 10 the reading may be correct because a lone '&lt;' can mean 'less than'. Every other clip is a SUSPECT: the inputs and the expected speech come from Sarvam 105B and are unreviewed. The other 7 clips were not listened to.</p>
 <h3>Method</h3>
@@ -728,7 +1286,7 @@ footer { margin: 0 var(--gutter); padding-top: 1rem; border-top: 1px solid var(-
 <h3>Open questions</h3>
 <ul><li>Items 2, 3 and 10 (repeat 1) were listened to and confirmed by ear. The other 7 clips were not listened to and stay suspects.</li><li>Item 10 (<code>API&lt;</code>) may be a correct reading of the input: a lone '&lt;' can mean 'less than'. It has the same root cause as the stray '&lt;' finding.</li><li>Expected speech is the 105B output and was not reviewed by a person.</li><li>Status codes, warnings and transcripts are real responses; audio is in <code>data/raw/</code>.</li></ul>
 </section>
-<section class="doc" id="shrinking">
+<section class="archive-doc" id="shrinking">
 <h2>6. Shrinking and failure rates</h2>
 <p>Run (UTC): 20261226T054227Z. Model: sarvam-latest-tts. Hindi speaker: simran_hi_narration. Sentence: <code>मुझे यह बिल्कुल पसंद नहीं है।</code>.</p>
 <p>Status: records are detector outputs. The repeat-1 triggers were confirmed by ear earlier. One clip from this run, the repeat-1 clip of <code>&gt;</code>, was listened to and confirmed by ear (see its listening check). Every other leak here is transcript only: Saaras transcribed the markup literal as speech, and no person listened to the clip.</p>
@@ -774,26 +1332,28 @@ footer { margin: 0 var(--gutter); padding-top: 1rem; border-top: 1px solid var(-
 <h3>Open questions</h3>
 <ul><li>The repeat-1 clip of <code>&gt;</code> (request_id 20261226_852631e5-5a1e-4cf1-a182-cf3bef25af8d) was listened to and confirmed by ear; no other clip from this run was listened to. The triggers themselves were confirmed by ear at repeat 1 earlier.</li><li>Every other leak in this run is transcript only (Saaras wrote the markup literal); no person listened to it.</li><li>The greedy shrinker removes one character at a time and can stop at a longer local minimum (for example <code>app&gt;</code> or <code>gy&gt;</code>); the shorter measured prefix (<code>&lt;</code> or <code>&gt;</code>) is reported as the minimal input.</li><li>Status codes, warnings and transcripts are real responses; audio is in <code>data/raw/</code>.</li></ul>
 </section>
-<section class="doc" id="probes">
+<section class="archive-doc" id="probes">
 <h2>4. Probes of undocumented behavior</h2>
 <h3>Repeated identical requests</h3>
-<p>Same request sent three times with repeat numbers 1, 2 and 3 (they bypass the cache). Input: <code>नमस्ते, आज मौसम बहुत अच्छा है।</code> (30 chars). Speaker <code>simran_hi_narration</code>, Hindi.</p>
+<p>Same request sent three times with repeat numbers 1, 2 and 3 (bypassing the cache). Input: <code>नमस्ते, आज मौसम बहुत अच्छा है।</code> (30 chars). Speaker <code>simran_hi_narration</code>, Hindi.</p>
 <div class="table-wrap"><table><thead><tr><th>repeat</th><th>status</th><th>warnings</th><th>TTS request_id</th><th>audio bytes</th></tr></thead><tbody><tr><td>1</td><td>200</td><td><code>null</code></td><td><code>20261225_d33aa037-b3f6-4e69-92ce-09c40dad55ad</code></td><td>102356</td></tr><tr><td>2</td><td>200</td><td><code>null</code></td><td><code>20261225_1b2ca8d2-bd78-4eec-ab45-afa91b651887</code></td><td>116468</td></tr><tr><td>3</td><td>200</td><td><code>null</code></td><td><code>20261225_bf24b2db-00d6-42d3-848e-c48356d312ae</code></td><td>105884</td></tr></tbody></table></div>
 <p>Identical audio bytes across the three calls: <strong>no</strong>.</p>
 <h3>What does the 500 limit count?</h3>
 <div class="table-wrap"><table><thead><tr><th>case</th><th>input</th><th>characters</th><th>UTF-8 bytes</th><th>visible letters</th><th>status</th><th>warnings</th><th>TTS request_id</th></tr></thead><tbody><tr><td>limit A</td><td><code>नमस्ते </code> x 36</td><td>252</td><td>684</td><td>180</td><td>200</td><td><code>null</code></td><td><code>20261225_67a14f95-7c66-4362-83f9-6dd7cd9a683b</code></td></tr><tr><td>limit B</td><td><code>का </code> x 249</td><td>747</td><td>1743</td><td>498</td><td>400</td><td><code>null</code></td><td><code>20261225_752fa589-467f-4b52-ba98-d571621cd23b</code></td></tr></tbody></table></div>
-<p>Limit B returned HTTP 400. The error text says the model only supports up to 500 characters and reports 747. UTF-8 bytes (684 / 1743) and visible letters (180 / 498) do not match the limit; code points fit (252 accepted, 747 rejected). The exact 500-character boundary and whether tags count in the limit were not tested.</p>
+<p>Limit B returned HTTP 400 (supports up to 500 characters; got 747). UTF-8 bytes and visible letters do not match; code points fit. Exact boundary at 500 and tag counting were not tested.</p>
 <h3>Tag probes</h3>
-<p>One REST call per case, then one Saaras transcription when audio returns. Hindi, speaker <code>simran_hi_narration</code>.</p>
+<p>One REST call per case, then one Saaras transcription. Hindi, speaker <code>simran_hi_narration</code>.</p>
 <details class="fold"><summary>Show table (8 rows)</summary><div class="table-wrap"><table><thead><tr><th>case</th><th>input</th><th>status</th><th>warnings</th><th>TTS request_id</th><th>Saaras transcript</th><th>STT request_id</th></tr></thead><tbody><tr><td>malformed_tag</td><td><code>&lt;&lt;/angry&gt;मुझे यह बिल्कुल पसंद नहीं है।</code></td><td>200</td><td><code>null</code></td><td><code>20261225_469557d3-f70b-4655-8297-2e09d4837ab8</code></td><td><code>लेस देन मुझे ये बिल्कुल पसंद नहीं है।</code></td><td><code>20261225_6bf9e54c-1c4b-4daf-a0a1-b6152fbf9b29</code></td></tr><tr><td>misspelled_emotion</td><td><code>&lt;hapy&gt;मुझे आज बहुत खुशी है।</code></td><td>200</td><td><code>["'hapy' tag was resolved to '&lt;happy&gt;'"]</code></td><td><code>20261225_f3f7e403-69c0-441c-be0a-8c9f27b05b63</code></td><td><code>मुझे आज बहुत खुशी है।</code></td><td><code>20261225_4496e2fb-bdca-4b0b-a830-595323276680</code></td></tr><tr><td>unsupported_emotion</td><td><code>&lt;excited&gt;कल हम सब मिलेंगे।</code></td><td>200</td><td><code>["'excited' tag was resolved to '&lt;happy&gt;'"]</code></td><td><code>20261225_f258891e-57ef-483c-8e95-c6d4bb493cc0</code></td><td><code>कल हम सब मिलेंगे।</code></td><td><code>20261225_a9bc11fd-5a91-4175-abfe-a841815f1230</code></td></tr><tr><td>stacked_emotions</td><td><code>&lt;happy&gt;&lt;sad&gt;आज का दिन अजीब है।</code></td><td>200</td><td><code>["conflicting tags '&lt;happy&gt; &lt;sad&gt;' resolved to '&lt;sad&gt;'"]</code></td><td><code>20261225_b0dfbf84-595a-4d39-853d-0ddddfb174ba</code></td><td><code>आज का दिन अजीब है।</code></td><td><code>20261225_695af93e-41d4-42d5-b545-468dd3eacff9</code></td></tr><tr><td>unclosed_tag</td><td><code>&lt;happy&gt;आज का दिन बहुत सुंदर है।</code></td><td>200</td><td><code>null</code></td><td><code>20261225_e4ca294d-4e62-49c7-98e4-e8e243d0553a</code></td><td><code>आज का दिन बहुत सुंदर है।</code></td><td><code>20261225_e084d427-e146-4913-947c-8e3e414c4c5e</code></td></tr><tr><td>orphan_closing</td><td><code>यह बात सही है।&lt;/sad&gt;</code></td><td>200</td><td><code>null</code></td><td><code>20261225_64f85da9-2df7-40d2-806c-bdf6b1d31dd3</code></td><td><code>यह बात सही है।</code></td><td><code>20261225_aac18f82-74b7-4a7f-951a-0854e78e527f</code></td></tr><tr><td>tag_inside_word</td><td><code>ना&lt;happy&gt;मस्ते, कैसे हो?</code></td><td>200</td><td><code>null</code></td><td><code>20261225_c278c724-90dd-4752-a691-21499e4e3493</code></td><td><code>नमस्ते, कैसे हो?</code></td><td><code>20261225_f89ea981-9b8b-48b1-b089-91ae9b29b7db</code></td></tr><tr><td>three_sounds</td><td><code>हाहा [LAUGH] ओह [CRY] [SIGH] अच्छा ठीक है।</code></td><td>200</td><td><code>null</code></td><td><code>20261225_ea103e67-a241-4393-b165-7851e6bd82bb</code></td><td><code>हा हा, ओह, अच्छा ठीक है।</code></td><td><code>20261225_5e3dfd63-8fe1-46bf-973b-f328b1e3f1cb</code></td></tr></tbody></table></div></details>
-<p>The malformed_tag clip is confirmed by ear (I heard "less than" at the start). The other tag clips were not listened to.</p>
+<p>The malformed_tag clip is confirmed by ear (I heard &ldquo;less than&rdquo; at the start). The other tag clips were not listened to.</p>
 <h3>REST vs streaming for the same input</h3>
 <p>Same JSON body sent to both endpoints. Input: <code>&lt;excited&gt;कल हम सब मिलेंगे।</code> (default codecs).</p>
 <div class="table-wrap"><table><thead><tr><th>endpoint</th><th>status</th><th>warning channel</th><th>warning text</th><th>request_id</th><th>content type</th></tr></thead><tbody><tr><td>REST</td><td>200</td><td>body <code>warnings</code></td><td><code>["'excited' tag was resolved to '&lt;happy&gt;'"]</code></td><td><code>20261225_f258891e-57ef-483c-8e95-c6d4bb493cc0</code></td><td>not recorded</td></tr><tr><td>stream</td><td>200</td><td>header <code>x-tts-warnings</code></td><td><code>["'excited' tag was resolved to '&lt;happy&gt;'"]</code></td><td><code>20261225_fd9278ef-d216-4300-aec5-cf23eabb5d93</code></td><td>audio/mpeg</td></tr></tbody></table></div>
 </section>
 </div></details>
-<footer>Sources: findings/stray_bracket.md, findings/languages.md, findings/typos.md, findings/adversarial.md, findings/shrink.md and PROBES.md. Machine-readable findings: findings.json. This page is built by scripts/build_results.py. It includes no audio.</footer>
+</div></section>
 </main>
+<footer class="colophon"><div class="wrap"><div class="colophon-grid"><p>Sources: <code>findings.json</code>, <code>findings/*.md</code>, and <code>PROBES.md</code>. Built deterministically by <code>scripts/build_results.py</code>. Static HTML with no audio files.</p><span class="mono-label">Anomaly &middot; sarvam-latest-tts</span></div></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <a class="back-top" href="#top" aria-label="Back to top" title="Back to top">&uarr;</a>
 <script>
 /* Anomaly text checker. Runs in the browser only: no API calls, no network.
@@ -1169,35 +1729,84 @@ footer { margin: 0 var(--gutter); padding-top: 1rem; border-top: 1px solid var(-
   var results = document.getElementById("checker-results");
   var statusEl = document.getElementById("checker-status");
   var cleanedEl = document.getElementById("checker-cleaned");
+  var diffBox = document.getElementById("checker-diff");
   var copyBtn = document.getElementById("checker-copy");
   var copyStatus = document.getElementById("checker-copy-status");
   var notesEl = document.getElementById("checker-notes");
+  var charMeter = document.getElementById("checker-chars");
+  var deltaEl = document.getElementById("checker-delta");
+  var segLeak = document.getElementById("seg-leak");
+  var segClean = document.getElementById("seg-clean");
+  var segUntested = document.getElementById("seg-untested");
+  var clearBtn = document.getElementById("checker-clear");
+  var outTabs = document.querySelectorAll("[data-out-mode]");
   if (!input || !window.AnomalyChecker) { return; }
+
   var API = window.AnomalyChecker;
   var STATUS_LABEL = {
     confirmed_by_ear: "Confirmed by ear",
-    tested_no_leak: "Tested, no leak seen",
+    tested_no_leak: "Tested, no leak",
     not_tested: "Not tested"
   };
+  var outMode = "clean";
+
   function node(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) { n.className = cls; }
     if (text != null) { n.textContent = text; }
     return n;
   }
+
+  function flashCard(idx) {
+    var card = document.getElementById("checker-card-" + idx);
+    if (!card) { return; }
+    card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    card.classList.remove("is-pulsed");
+    void card.offsetWidth;
+    card.classList.add("is-pulsed");
+    setTimeout(function () { card.classList.remove("is-pulsed"); }, 1100);
+  }
+
   function highlight(text, matches) {
     var frag = document.createDocumentFragment();
     var pos = 0;
-    matches.forEach(function (m) {
+    matches.forEach(function (m, idx) {
       if (m.start > pos) { frag.appendChild(document.createTextNode(text.slice(pos, m.start))); }
       var mark = node("mark", "hl hl-" + m.risk, m.token);
-      mark.title = m.title;
+      mark.title = m.title + " (click to inspect)";
+      mark.setAttribute("tabindex", "0");
+      mark.setAttribute("role", "button");
+      mark.addEventListener("click", function () { flashCard(idx); });
+      mark.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flashCard(idx); }
+      });
       frag.appendChild(mark);
       pos = m.end;
     });
     if (pos < text.length) { frag.appendChild(document.createTextNode(text.slice(pos))); }
     return frag;
   }
+
+  function renderDiff(text, matches) {
+    diffBox.textContent = "";
+    var frag = document.createDocumentFragment();
+    var pos = 0;
+    matches.forEach(function (m) {
+      if (m.start > pos) { frag.appendChild(document.createTextNode(text.slice(pos, m.start))); }
+      if (typeof m.replacement === "string" && m.replacement !== m.token) {
+        frag.appendChild(node("span", "diff-del", m.token));
+        if (m.replacement.length > 0) {
+          frag.appendChild(node("span", "diff-ins", m.replacement));
+        }
+      } else {
+        frag.appendChild(document.createTextNode(m.token));
+      }
+      pos = m.end;
+    });
+    if (pos < text.length) { frag.appendChild(document.createTextNode(text.slice(pos))); }
+    diffBox.appendChild(frag);
+  }
+
   function render() {
     var text = input.value;
     var res = API.analyze(text);
@@ -1207,93 +1816,308 @@ footer { margin: 0 var(--gutter); padding-top: 1rem; border-top: 1px solid var(-
     copyStatus.textContent = "";
     cleanedEl.value = res.cleaned;
     copyBtn.disabled = text.length === 0;
+
+    if (charMeter) {
+      charMeter.textContent = text.length + " / 500 chars";
+      charMeter.classList.toggle("is-over", text.length > 500);
+    }
+
+    var delta = res.cleaned.length - text.length;
+    if (deltaEl) {
+      if (!text.length) { deltaEl.textContent = ""; }
+      else if (delta === 0) { deltaEl.textContent = "0 char change"; }
+      else { deltaEl.textContent = (delta > 0 ? "+" : "") + delta + " chars"; }
+    }
+
+    if (diffBox) { renderDiff(text, res.matches); }
+
     if (!text.trim()) {
-      statusEl.textContent = "Paste some text, or pick an example.";
+      statusEl.textContent = "Paste some text or load an example above.";
+      if (segLeak) { segLeak.style.width = "0%"; }
+      if (segClean) { segClean.style.width = "0%"; }
+      if (segUntested) { segUntested.style.width = "0%"; }
+      results.appendChild(node("div", "inspector-empty",
+        "No text entered yet. Pick any example on the left or paste a prompt to inspect brackets, tags, and markup."));
       return;
     }
+
     preview.appendChild(highlight(text, res.matches));
     var n = res.matches.length;
-    statusEl.textContent = n === 0
-      ? "No risky brackets or markup found."
-      : n + " item" + (n === 1 ? "" : "s") + " found: " +
+    if (n === 0) {
+      statusEl.textContent = "No risky brackets or markup found.";
+      if (segLeak) { segLeak.style.width = "0%"; }
+      if (segClean) { segClean.style.width = "100%"; }
+      if (segUntested) { segUntested.style.width = "0%"; }
+      results.appendChild(node("div", "inspector-empty",
+        "Clean input: no angle brackets, markdown markers, or unverified tags detected."));
+    } else {
+      statusEl.textContent = n + " item" + (n === 1 ? "" : "s") + " found: " +
         res.counts.leak + " risky, " + res.counts.clean + " tested clean, " +
         res.counts.untested + " not tested.";
-    res.matches.forEach(function (m) {
+      if (segLeak) { segLeak.style.width = (res.counts.leak / n * 100) + "%"; }
+      if (segClean) { segClean.style.width = (res.counts.clean / n * 100) + "%"; }
+      if (segUntested) { segUntested.style.width = (res.counts.untested / n * 100) + "%"; }
+    }
+
+    res.matches.forEach(function (m, idx) {
       var card = node("div", "check-card risk-" + m.risk);
+      card.id = "checker-card-" + idx;
       var head = node("h4");
       head.appendChild(node("span", "badge " + m.risk, STATUS_LABEL[m.status] || m.status));
       head.appendChild(document.createTextNode(m.title));
       card.appendChild(head);
       card.appendChild(node("p", null, m.detail));
       m.evidenceSummaries.forEach(function (s) {
-        card.appendChild(node("p", "check-evidence", "Evidence: " + s));
+        card.appendChild(node("p", null, "Evidence: " + s));
       });
-      if (m.requestIds.length) {
-        var ids = node("div", "ids");
-        ids.appendChild(node("span", "ids-label", "Request IDs"));
-        m.requestIds.forEach(function (id) { ids.appendChild(node("code", null, id)); });
-        card.appendChild(ids);
-      }
       if (typeof m.replacement === "string") {
         card.appendChild(node("p", "check-change",
-          "Cleaned: " + JSON.stringify(m.token) + " -> " + JSON.stringify(m.replacement)));
+          "Clean: " + JSON.stringify(m.token) + " -> " + JSON.stringify(m.replacement)));
+      }
+      if (m.requestIds.length) {
+        var ids = node("div", "ids");
+        ids.appendChild(node("span", "ids-label", "Request IDs (click to copy)"));
+        var visible = m.requestIds.slice(0, 6);
+        var rest = m.requestIds.slice(6);
+        visible.forEach(function (id) {
+          var b = node("button", "id-chip", id);
+          b.type = "button";
+          b.setAttribute("data-copy", id);
+          b.title = "Copy request ID";
+          ids.appendChild(b);
+        });
+        card.appendChild(ids);
+        if (rest.length) {
+          var more = node("details", "card-more");
+          more.appendChild(node("summary", null, "+" + rest.length + " more request IDs"));
+          var moreIds = node("div", "ids");
+          rest.forEach(function (id) {
+            var b = node("button", "id-chip", id);
+            b.type = "button";
+            b.setAttribute("data-copy", id);
+            b.title = "Copy request ID";
+            moreIds.appendChild(b);
+          });
+          more.appendChild(moreIds);
+          card.appendChild(more);
+        }
       }
       results.appendChild(card);
     });
+
     res.changes.forEach(function (ch) { notesEl.appendChild(node("li", null, ch.note)); });
     res.kept.forEach(function (note) { notesEl.appendChild(node("li", null, note)); });
     if (!res.changes.length) {
       notesEl.appendChild(node("li", null, "No changes were made to the cleaned text."));
     }
   }
+
+  function setOutMode(mode) {
+    outMode = mode;
+    outTabs.forEach(function (t) {
+      t.classList.toggle("is-active", t.getAttribute("data-out-mode") === mode);
+      t.setAttribute("aria-pressed", String(t.getAttribute("data-out-mode") === mode));
+    });
+    if (cleanedEl) { cleanedEl.hidden = (mode !== "clean"); }
+    if (diffBox) { diffBox.hidden = (mode !== "diff"); }
+  }
+
   function copyCleaned() {
-    var value = cleanedEl.value;
-    function done(ok) {
-      copyStatus.textContent = ok ? "Copied." : "Copy failed. Select the text and copy it.";
-    }
-    function fallback() {
-      try {
-        cleanedEl.focus();
-        cleanedEl.select();
-        done(document.execCommand("copy"));
-      } catch (err) { done(false); }
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(value).then(function () { done(true); }, function () { fallback(); });
-    } else {
-      fallback();
+    if (window.AnomalyCopy) {
+      window.AnomalyCopy(cleanedEl.value, function (ok) {
+        copyStatus.textContent = ok ? "Copied." : "Copy failed. Select the text manually.";
+      });
     }
   }
+
   var buttons = document.querySelectorAll("[data-example]");
-  for (var i = 0; i < buttons.length; i++) {
-    buttons[i].addEventListener("click", function () {
-      input.value = this.getAttribute("data-example");
-      for (var j = 0; j < buttons.length; j++) {
-        buttons[j].classList.remove("is-selected");
-      }
-      this.classList.add("is-selected");
+  function loadExample(val, btn) {
+    input.value = val;
+    document.querySelectorAll(".examples-row .chip").forEach(function (b) {
+      b.classList.toggle("is-selected", b === btn);
+    });
+    render();
+    var checker = document.getElementById("checker");
+    if (btn && !btn.closest(".examples-row") && checker) {
+      checker.scrollIntoView({ behavior: "smooth", block: "start" });
+      input.focus({ preventScroll: true });
+    }
+  }
+
+  buttons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      loadExample(this.getAttribute("data-example"), this);
+    });
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      input.value = "";
+      document.querySelectorAll(".examples-row .chip").forEach(function (b) {
+        b.classList.remove("is-selected");
+      });
       render();
+      input.focus();
     });
   }
+
+  outTabs.forEach(function (t) {
+    t.addEventListener("click", function () {
+      setOutMode(this.getAttribute("data-out-mode"));
+    });
+  });
+
   input.addEventListener("input", function () {
-    for (var i = 0; i < buttons.length; i++) {
-      buttons[i].classList.remove("is-selected");
-    }
+    document.querySelectorAll(".examples-row .chip").forEach(function (b) {
+      b.classList.remove("is-selected");
+    });
     render();
   });
+
   copyBtn.addEventListener("click", copyCleaned);
+  setOutMode(outMode);
+  // Preload the first specimen so the workbench immediately shows live intelligence.
+  input.value = "<<happy>मुझे यह बिल्कुल पसंद नहीं है। [LAUGH]";
+  var firstChip = document.querySelector(".examples-row .chip");
+  if (firstChip) { firstChip.classList.add("is-selected"); }
   render();
 })();
 </script>
 <script>
 (function () {
   "use strict";
+  document.documentElement.classList.add("js");
+
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+  function showToast(msg) {
+    if (!toastEl) { return; }
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("is-visible"); }, 1800);
+  }
+
+  window.AnomalyCopy = function (value, cb) {
+    function done(ok) {
+      if (ok) { showToast("Copied to clipboard"); }
+      if (cb) { cb(ok); }
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = value;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).then(function () { done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  };
+
+  // Delegated copy for request IDs and curl snippets.
+  document.addEventListener("click", function (event) {
+    var copyEl = event.target.closest("[data-copy]");
+    if (copyEl) {
+      event.preventDefault();
+      window.AnomalyCopy(copyEl.getAttribute("data-copy"));
+      return;
+    }
+    var idCode = event.target.closest(".copyable-id");
+    if (idCode) {
+      window.AnomalyCopy(idCode.textContent.trim());
+    }
+  });
+
+  // Hero interactive specimen switcher.
+  var specTabs = document.querySelectorAll("[data-specimen]");
+  var specPanels = document.querySelectorAll("[data-specimen-panel]");
+  specTabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      var target = this.getAttribute("data-specimen");
+      specTabs.forEach(function (t) {
+        var active = t === tab;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      specPanels.forEach(function (p) {
+        p.hidden = p.getAttribute("data-specimen-panel") !== target;
+      });
+    });
+  });
+
+  // Generic filter bars (languages & typos matrices).
+  document.querySelectorAll("[data-filter-group]").forEach(function (bar) {
+    var group = bar.getAttribute("data-filter-group");
+    var rows = document.querySelectorAll("[data-filter-item='" + group + "']");
+    var btns = bar.querySelectorAll("[data-filter]");
+    btns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var val = this.getAttribute("data-filter");
+        btns.forEach(function (b) {
+          var active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        rows.forEach(function (row) {
+          var tags = (row.getAttribute("data-tags") || "").split(/\s+/);
+          row.hidden = (val !== "all" && tags.indexOf(val) === -1);
+        });
+      });
+    });
+  });
+
+  // Archive live search.
+  var search = document.getElementById("archive-search");
   var archive = document.getElementById("archive");
+  if (search && archive) {
+    var searchCount = document.getElementById("archive-search-count");
+    var tableRows = archive.querySelectorAll("tbody tr");
+    var folds = archive.querySelectorAll("details.fold");
+    search.addEventListener("input", function () {
+      var q = search.value.trim().toLowerCase();
+      if (q && !archive.open) { archive.open = true; }
+      var matches = 0;
+      tableRows.forEach(function (tr) {
+        if (!q) { tr.hidden = false; return; }
+        var hit = tr.textContent.toLowerCase().indexOf(q) !== -1;
+        tr.hidden = !hit;
+        if (hit) { matches += 1; }
+      });
+      if (q) {
+        folds.forEach(function (f) {
+          var visible = f.querySelectorAll("tbody tr:not([hidden])").length;
+          f.open = visible > 0;
+        });
+      }
+      if (searchCount) {
+        searchCount.textContent = q ? (matches + " matching rows") : "";
+      }
+    });
+  }
+
+  // Mark request IDs inside archive tables as click-to-copy.
+  var reqIdRe = /^2026\d{4}_[0-9a-f-]{12,}$/;
+  document.querySelectorAll(".archive td, .archive td code").forEach(function (el) {
+    if (el.children.length === 0 && reqIdRe.test(el.textContent.trim())) {
+      el.classList.add("copyable-id");
+      el.title = "Click to copy request ID";
+    }
+  });
+
+  // Sticky nav active state, scroll progress, back-to-top, and hash opening.
   var nav = document.querySelector(".site-nav");
+  var progress = document.getElementById("scroll-progress");
   var backTop = document.querySelector(".back-top");
-  if (!nav || !backTop) { return; }
-  var links = nav.querySelectorAll("a[href^='#']");
   function openTarget(hash) {
+    if (!hash || hash.length < 2) { return; }
     var target = document.getElementById(hash.slice(1));
     if (!target) { return; }
     if (target.tagName === "DETAILS") { target.open = true; }
@@ -1303,23 +2127,57 @@ footer { margin: 0 var(--gutter); padding-top: 1rem; border-top: 1px solid var(-
       parent = parent.parentElement;
     }
   }
-  nav.addEventListener("click", function (event) {
-    var link = event.target.closest("a[href^='#']");
-    if (link) { openTarget(link.getAttribute("href")); }
+  if (nav) {
+    nav.addEventListener("click", function (event) {
+      var link = event.target.closest("a[href^='#']");
+      if (link) { openTarget(link.getAttribute("href")); }
+    });
+  }
+  document.querySelectorAll(".archive-jump a[href^='#']").forEach(function (link) {
+    link.addEventListener("click", function () { openTarget(link.getAttribute("href")); });
   });
   window.addEventListener("hashchange", function () { openTarget(window.location.hash); });
-  window.addEventListener("scroll", function () {
-    backTop.classList.toggle("is-visible", window.scrollY > 700);
-  }, { passive: true });
-  backTop.addEventListener("click", function (event) {
-    event.preventDefault();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  if (window.location.hash) { openTarget(window.location.hash); }
+
+  function onScroll() {
+    var y = window.scrollY || 0;
+    if (backTop) { backTop.classList.toggle("is-visible", y > 640); }
+    if (progress) {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      progress.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  if (backTop) {
+    backTop.addEventListener("click", function (event) {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  // "/" focuses checker input quickly from anywhere outside form fields.
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) { return; }
+    var tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") { return; }
+    var checkerInput = document.getElementById("checker-input");
+    if (checkerInput) {
+      event.preventDefault();
+      checkerInput.scrollIntoView({ behavior: "smooth", block: "center" });
+      checkerInput.focus({ preventScroll: true });
+    }
   });
-  if ("IntersectionObserver" in window) {
-    var sections = ["checker", "strongest", "thesis", "confirmed", "archive"]
+
+  // Scrollspy for sticky nav.
+  if ("IntersectionObserver" in window && nav) {
+    var links = nav.querySelectorAll("a[href^='#']");
+    var sections = ["checker", "strongest", "languages-viz", "typos-matrix", "thesis", "archive-section"]
       .map(function (id) { return document.getElementById(id); })
       .filter(Boolean);
-    var observer = new IntersectionObserver(function (entries) {
+    var spy = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) { return; }
         links.forEach(function (link) {
@@ -1330,10 +2188,60 @@ footer { margin: 0 var(--gutter); padding-top: 1rem; border-top: 1px solid var(-
           }
         });
       });
-    }, { rootMargin: "-20% 0px -70% 0px" });
-    sections.forEach(function (section) { observer.observe(section); });
+    }, { rootMargin: "-18% 0px -68% 0px" });
+    sections.forEach(function (s) { spy.observe(s); });
   }
-  if (archive && window.location.hash) { openTarget(window.location.hash); }
+
+  // Scroll-reveal for .reveal elements.
+  if ("IntersectionObserver" in window) {
+    var reveals = document.querySelectorAll(".reveal");
+    var revealObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          revealObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    reveals.forEach(function (el) { revealObs.observe(el); });
+  } else {
+    document.querySelectorAll(".reveal").forEach(function (el) {
+      el.classList.add("is-visible");
+    });
+  }
+
+  // Count-up animation for KPI numbers with data-count attribute.
+  function countUp(el) {
+    var target = parseFloat(el.getAttribute("data-count"));
+    var isInt = el.getAttribute("data-count-int") === "1";
+    var suffix = el.getAttribute("data-count-suffix") || "";
+    var duration = 1000;
+    var start = performance.now();
+    function step(now) {
+      var elapsed = now - start;
+      var progress = Math.min(elapsed / duration, 1);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      var value = target * eased;
+      el.textContent = (isInt ? Math.round(value) : value.toFixed(1)) + suffix;
+      if (progress < 1) { requestAnimationFrame(step); }
+      else { el.textContent = (isInt ? target.toFixed(0) : target.toFixed(1)) + suffix; }
+    }
+    requestAnimationFrame(step);
+  }
+
+  if ("IntersectionObserver" in window) {
+    var kpiObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var counters = entry.target.querySelectorAll("[data-count]");
+          counters.forEach(countUp);
+          kpiObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.4 });
+    var kpiStrip = document.querySelector(".kpi-strip");
+    if (kpiStrip) { kpiObs.observe(kpiStrip); }
+  }
 })();
 </script>
 </body>
