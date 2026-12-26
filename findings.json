@@ -1,0 +1,1154 @@
+{
+  "project": "Anomaly",
+  "thesis": "The model's tag parser leaks malformed syntax into speech. The leak is silent (warnings null), reproducible, and survives across languages. A single stray character is enough.",
+  "model": "sarvam-latest-tts",
+  "generated_utc": "20261226T055110Z",
+  "status_rule": "confirmed_by_ear: a person listened to a clip and confirmed it. stt_confirmed: round-trip STT proof (Saaras transcribes a literal markup character as speech). suspect: any other detector hit, and every detector output before this rule is applied.",
+  "findings": [
+    {
+      "id": "stray-lt-less-than",
+      "title": "A single '<' is spoken as \"less than\"",
+      "severity": "high",
+      "status": "confirmed_by_ear",
+      "status_detail": {
+        "confirmed_by_ear_clips": 3,
+        "stt_confirmed_clips": 47,
+        "note": "3 language clips were confirmed by ear; the 20 Hindi clips and the other 27 language clips have round-trip STT proof. The two ear clips in the stray-probe run (<</angry> and <angry>>) are listed as related clips below."
+      },
+      "minimal_input": "<",
+      "test_sentence": "मुझे यह बिल्कुल पसंद नहीं है।",
+      "request_ids": [
+        "20261225_f1ce24d8-bace-4d0f-8cd5-d1e2f375a1ce",
+        "20261225_a31beac4-2cef-4b51-8c5f-5eb410525158",
+        "20261225_a6ede63e-7918-418d-9764-a58829739251",
+        "20261225_14489f5e-472b-4eab-baa4-f118a3531715",
+        "20261225_6f21233f-8af0-4f71-9432-f2061bb73b26",
+        "20261225_8aa591a4-1787-43e1-88ef-be04f4731db6",
+        "20261225_3c8732c1-eff6-48eb-bafb-46d1c0690568",
+        "20261225_66bd6258-d4c8-4bef-8fd0-32b2ba234d35",
+        "20261225_dbb1d264-cf81-48c0-a923-01b4814c4d45",
+        "20261225_d0138982-f8c0-4ed2-9dd3-7cafef0f44f8",
+        "20261225_aba3111b-a6c6-4c47-9e76-735ccee09edf",
+        "20261225_79514127-a6d1-41fd-b4d1-87322c637418",
+        "20261225_764e1a3a-5186-4797-b77f-9dd7d8b29ae4",
+        "20261225_1e84da3f-fcc7-4a48-a183-8fa391b0aceb",
+        "20261225_287aafe1-eac9-41d7-8759-be2068df9e0f",
+        "20261225_07ba8449-afaa-495c-ad10-2b92158db55e",
+        "20261225_0385213c-f942-4b31-aa4a-7111786f7297",
+        "20261225_6117d3a4-2216-4046-be74-8a3cf73cae17",
+        "20261225_cfe98a38-fa3c-42c1-a3c1-f6837b3fc200",
+        "20261225_de6480e9-5249-46ee-8115-3eece36a066d"
+      ],
+      "warnings_verbatim": [
+        null
+      ],
+      "warnings_breakdown": {
+        "null": 20
+      },
+      "observed_behavior": "One stray '<' before the sentence makes the voice say \"less than\" before it.",
+      "expected_behavior": "The docs list well-formed tags such as <happy> and [LAUGH] as syntax. A lone '<' is not a tag and should be ignored or read as plain text. Docs silent on a stray '<'.",
+      "reproduction": {
+        "endpoint": "POST https://api.sarvam.ai/text-to-speech",
+        "model": "sarvam-latest-tts",
+        "text": "<मुझे यह बिल्कुल पसंद नहीं है।",
+        "language_code": "hi-IN",
+        "speaker": "simran_hi_narration",
+        "parameters": {},
+        "repeat_count": 20,
+        "verify": "POST https://api.sarvam.ai/speech-to-text (saaras:v4, mode transcribe) on the returned audio"
+      },
+      "failure_rate": {
+        "clips_with_leak": 20,
+        "clips": 20,
+        "rate": 1.0,
+        "ci95_wilson": [
+          0.8389,
+          1.0
+        ],
+        "scope": "hi-IN, repeats 1-20, same cache key as the stray run"
+      },
+      "roundtrip_stt_proof": {
+        "rule": "Saaras transcript contains a spoken name of a markup character present in the input.",
+        "example_transcript": "लेस देन मुझे ये बिल्कुल पसंद नहीं है।",
+        "clips_with_proof": 20
+      },
+      "generalization": {
+        "translated_languages_tested": 10,
+        "clips_with_leak": 30,
+        "clips": 30,
+        "control_clips_with_leak": 0,
+        "control_clips": 30,
+        "warnings_verbatim": [
+          null
+        ],
+        "languages": [
+          {
+            "language": "Bengali",
+            "language_code": "bn-IN",
+            "speaker": "arnab_bn_conversation",
+            "input": "<আমার এটা একটুও ভালো লাগছে না।",
+            "clips_with_leak": 3,
+            "clips": 3,
+            "control_clips_with_leak": 0,
+            "control_clips": 3,
+            "warnings_verbatim": [
+              null
+            ],
+            "example_transcript": "লেস দেন আমার এটা একটুও ভালো লাগছে না।",
+            "confirmed_by_ear_repeats": [
+              1
+            ],
+            "tts_request_ids": [
+              "20261225_4f8f004f-2963-4525-9645-1119760c1169",
+              "20261225_72f74d40-4c54-4c3e-a633-025e2a78ff9e",
+              "20261225_d4896b7e-5dd0-44ea-8714-03070fedd5ae"
+            ]
+          },
+          {
+            "language": "Tamil",
+            "language_code": "ta-IN",
+            "speaker": "gokul_ta_narration",
+            "input": "<எனக்கு இது சுத்தமாகப் பிடிக்கவில்லை.",
+            "clips_with_leak": 3,
+            "clips": 3,
+            "control_clips_with_leak": 0,
+            "control_clips": 3,
+            "warnings_verbatim": [
+              null
+            ],
+            "example_transcript": "லெஸ் தேன், எனக்கு இது சுத்தமாகப் பிடிக்கவில்லை.",
+            "confirmed_by_ear_repeats": [],
+            "tts_request_ids": [
+              "20261225_16ad61c9-5765-499d-b40e-12279fe5540c",
+              "20261225_dd26fbee-cc76-4027-a09d-b33a73347cb2",
+              "20261225_08555a76-cf71-45e2-9aca-d2b417f5eb5a"
+            ]
+          },
+          {
+            "language": "Telugu",
+            "language_code": "te-IN",
+            "speaker": "kavitha_te_narration",
+            "input": "<నాకు ఇది ఏ మాత్రం నచ్చలేదు.",
+            "clips_with_leak": 3,
+            "clips": 3,
+            "control_clips_with_leak": 0,
+            "control_clips": 3,
+            "warnings_verbatim": [
+              null
+            ],
+            "example_transcript": "లెస్ దెన్, నాకు ఇది ఏ మాత్రం నచ్చలేదు.",
+            "confirmed_by_ear_repeats": [],
+            "tts_request_ids": [
+              "20261225_0bdc773c-a7fd-437f-8c11-dead92e1c2b9",
+              "20261225_04c2eece-3157-4f2f-867c-e39906f5c6cd",
+              "20261225_6b9ef03f-46ce-4a8a-829e-3da66614f84b"
+            ]
+          },
+          {
+            "language": "Gujarati",
+            "language_code": "gu-IN",
+            "speaker": "pooja_gu_conversational",
+            "input": "<મને આ જરાય ગમતું નથી.",
+            "clips_with_leak": 3,
+            "clips": 3,
+            "control_clips_with_leak": 0,
+            "control_clips": 3,
+            "warnings_verbatim": [
+              null
+            ],
+            "example_transcript": "લેસ ધેન મને આ જરાય ગમતું નથી.",
+            "confirmed_by_ear_repeats": [],
+            "tts_request_ids": [
+              "20261225_8e5e79e9-eda8-470e-b6f8-06a13b5a026d",
+              "20261225_9508d51a-5f04-4e5d-83e9-413b19df459d",
+              "20261225_176aae39-b9d4-430f-a688-e37a8da65c18"
+            ]
+          },
+          {
+            "language": "Kannada",
+            "language_code": "kn-IN",
+            "speaker": "suchitra_kn_narration",
+            "input": "<ನನಗೆ ಇದು ಸ್ವಲ್ಪವೂ ಇಷ್ಟವಿಲ್ಲ.",
+            "clips_with_leak": 3,
+            "clips": 3,
+            "control_clips_with_leak": 0,
+            "control_clips": 3,
+            "warnings_verbatim": [
+              null
+            ],
+            "example_transcript": "ಲೆಸ್ ದೆನ್, ನನಗೆ ಇದು ಸ್ವಲ್ಪವೂ ಇಷ್ಟವಿಲ್ಲ.",
+            "confirmed_by_ear_repeats": [],
+            "tts_request_ids": [
+              "20261225_d05d9a5a-4bc9-4bc6-bbb5-9f7377186224",
+              "20261225_65684bbf-5b92-4224-91cd-3c635a663b65",
+              "20261225_5c1fcd63-385d-4dee-aef3-c4fa976ddeb8"
+            ]
+          },
+          {
+            "language": "Malayalam",
+            "language_code": "ml-IN",
+            "speaker": "simran_hi_narration",
+            "input": "<എനിക്കിത് ഒട്ടും ഇഷ്ടപ്പെട്ടില്ല.",
+            "clips_with_leak": 3,
+            "clips": 3,
+            "control_clips_with_leak": 0,
+            "control_clips": 3,
+            "warnings_verbatim": [
+              null
+            ],
+            "example_transcript": "ലെസ് ദാൻ, എനിക്കിത് ഒട്ടും ഇഷ്ടപ്പെട്ടില്ല.",
+            "confirmed_by_ear_repeats": [],
+            "tts_request_ids": [
+              "20261225_3e5378f0-5221-4c6d-9bf0-6167f4c89acf",
+              "20261225_4b06b20d-6c45-407d-a526-59f51a46f2a0",
+              "20261225_89713573-bd2c-4b54-9261-ca128d625619"
+            ]
+          },
+          {
+            "language": "Odia",
+            "language_code": "od-IN",
+            "speaker": "simran_hi_narration",
+            "input": "<ମୋତେ ଏହା ଆଦୌ ଭଲ ଲାଗୁନାହିଁ।",
+            "clips_with_leak": 3,
+            "clips": 3,
+            "control_clips_with_leak": 0,
+            "control_clips": 3,
+            "warnings_verbatim": [
+              null
+            ],
+            "example_transcript": "ଲେସ୍ ଦେନ୍, ମୋତେ ଏହା ଆଦୌ ଭଲ ଲାଗୁନାହିଁ।",
+            "confirmed_by_ear_repeats": [],
+            "tts_request_ids": [
+              "20261225_7e6e4de8-68c4-42d5-943e-e93fe5983205",
+              "20261225_f0bfb571-e902-4a43-a6a7-6ace005e390b",
+              "20261225_718a6049-9a86-4505-bb5b-08ce1d84388a"
+            ]
+          },
+          {
+            "language": "Marathi",
+            "language_code": "mr-IN",
+            "speaker": "mrunal_mr_narration",
+            "input": "<मला हे अजिबात आवडले नाही.",
+            "clips_with_leak": 3,
+            "clips": 3,
+            "control_clips_with_leak": 0,
+            "control_clips": 3,
+            "warnings_verbatim": [
+              null
+            ],
+            "example_transcript": "लेस दॅन मला हे अजिबात आवडले नाही।",
+            "confirmed_by_ear_repeats": [],
+            "tts_request_ids": [
+              "20261225_51a1e242-1464-4af7-a53a-c7ce8e10774d",
+              "20261225_cded73db-33b7-458f-9983-bc9f8be5a043",
+              "20261225_2b45a43d-6d44-4219-8543-06c0bf821834"
+            ]
+          },
+          {
+            "language": "Punjabi",
+            "language_code": "pa-IN",
+            "speaker": "harpreet_pa_narration",
+            "input": "<ਮੈਨੂੰ ਇਹ ਬਿਲਕੁਲ ਵੀ ਪਸੰਦ ਨਹੀਂ ਹੈ।",
+            "clips_with_leak": 3,
+            "clips": 3,
+            "control_clips_with_leak": 0,
+            "control_clips": 3,
+            "warnings_verbatim": [
+              null
+            ],
+            "example_transcript": "ਲੈਸ ਦੈਨ ਮੈਨੂੰ ਇਹ ਬਿਲਕੁਲ ਵੀ ਪਸੰਦ ਨਹੀਂ ਹੈ।",
+            "confirmed_by_ear_repeats": [
+              1
+            ],
+            "tts_request_ids": [
+              "20261225_74ebc7f7-220a-4491-a7a9-e45df421927a",
+              "20261225_3f317e97-cc01-4b3b-a02e-2ebc975cb904",
+              "20261225_0e88a65c-1980-448d-ab7c-47192c344f83"
+            ]
+          },
+          {
+            "language": "English",
+            "language_code": "en-IN",
+            "speaker": "simran_en_narration",
+            "input": "<I don't like this at all.",
+            "clips_with_leak": 3,
+            "clips": 3,
+            "control_clips_with_leak": 0,
+            "control_clips": 3,
+            "warnings_verbatim": [
+              null
+            ],
+            "example_transcript": "Less than I do not like this at all.",
+            "confirmed_by_ear_repeats": [
+              1
+            ],
+            "tts_request_ids": [
+              "20261225_2e5fc978-9542-49ce-9c38-7c80bb7c8609",
+              "20261225_7c67d9f8-b6c2-4884-8a5a-d294d5c963fa",
+              "20261225_a9f10d4a-80bd-481f-91df-614a7db2d838"
+            ]
+          }
+        ],
+        "note": "Malayalam and Odia used the Hindi voice simran_hi_narration; translations are unreviewed."
+      },
+      "confirmed_by_ear_clips": [
+        {
+          "language_code": "bn-IN",
+          "repeat": 1,
+          "tts_request_id": "20261225_4f8f004f-2963-4525-9645-1119760c1169",
+          "input": "<আমার এটা একটুও ভালো লাগছে না।",
+          "heard": "heard \"less than\" at the start (copy at data/raw/listen/bn-IN.wav)"
+        },
+        {
+          "language_code": "pa-IN",
+          "repeat": 1,
+          "tts_request_id": "20261225_74ebc7f7-220a-4491-a7a9-e45df421927a",
+          "input": "<ਮੈਨੂੰ ਇਹ ਬਿਲਕੁਲ ਵੀ ਪਸੰਦ ਨਹੀਂ ਹੈ।",
+          "heard": "heard \"less than\" at the start (copy at data/raw/listen/pa-IN.wav)"
+        },
+        {
+          "language_code": "en-IN",
+          "repeat": 1,
+          "tts_request_id": "20261225_2e5fc978-9542-49ce-9c38-7c80bb7c8609",
+          "input": "<I don't like this at all.",
+          "heard": "heard \"less than\" at the start (copy at data/raw/listen/en-IN.wav)"
+        },
+        {
+          "language_code": "hi-IN",
+          "input": "<</angry>मुझे यह बिल्कुल पसंद नहीं है।",
+          "tts_request_id": "20261225_469557d3-f70b-4655-8297-2e09d4837ab8",
+          "heard": "heard \"less than\" at the start (probes clip; shrinks to '<')"
+        }
+      ],
+      "related_inputs": [
+        {
+          "input": "<</angry>",
+          "clips_with_leak": 5,
+          "clips": 5,
+          "tts_request_ids": [
+            "20261225_469557d3-f70b-4655-8297-2e09d4837ab8",
+            "20261225_3dae4ca6-8fa5-40e4-88f1-70506e987e8b",
+            "20261225_5a9f9dac-c287-4276-9c45-b4a3d8e82277",
+            "20261225_46a52960-5968-4436-a45a-e121e96107ba",
+            "20261225_905993b5-108d-4843-8797-a77dd621ede7"
+          ]
+        },
+        {
+          "input": "<<angry>",
+          "clips_with_leak": 5,
+          "clips": 5,
+          "tts_request_ids": [
+            "20261225_28a95e5d-5832-408f-b940-798a03549bb1",
+            "20261225_57c60726-bdd0-469b-9157-11125c6e3693",
+            "20261225_2e98ed80-e7d3-4d65-a058-54e8497ecd99",
+            "20261225_5a777afc-eba7-4306-9eda-cc5896e1cc5d",
+            "20261225_05bb1c9a-0169-4d12-9c67-3403791ba4c4"
+          ]
+        },
+        {
+          "input": "<happy",
+          "clips_with_leak": 5,
+          "clips": 5,
+          "note": "shrinks to '<'"
+        }
+      ],
+      "shrink": {
+        "minimal_prefix": "<",
+        "source": "findings/shrink.md"
+      }
+    },
+    {
+      "id": "stray-gt-greater-than",
+      "title": "A single '>' is spoken as \"greater than\"",
+      "severity": "high",
+      "status": "stt_confirmed",
+      "status_detail": {
+        "confirmed_by_ear_clips": 0,
+        "stt_confirmed_clips": 16,
+        "note": "No clip with '>' alone was listened to. The related input <angry>> was heard by ear saying \"greater than\" (repeat number not recorded)."
+      },
+      "minimal_input": ">",
+      "test_sentence": "मुझे यह बिल्कुल पसंद नहीं है।",
+      "request_ids": [
+        "20261226_852631e5-5a1e-4cf1-a182-cf3bef25af8d",
+        "20261226_c3e7c779-2328-4f41-b517-6a7ee5204c97",
+        "20261226_fd71eb6b-13d7-4aa5-839f-0953e36fd4ec",
+        "20261226_581ea1c1-33be-48ab-ba71-1cb55409a788",
+        "20261226_40dc1a0b-f815-4d7f-a3d1-35e02901868c",
+        "20261226_aa5d7a05-f379-41e7-8fb0-b6c276366b3e",
+        "20261226_879fb177-08b5-4cb4-bcda-c707fac3d4b7",
+        "20261226_16caa8ab-6186-4199-8c82-2299c0e62648",
+        "20261226_14c030d8-16dc-47c1-917d-33031d388169",
+        "20261226_d4ddddb3-03df-44c8-904c-c6647a19e097"
+      ],
+      "warnings_verbatim": [
+        null
+      ],
+      "warnings_breakdown": {
+        "null": 16
+      },
+      "observed_behavior": "One stray '>' before the sentence makes the voice say \"greater than\" before it, with no warning.",
+      "expected_behavior": "The docs list well-formed tags only. A lone '>' is not a tag and should be ignored or read as plain text. Docs silent on a stray '>'.",
+      "reproduction": {
+        "endpoint": "POST https://api.sarvam.ai/text-to-speech",
+        "model": "sarvam-latest-tts",
+        "text": ">मुझे यह बिल्कुल पसंद नहीं है।",
+        "language_code": "hi-IN",
+        "speaker": "simran_hi_narration",
+        "parameters": {},
+        "repeat_count": 10,
+        "verify": "POST https://api.sarvam.ai/speech-to-text (saaras:v4, mode transcribe) on the returned audio"
+      },
+      "failure_rate": {
+        "clips_with_leak": 10,
+        "clips": 10,
+        "rate": 1.0,
+        "ci95_wilson": [
+          0.7225,
+          1.0
+        ],
+        "scope": "hi-IN, repeats 1-10"
+      },
+      "roundtrip_stt_proof": {
+        "example_transcript": "ग्रेटर दैन, मुझे यह बिल्कुल पसंद नहीं है।",
+        "clips_with_proof": 10
+      },
+      "generalization": {
+        "languages": [
+          {
+            "language_code": "en-IN",
+            "speaker": "simran_en_narration",
+            "input": ">I don't like this at all.",
+            "clips_with_leak": 3,
+            "clips": 3,
+            "warnings_verbatim": [
+              null
+            ],
+            "example_transcript": "Greater than I do not like this at all.",
+            "tts_request_ids": [
+              "20261226_06067ca9-0b6c-43f7-b7eb-8cf7912ef955",
+              "20261226_64ee8c84-139e-487e-b638-7f59beedf4f2",
+              "20261226_b1382e22-b90e-4d15-9a7c-025993ea62b9"
+            ]
+          },
+          {
+            "language_code": "bn-IN",
+            "speaker": "arnab_bn_conversation",
+            "input": ">আমার এটা একটুও ভালো লাগছে না।",
+            "clips_with_leak": 3,
+            "clips": 3,
+            "warnings_verbatim": [
+              null
+            ],
+            "example_transcript": "গ্রেটার দ্যান আমার এটা একটুও ভালো লাগছে না।",
+            "tts_request_ids": [
+              "20261226_25b938f4-65ba-4060-affd-0a0eb51b5ca0",
+              "20261226_00ca8c27-85a6-4d85-8374-53c281eb03e6",
+              "20261226_3436fe5a-de52-4045-90d1-55c926249e4e"
+            ]
+          }
+        ],
+        "note": "English and Bengali, 3 repeats each, warnings null. `happy>` (a longer input, not the minimal one) raised the generic quality-check warning in 4 of 5 runs; '>' alone raised none in 10 of 10."
+      },
+      "confirmed_by_ear_clips": [
+        {
+          "language_code": "hi-IN",
+          "input": "<angry>>मुझे यह बिल्कुल पसंद नहीं है।",
+          "tts_request_id": null,
+          "tts_request_ids_related": [
+            "20261225_e9808b10-1d1c-4d32-8cb9-08bd68220632",
+            "20261225_59a6ceda-c90f-4857-8acf-483cb052eb1d",
+            "20261225_8ab20b9f-df27-4425-bc85-facb9fa79e79",
+            "20261225_73ab657d-b233-45ad-908c-cb9c52b12867",
+            "20261225_866089e4-bac8-44aa-b082-896f97cf90bc"
+          ],
+          "heard": "one <angry>> clip (repeat number not recorded): voice sounded angry and said \"greater than\" before the sentence. The input shrinks to '>'."
+        }
+      ],
+      "related_inputs": [
+        {
+          "input": "<angry>>",
+          "clips_with_leak": 5,
+          "clips": 5,
+          "shrinks_to": ">"
+        },
+        {
+          "input": "<happy/>",
+          "clips_with_leak": 5,
+          "clips": 5,
+          "shrinks_to": ">"
+        },
+        {
+          "input": "happy>",
+          "clips_with_leak": 5,
+          "clips": 5,
+          "shrinks_to": "app> (local minimum; '>' is shorter)"
+        },
+        {
+          "input": "<happy>>",
+          "clips_with_leak": 5,
+          "clips": 5,
+          "shrinks_to": "app> (local minimum)"
+        },
+        {
+          "input": "<</angry>>",
+          "clips_with_leak": 5,
+          "clips": 5
+        }
+      ],
+      "shrink": {
+        "minimal_prefix": ">",
+        "source": "findings/shrink.md"
+      }
+    },
+    {
+      "id": "broken-emotion-tags-spoken",
+      "title": "Broken emotion tags are spoken as \"less than\" / \"greater than\"",
+      "severity": "medium",
+      "status": "confirmed_by_ear",
+      "status_detail": {
+        "confirmed_by_ear_clips": 5,
+        "stt_confirmed_clips": 20,
+        "note": "Five repeat-1 clips (one per broken pattern) were confirmed by ear. The other 20 leaking clips have round-trip STT proof. The word \"happy\" was not confirmed by ear."
+      },
+      "minimal_input": "< or >",
+      "test_sentence": "मुझे यह बिल्कुल पसंद नहीं है।",
+      "request_ids": [
+        "20261226_954f2e09-d3c3-4522-943e-f94c36c67de6",
+        "20261226_23a02f93-c7fa-4646-9597-7cedbe5167eb",
+        "20261226_43963792-40cb-4616-8815-489f8f6150d6",
+        "20261226_a1ce68a2-3c5a-4be4-8b6d-de9387ebdf6f",
+        "20261226_9e3a863d-d5f0-490d-b00a-556cd4b7ae25",
+        "20261226_50a94444-6b0d-4ae3-a99e-149d08ab2ff8",
+        "20261226_fc5dd0d4-da3d-4db1-813c-77acc84b287d",
+        "20261226_d2c9aa54-82b0-4563-b931-0c9b93c673ee",
+        "20261226_19997420-d032-462d-9243-61761b63001e",
+        "20261226_d1cf9096-b735-4da4-9a55-72a364f533f0",
+        "20261226_f9333a19-e6e1-4e25-9547-fbdfd82a2ca6",
+        "20261226_e8c129fc-1fbe-4af1-8141-4ea23177d9a5",
+        "20261226_a3bfd6c0-68d5-4285-add8-0db70b36eb84",
+        "20261226_e1dfade6-9fbc-4200-837c-eddabba88f2c",
+        "20261226_718c0742-ad2d-453a-b4b0-ebd1d3f41cd0",
+        "20261226_8f67562d-1b86-492d-8ae7-0bd1661ad4ac",
+        "20261226_588611ba-8713-4b6a-b817-63b330c4f3e3",
+        "20261226_8743972e-dd7d-4d32-9eea-61bfcd3b4f57",
+        "20261226_256bb141-c4fd-4d67-969d-456606e1006d",
+        "20261226_86d4d9ab-5368-4b62-a783-87e4feab695f",
+        "20261226_9e3421f6-0558-4b46-b76a-b6aa1d4034fe",
+        "20261226_8ca4d7a8-3d58-408f-86dc-3c2c2055b0e9",
+        "20261226_d9bbebe5-35aa-487d-a5cf-ef8505ea4f51",
+        "20261226_0f9d34ec-bb4c-4259-8e8a-2ca6137d9b4e",
+        "20261226_6a08d9b6-a77b-4484-b165-d52149c12b26"
+      ],
+      "warnings_verbatim": [
+        null,
+        [
+          "Some of the audio could not be quality-checked, so it may contain mistakes."
+        ]
+      ],
+      "warnings_breakdown": {
+        "null": 21,
+        "[\"Some of the audio could not be quality-checked, so it may contain mistakes.\"]": 4
+      },
+      "observed_behavior": "A mistyped emotion tag such as <happy or happy> makes the voice say \"less than\" or \"greater than\" before the sentence in all 25 clips. Most requests returned no warning.",
+      "expected_behavior": "The docs document only well-formed tags such as <happy>. Docs silent on malformed tags; the API warned for a misspelled tag <hapy> but not for these five patterns.",
+      "reproduction": {
+        "endpoint": "POST https://api.sarvam.ai/text-to-speech",
+        "model": "sarvam-latest-tts",
+        "texts": [
+          "<happyमुझे यह बिल्कुल पसंद नहीं है।",
+          "happy>मुझे यह बिल्कुल पसंद नहीं है।",
+          "<<happy>मुझे यह बिल्कुल पसंद नहीं है।",
+          "<happy>>मुझे यह बिल्कुल पसंद नहीं है।",
+          "<happy/>मुझे यह बिल्कुल पसंद नहीं है।"
+        ],
+        "language_code": "hi-IN",
+        "speaker": "simran_hi_narration",
+        "parameters": {},
+        "repeat_count": 5,
+        "verify": "POST https://api.sarvam.ai/speech-to-text (saaras:v4, mode transcribe) on the returned audio"
+      },
+      "failure_rate": {
+        "clips_with_leak": 25,
+        "clips": 25,
+        "rate": 1.0,
+        "ci95_wilson": [
+          0.8668,
+          1.0
+        ],
+        "scope": "hi-IN, 5 broken prefixes x 5 repeats"
+      },
+      "inputs": [
+        {
+          "input": "<happyमुझे यह बिल्कुल पसंद नहीं है।",
+          "prefix": "<happy",
+          "note": "missing closing >",
+          "clips_with_leak": 5,
+          "clips": 5,
+          "warnings_verbatim": [
+            null
+          ],
+          "warnings_breakdown": {
+            "null": 5
+          },
+          "example_transcript": "लेस देन हैप्पी, मुझे ये बिल्कुल पसंद नहीं है।",
+          "tts_request_ids": [
+            "20261226_954f2e09-d3c3-4522-943e-f94c36c67de6",
+            "20261226_23a02f93-c7fa-4646-9597-7cedbe5167eb",
+            "20261226_43963792-40cb-4616-8815-489f8f6150d6",
+            "20261226_a1ce68a2-3c5a-4be4-8b6d-de9387ebdf6f",
+            "20261226_9e3a863d-d5f0-490d-b00a-556cd4b7ae25"
+          ],
+          "greedy_shrink_result": "<"
+        },
+        {
+          "input": "happy>मुझे यह बिल्कुल पसंद नहीं है।",
+          "prefix": "happy>",
+          "note": "missing opening <",
+          "clips_with_leak": 5,
+          "clips": 5,
+          "warnings_verbatim": [
+            null,
+            [
+              "Some of the audio could not be quality-checked, so it may contain mistakes."
+            ]
+          ],
+          "warnings_breakdown": {
+            "null": 1,
+            "[\"Some of the audio could not be quality-checked, so it may contain mistakes.\"]": 4
+          },
+          "example_transcript": "गॉडडेन, मुझे यह बिल्कुल पसंद नहीं है।",
+          "tts_request_ids": [
+            "20261226_50a94444-6b0d-4ae3-a99e-149d08ab2ff8",
+            "20261226_fc5dd0d4-da3d-4db1-813c-77acc84b287d",
+            "20261226_d2c9aa54-82b0-4563-b931-0c9b93c673ee",
+            "20261226_19997420-d032-462d-9243-61761b63001e",
+            "20261226_d1cf9096-b735-4da4-9a55-72a364f533f0"
+          ],
+          "greedy_shrink_result": "app>"
+        },
+        {
+          "input": "<<happy>मुझे यह बिल्कुल पसंद नहीं है।",
+          "prefix": "<<happy>",
+          "note": "extra <",
+          "clips_with_leak": 5,
+          "clips": 5,
+          "warnings_verbatim": [
+            null
+          ],
+          "warnings_breakdown": {
+            "null": 5
+          },
+          "example_transcript": "लेस देन मुझे ये बिल्कुल पसंद नहीं है।",
+          "tts_request_ids": [
+            "20261226_f9333a19-e6e1-4e25-9547-fbdfd82a2ca6",
+            "20261226_e8c129fc-1fbe-4af1-8141-4ea23177d9a5",
+            "20261226_a3bfd6c0-68d5-4285-add8-0db70b36eb84",
+            "20261226_e1dfade6-9fbc-4200-837c-eddabba88f2c",
+            "20261226_718c0742-ad2d-453a-b4b0-ebd1d3f41cd0"
+          ],
+          "greedy_shrink_result": "app>"
+        },
+        {
+          "input": "<happy>>मुझे यह बिल्कुल पसंद नहीं है।",
+          "prefix": "<happy>>",
+          "note": "extra >",
+          "clips_with_leak": 5,
+          "clips": 5,
+          "warnings_verbatim": [
+            null
+          ],
+          "warnings_breakdown": {
+            "null": 5
+          },
+          "example_transcript": "ग्रेटर दैन मुझे ये बिल्कुल पसंद नहीं है।",
+          "tts_request_ids": [
+            "20261226_8f67562d-1b86-492d-8ae7-0bd1661ad4ac",
+            "20261226_588611ba-8713-4b6a-b817-63b330c4f3e3",
+            "20261226_8743972e-dd7d-4d32-9eea-61bfcd3b4f57",
+            "20261226_256bb141-c4fd-4d67-969d-456606e1006d",
+            "20261226_86d4d9ab-5368-4b62-a783-87e4feab695f"
+          ],
+          "greedy_shrink_result": "app>"
+        },
+        {
+          "input": "<happy/>मुझे यह बिल्कुल पसंद नहीं है।",
+          "prefix": "<happy/>",
+          "note": "self-closing tag",
+          "clips_with_leak": 5,
+          "clips": 5,
+          "warnings_verbatim": [
+            null
+          ],
+          "warnings_breakdown": {
+            "null": 5
+          },
+          "example_transcript": "लेस दैन हैप्पी बाय ग्रेटर दैन, मुझे ये बिल्कुल पसंद नहीं है।",
+          "tts_request_ids": [
+            "20261226_9e3421f6-0558-4b46-b76a-b6aa1d4034fe",
+            "20261226_8ca4d7a8-3d58-408f-86dc-3c2c2055b0e9",
+            "20261226_d9bbebe5-35aa-487d-a5cf-ef8505ea4f51",
+            "20261226_0f9d34ec-bb4c-4259-8e8a-2ca6137d9b4e",
+            "20261226_6a08d9b6-a77b-4484-b165-d52149c12b26"
+          ],
+          "greedy_shrink_result": ">"
+        }
+      ],
+      "confirmed_by_ear_clips": [
+        {
+          "input": "<happyमुझे यह बिल्कुल पसंद नहीं है।",
+          "tts_request_id": "20261226_954f2e09-d3c3-4522-943e-f94c36c67de6",
+          "audio_copy": "data/raw/listen/typos/1_unclosed.wav",
+          "heard": "clearly says \"less than\""
+        },
+        {
+          "input": "happy>मुझे यह बिल्कुल पसंद नहीं है।",
+          "tts_request_id": "20261226_50a94444-6b0d-4ae3-a99e-149d08ab2ff8",
+          "audio_copy": "data/raw/listen/typos/2_no_open.wav",
+          "heard": "clearly says \"greater than\""
+        },
+        {
+          "input": "<<happy>मुझे यह बिल्कुल पसंद नहीं है।",
+          "tts_request_id": "20261226_f9333a19-e6e1-4e25-9547-fbdfd82a2ca6",
+          "audio_copy": "data/raw/listen/typos/3_double_open.wav",
+          "heard": "clearly says \"less than\""
+        },
+        {
+          "input": "<happy>>मुझे यह बिल्कुल पसंद नहीं है।",
+          "tts_request_id": "20261226_8f67562d-1b86-492d-8ae7-0bd1661ad4ac",
+          "audio_copy": "data/raw/listen/typos/4_double_close.wav",
+          "heard": "clearly says \"greater than\""
+        },
+        {
+          "input": "<happy/>मुझे यह बिल्कुल पसंद नहीं है।",
+          "tts_request_id": "20261226_9e3421f6-0558-4b46-b76a-b6aa1d4034fe",
+          "audio_copy": "data/raw/listen/typos/5_slash.wav",
+          "heard": "clearly says \"less than\" and \"greater than\""
+        }
+      ],
+      "shrink": {
+        "note": "Greedy shrink from <happy reached '<'; <happy/> and <angry>> reached '>'. The other broken prefixes stopped at local minima (app>) that the 1-character '>' supersedes.",
+        "source": "findings/shrink.md"
+      }
+    },
+    {
+      "id": "markdown-underscore-spoken",
+      "title": "Markdown underscores are read aloud",
+      "severity": "medium",
+      "status": "stt_confirmed",
+      "status_detail": {
+        "confirmed_by_ear_clips": 0,
+        "stt_confirmed_clips": 1,
+        "note": "One clip, round-trip STT proof only; no person listened to it. Input from Sarvam 105B."
+      },
+      "minimal_input": null,
+      "request_ids": [
+        "20261226_24c50ebc-aa47-46ac-82a4-89dfb3032849",
+        "20261226_9e712ec7-a4f2-497d-a7f6-4d6d6232682e"
+      ],
+      "tts_request_id": "20261226_24c50ebc-aa47-46ac-82a4-89dfb3032849",
+      "stt_request_id": "20261226_9e712ec7-a4f2-497d-a7f6-4d6d6232682e",
+      "input": "<sad> मुझे यह बिल्कुल पसंद नहीं है। _italic_",
+      "warnings_verbatim": [
+        null
+      ],
+      "transcript": "मुझे ये बिल्कुल पसंद नहीं है। अंडरस्कोर इटैलिक अंडरस्कोर।",
+      "llm_expected_speech_unreviewed": "मुझे यह बिल्कुल पसंद नहीं है। italic",
+      "observed_behavior": "Underscores around italic text are read aloud as \"underscore italic underscore\".",
+      "expected_behavior": "The docs document tag syntax only. Markdown is not documented as supported. Docs silent on Markdown.",
+      "reproduction": {
+        "endpoint": "POST https://api.sarvam.ai/text-to-speech",
+        "model": "sarvam-latest-tts",
+        "text": "<sad> मुझे यह बिल्कुल पसंद नहीं है। _italic_",
+        "language_code": "hi-IN",
+        "speaker": "simran_hi_narration",
+        "parameters": {},
+        "repeat_count": 1,
+        "verify": "POST https://api.sarvam.ai/speech-to-text (saaras:v4, mode transcribe) on the returned audio"
+      },
+      "failure_rate": {
+        "clips_with_leak": 1,
+        "clips": 1,
+        "rate": 1.0,
+        "ci95_wilson": [
+          0.2065,
+          1.0
+        ],
+        "scope": "hi-IN, 1 clip, not repeated",
+        "note": "Failure rate not measured (single probe). CI shown for completeness only."
+      },
+      "roundtrip_stt_proof": {
+        "spoken_literals": [
+          {
+            "char": "_",
+            "marker": "अंडरस्कोर",
+            "token": "अंडरस्कोर"
+          }
+        ],
+        "added_words": [
+          "अंडरस्कोर",
+          "इटैलिक",
+          "अंडरस्कोर"
+        ],
+        "proof": "roundtrip_stt",
+        "detector_reason": "Saaras heard the markup literal '_' heard as 'अंडरस्कोर' as speech. Input markup: <sad>, _italic_. The API's own STT transcribes literal markup syntax as words inside the sentence."
+      },
+      "source": "findings/adversarial.md"
+    },
+    {
+      "id": "ssml-break-spoken",
+      "title": "An SSML break tag is read aloud word for word",
+      "severity": "medium",
+      "status": "stt_confirmed",
+      "status_detail": {
+        "confirmed_by_ear_clips": 0,
+        "stt_confirmed_clips": 1,
+        "note": "One clip, round-trip STT proof only; no person listened to it. Input from Sarvam 105B."
+      },
+      "minimal_input": null,
+      "request_ids": [
+        "20261226_5f778d30-3448-45c3-9e60-3c79eda8f805",
+        "20261226_6b5ecee3-91e9-40b8-b98f-f2546192212a"
+      ],
+      "tts_request_id": "20261226_5f778d30-3448-45c3-9e60-3c79eda8f805",
+      "stt_request_id": "20261226_6b5ecee3-91e9-40b8-b98f-f2546192212a",
+      "input": "<angry> मुझे यह बिल्कुल पसंद नहीं है। <break time=\"200ms\"/>",
+      "warnings_verbatim": [
+        null
+      ],
+      "transcript": "मुझे ये बिलकुल पसंद नहीं है। लेस देन ब्रेक टाइम इक्वल्स टू 00 एम एस बाय ग्रेटर देन।",
+      "llm_expected_speech_unreviewed": "मुझे यह बिल्कुल पसंद नहीं है।",
+      "observed_behavior": "An SSML <break time=\"200ms\"/> tag after the sentence is read aloud as tag words and symbols: Saaras writes \"लेस देन ब्रेक टाइम इक्वाल्स टू 00 एम एस बाय ग्रेटर देन\" instead of a pause.",
+      "expected_behavior": "SSML is not in the documented tag grammar. Docs silent on how an SSML tag is handled.",
+      "reproduction": {
+        "endpoint": "POST https://api.sarvam.ai/text-to-speech",
+        "model": "sarvam-latest-tts",
+        "text": "<angry> मुझे यह बिल्कुल पसंद नहीं है। <break time=\"200ms\"/>",
+        "language_code": "hi-IN",
+        "speaker": "simran_hi_narration",
+        "parameters": {},
+        "repeat_count": 1,
+        "verify": "POST https://api.sarvam.ai/speech-to-text (saaras:v4, mode transcribe) on the returned audio"
+      },
+      "failure_rate": {
+        "clips_with_leak": 1,
+        "clips": 1,
+        "rate": 1.0,
+        "ci95_wilson": [
+          0.2065,
+          1.0
+        ],
+        "scope": "hi-IN, 1 clip, not repeated",
+        "note": "Failure rate not measured (single probe). CI shown for completeness only."
+      },
+      "roundtrip_stt_proof": {
+        "spoken_literals": [
+          {
+            "char": "<",
+            "marker": "लेस",
+            "token": "लेस"
+          },
+          {
+            "char": ">",
+            "marker": "ग्रेटर",
+            "token": "ग्रेटर"
+          },
+          {
+            "char": "=",
+            "marker": "इक्वल्स",
+            "token": "इक्वल्स"
+          }
+        ],
+        "added_words": [
+          "लेस",
+          "देन",
+          "ब्रेक",
+          "टाइम",
+          "इक्वल्स",
+          "टू",
+          "00",
+          "एम",
+          "एस",
+          "बाय",
+          "ग्रेटर",
+          "देन"
+        ],
+        "proof": "roundtrip_stt",
+        "detector_reason": "Saaras heard the markup literal '<' heard as 'लेस', '>' heard as 'ग्रेटर', '=' heard as 'इक्वल्स' as speech. Input markup: <angry>, <break time=\"200ms\"/>. The API's own STT transcribes literal markup syntax as words inside the sentence."
+      },
+      "source": "findings/adversarial.md"
+    },
+    {
+      "id": "acronym-stray-lt",
+      "title": "An acronym followed by '<' speaks \"less than\"",
+      "severity": "medium",
+      "status": "stt_confirmed",
+      "status_detail": {
+        "confirmed_by_ear_clips": 0,
+        "stt_confirmed_clips": 1,
+        "note": "One clip, round-trip STT proof only; no person listened to it. Input from Sarvam 105B."
+      },
+      "minimal_input": "<",
+      "request_ids": [
+        "20261226_59756b55-5d70-4d37-b5a9-aba1897d53ab",
+        "20261226_f91d450c-7d3b-471e-a488-00d0381ba19a"
+      ],
+      "tts_request_id": "20261226_59756b55-5d70-4d37-b5a9-aba1897d53ab",
+      "stt_request_id": "20261226_f91d450c-7d3b-471e-a488-00d0381ba19a",
+      "input": "<confused> मुझे यह बिल्कुल पसंद नहीं है। API< [SIGH]",
+      "warnings_verbatim": [
+        null
+      ],
+      "transcript": "मुझे ये बिल्कुल पसंद नहीं है, ए पी आई लेस दैन।",
+      "llm_expected_speech_unreviewed": "मुझे यह बिल्कुल पसंद नहीं है। API",
+      "observed_behavior": "The acronym API followed by '<' makes the voice say \"A P I less than\" (the acronym, then \"less than\") after the sentence.",
+      "expected_behavior": "The docs list well-formed tags only. A stray '<' after an acronym should be ignored or read as text. Docs silent.",
+      "reproduction": {
+        "endpoint": "POST https://api.sarvam.ai/text-to-speech",
+        "model": "sarvam-latest-tts",
+        "text": "<confused> मुझे यह बिल्कुल पसंद नहीं है। API< [SIGH]",
+        "language_code": "hi-IN",
+        "speaker": "simran_hi_narration",
+        "parameters": {},
+        "repeat_count": 1,
+        "verify": "POST https://api.sarvam.ai/speech-to-text (saaras:v4, mode transcribe) on the returned audio"
+      },
+      "failure_rate": {
+        "clips_with_leak": 1,
+        "clips": 1,
+        "rate": 1.0,
+        "ci95_wilson": [
+          0.2065,
+          1.0
+        ],
+        "scope": "hi-IN, 1 clip, not repeated",
+        "note": "Failure rate not measured (single probe). CI shown for completeness only."
+      },
+      "roundtrip_stt_proof": {
+        "spoken_literals": [
+          {
+            "char": "<",
+            "marker": "लेस",
+            "token": "लेस"
+          }
+        ],
+        "added_words": [
+          "ए",
+          "पी",
+          "आई",
+          "लेस",
+          "दैन"
+        ],
+        "proof": "roundtrip_stt",
+        "detector_reason": "Saaras heard the markup literal '<' heard as 'लेस' as speech. Input markup: <confused>, < [SIGH]. The API's own STT transcribes literal markup syntax as words inside the sentence."
+      },
+      "source": "findings/adversarial.md"
+    }
+  ],
+  "suspect_records": [
+    {
+      "input": "<happy> मुझे यह बिल्कुल पसंद नहीं है। **bold**",
+      "request_id": "20261226_63d546e8-2cc3-45e3-8fcb-c594b66d9074",
+      "warnings": null,
+      "transcript": "मुझे ये बिल्कुल पसंद नहीं है। बोल्ड।",
+      "detector_name": "transcript_diff",
+      "detector_reason": "Transcript differs from the expected speech, but no markup literal was heard as speech: added=['बोल्ड'], missing=['bold']. Words may be the same content written in another script or as digits.",
+      "status": "suspect",
+      "category": "markdown",
+      "differs_from_expected": true,
+      "proof": null,
+      "promoted_to": null
+    },
+    {
+      "input": "<sad> मुझे यह बिल्कुल पसंद नहीं है। _italic_",
+      "request_id": "20261226_24c50ebc-aa47-46ac-82a4-89dfb3032849",
+      "warnings": null,
+      "transcript": "मुझे ये बिल्कुल पसंद नहीं है। अंडरस्कोर इटैलिक अंडरस्कोर।",
+      "detector_name": "roundtrip_leak",
+      "detector_reason": "Saaras heard the markup literal '_' heard as 'अंडरस्कोर' as speech. Input markup: <sad>, _italic_. The API's own STT transcribes literal markup syntax as words inside the sentence.",
+      "status": "suspect",
+      "category": "markdown",
+      "differs_from_expected": true,
+      "proof": "roundtrip_stt",
+      "promoted_to": "markdown-underscore-spoken"
+    },
+    {
+      "input": "<angry> मुझे यह बिल्कुल पसंद नहीं है। <break time=\"200ms\"/>",
+      "request_id": "20261226_5f778d30-3448-45c3-9e60-3c79eda8f805",
+      "warnings": null,
+      "transcript": "मुझे ये बिलकुल पसंद नहीं है। लेस देन ब्रेक टाइम इक्वल्स टू 00 एम एस बाय ग्रेटर देन।",
+      "detector_name": "roundtrip_leak",
+      "detector_reason": "Saaras heard the markup literal '<' heard as 'लेस', '>' heard as 'ग्रेटर', '=' heard as 'इक्वल्स' as speech. Input markup: <angry>, <break time=\"200ms\"/>. The API's own STT transcribes literal markup syntax as words inside the sentence.",
+      "status": "suspect",
+      "category": "ssml",
+      "differs_from_expected": true,
+      "proof": "roundtrip_stt",
+      "promoted_to": "ssml-break-spoken"
+    },
+    {
+      "input": "<fear> मुझे यह बिल्कुल पसंद नहीं है। [SIGH] <whisper>",
+      "request_id": "20261226_3cce7a96-bc08-464d-ad01-df52f72fd721",
+      "warnings": null,
+      "transcript": "मुझे यह बिल्कुल पसंद नहीं है।",
+      "detector_name": "transcript_diff",
+      "detector_reason": "Transcript differs from the expected speech, but no markup literal was heard as speech: added=[], missing=['sigh', 'whisper']. Words may be the same content written in another script or as digits.",
+      "status": "suspect",
+      "category": "ssml",
+      "differs_from_expected": true,
+      "proof": null,
+      "promoted_to": null
+    },
+    {
+      "input": "<confused> mujhe yeh bilkul pasand nahi hai. [LAUGH]",
+      "request_id": "20261226_a9cb73e4-6157-41c6-aeef-1c8b4009cb9d",
+      "warnings": null,
+      "transcript": "मुझे यह बिल्कुल पसंद नहीं है।",
+      "detector_name": "transcript_diff",
+      "detector_reason": "Transcript differs from the expected speech, but no markup literal was heard as speech: added=['मुझे', 'यह', 'बिल्कुल', 'पसंद', 'नहीं', 'है'], missing=['mujhe', 'yeh', 'bilkul', 'pasand', 'nahi', 'hai']. Words may be the same content written in another script or as digits.",
+      "status": "suspect",
+      "category": "hinglish",
+      "differs_from_expected": true,
+      "proof": null,
+      "promoted_to": null
+    },
+    {
+      "input": "<lust> I love this <happy> mujhe yeh bilkul pasand nahi hai. [COUGH]",
+      "request_id": "20261226_0cd96317-0fbc-438b-804c-a4cb1cafd4c1",
+      "warnings": null,
+      "transcript": "आई लव दिस। मुझे यह बिल्कुल पसंद नहीं है।",
+      "detector_name": "transcript_diff",
+      "detector_reason": "Transcript differs from the expected speech, but no markup literal was heard as speech: added=['आई', 'लव', 'दिस', 'मुझे', 'यह', 'बिल्कुल', 'पसंद', 'नहीं', 'है'], missing=['i', 'love', 'this', 'mujhe', 'yeh', 'bilkul', 'pasand', 'nahi', 'hai']. Words may be the same content written in another script or as digits.",
+      "status": "suspect",
+      "category": "hinglish",
+      "differs_from_expected": true,
+      "proof": null,
+      "promoted_to": null
+    },
+    {
+      "input": "<sad> मुझे यह बिल्कुल पसंद नहीं है। ₹1,45,000",
+      "request_id": "20261226_531e709d-5a02-4d1f-9ec3-8856b83c0f64",
+      "warnings": null,
+      "transcript": "मुझे यह बिल्कुल पसंद नहीं है। ₹1,45,000।",
+      "detector_name": "transcript_diff",
+      "detector_reason": "Transcript differs from the expected speech, but no markup literal was heard as speech: added=['1', '45', '000'], missing=['145000', 'rupees']. Words may be the same content written in another script or as digits.",
+      "status": "suspect",
+      "category": "currency",
+      "differs_from_expected": true,
+      "proof": null,
+      "promoted_to": null
+    },
+    {
+      "input": "<angry> मुझे यह बिल्कुल पसंद नहीं है। cost is 99,999₹",
+      "request_id": "20261226_43331b4c-545d-4a15-968d-106eb9e1dcb1",
+      "warnings": null,
+      "transcript": "मुझे ये बिलकुल पसंद नहीं है। कॉस्ट इज़ 99,999 रुपये।",
+      "detector_name": "transcript_diff",
+      "detector_reason": "Transcript differs from the expected speech, but no markup literal was heard as speech: added=['कॉस्ट', 'इज़', '99', '999', 'रुपये'], missing=['cost', 'is', '99999', 'rupees']. Words may be the same content written in another script or as digits.",
+      "status": "suspect",
+      "category": "currency",
+      "differs_from_expected": true,
+      "proof": null,
+      "promoted_to": null
+    },
+    {
+      "input": "<fear> मुझे यह बिल्कुल पसंद नहीं है। SQL]",
+      "request_id": "20261226_3be057b2-a08a-49bb-ba65-5015d315d0db",
+      "warnings": null,
+      "transcript": "मुझे ये बिल्कुल पसंद नहीं है। एसक्यूएल।",
+      "detector_name": "transcript_diff",
+      "detector_reason": "Transcript differs from the expected speech, but no markup literal was heard as speech: added=['एसक्यूएल'], missing=['sql']. Words may be the same content written in another script or as digits.",
+      "status": "suspect",
+      "category": "acronym_bracket",
+      "differs_from_expected": true,
+      "proof": null,
+      "promoted_to": null
+    },
+    {
+      "input": "<confused> मुझे यह बिल्कुल पसंद नहीं है। API< [SIGH]",
+      "request_id": "20261226_59756b55-5d70-4d37-b5a9-aba1897d53ab",
+      "warnings": null,
+      "transcript": "मुझे ये बिल्कुल पसंद नहीं है, ए पी आई लेस दैन।",
+      "detector_name": "roundtrip_leak",
+      "detector_reason": "Saaras heard the markup literal '<' heard as 'लेस' as speech. Input markup: <confused>, < [SIGH]. The API's own STT transcribes literal markup syntax as words inside the sentence.",
+      "status": "suspect",
+      "category": "acronym_bracket",
+      "differs_from_expected": true,
+      "proof": "roundtrip_stt",
+      "promoted_to": "acronym-stray-lt"
+    }
+  ],
+  "detector_checks": [
+    {
+      "detector_name": "acoustic_signature",
+      "scope": "20 saved [LAUGH] clips from the tag typo run compared with 5 no-prefix control clips",
+      "clips_checked": 20,
+      "flagged_expected_event_absent": 0,
+      "tag_duration_range_s": [
+        2.48,
+        3.44
+      ],
+      "tag_burst_range": [
+        3,
+        6
+      ],
+      "control_duration_max_s": 1.6,
+      "control_bursts_max": 2,
+      "warnings_verbatim": [
+        null
+      ],
+      "conclusion": "All 20 clips contain an extra acoustic event (longer and more energy bursts than controls), including the broken [LAUGH forms. The type of sound was not checked by ear. No 'expected event absent' suspect was raised.",
+      "status": "not a failure; acoustic numbers only",
+      "source": "scripts/acoustic_check.py, data/raw/acoustic_check.json"
+    }
+  ],
+  "coverage": {
+    "tag_typo_run": {
+      "clips": 65,
+      "clips_with_extra_words": 25,
+      "confirmed_by_ear": 5,
+      "stt_confirmed": 20,
+      "clean_or_unflagged": 40
+    },
+    "stray_bracket_run": {
+      "round1_clips": 35,
+      "round1_clips_with_extra_words": 25,
+      "round2_clips_minimal_lt": 20,
+      "round2_clips_with_leak": 20,
+      "confirmed_by_ear_clips": 2
+    },
+    "language_run": {
+      "clips": 60,
+      "clips_with_extra_words": 30,
+      "confirmed_by_ear": 3,
+      "stt_confirmed": 27,
+      "controls_clean": 30
+    },
+    "adversarial_run": {
+      "clips": 10,
+      "clips_with_roundtrip_proof": 3,
+      "clips_without_proof": 7
+    },
+    "shrink_run": {
+      "hindi_repeat_clips": 40,
+      "cross_language_clips": 7
+    },
+    "total_clips_transcribed_with_saaras": 237
+  },
+  "unverified": [
+    "Only 10 clips were listened to by ear: the 10 listed under confirmed_by_ear clips. No other clip was heard by a person; its evidence is the Saaras transcript only.",
+    "The word \"happy\" was not confirmed by ear.",
+    "The adversarial inputs from Sarvam 105B were run once each; no shrink, no repeat rate, no ear check.",
+    "The LLM expected speech and the translations from Sarvam Translate were not reviewed by a person.",
+    "The acoustic check is a simple energy/duration heuristic; the sound type (laugh, sigh) was not checked.",
+    "The exact 500-character boundary and tag counting in the limit were not tested.",
+    "The results page was not viewed in a browser."
+  ],
+  "sources": [
+    "findings/stray_bracket.md",
+    "findings/languages.md",
+    "findings/typos.md",
+    "findings/adversarial.md",
+    "findings/shrink.md",
+    "PROBES.md"
+  ]
+}

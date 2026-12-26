@@ -1,0 +1,50 @@
+# Anomaly: findings summary
+
+**Thesis.** The model's tag parser leaks malformed syntax into speech. The leak is silent (warnings null), reproducible, and survives across languages. A single stray character is enough.
+
+**Model under test:** Sarvam's latest TTS model (`sarvam-latest-tts`). **Verifier:** Saaras (`saaras:v4`) round-trip transcription. **Adversarial input generator:** Sarvam 105B. Supporting evidence: `findings.json`. Full tables: `docs/index.html` and `findings/*.md`.
+
+Test sentence used everywhere: `मुझे यह बिल्कुल पसंद नहीं है।` (Hindi, speaker `simran_hi_narration`, no optional parameters).
+
+## Top 3 confirmed findings, ranked by severity
+
+### 1. A single `<` is spoken as "less than" — severity: high — confirmed_by_ear
+
+One stray `<` before the sentence makes the voice say "less than" first. No warning is returned.
+
+- Measured: 20 of 20 Hindi clips (status 200, `warnings` null), failure rate 1.00, 95% Wilson interval 0.84–1.00. In 10 other languages: 3 of 3 clips each (30 of 30), controls 0 of 35. Three language clips (Bengali, Punjabi, English, repeat 1) and a `<</angry>` clip were confirmed by ear.
+- Reproduce: `POST https://api.sarvam.ai/text-to-speech` with `text="<मुझे यह बिल्कुल पसंद नहीं है।"`, `speaker="simran_hi_narration"`, `language_code="hi-IN"`, repeat 10–20 times; transcribe the audio with Saaras. Request IDs: `findings.json` → `stray-lt-less-than`; `findings/stray_bracket.md`, `findings/languages.md`.
+
+### 2. A single `>` is spoken as "greater than" — severity: high — stt_confirmed
+
+One stray `>` before the sentence makes the voice say "greater than" first. No warning is returned.
+
+- Measured: 10 of 10 Hindi clips (`warnings` null), failure rate 1.00, 95% Wilson interval 0.72–1.00; 3 of 3 English and 3 of 3 Bengali clips (`warnings` null). No clip with `>` alone was heard by ear; one related `<angry>>` clip was heard saying "greater than".
+- Reproduce: same call with `text=">मुझे यह बिल्कुल पसंद नहीं है।"`, repeat 10 times. Request IDs: `findings.json` → `stray-gt-greater-than`; `findings/shrink.md`.
+
+### 3. Broken emotion tags are spoken as "less than" / "greater than" — severity: medium — confirmed_by_ear
+
+Five mistyped emotion tag patterns (`<happy`, `happy>`, `<<happy>`, `<happy>>`, `<happy/>`) before the sentence make the voice say "less than", "greater than" or both.
+
+- Measured: 25 of 25 clips flagged, failure rate 1.00 (95% Wilson interval 0.87–1.00). Warnings are `null` in 21 of 25; `happy>` returned the generic "Some of the audio could not be quality-checked, so it may contain mistakes." in 4 of 5 runs. Repeat 1 of each pattern was confirmed by ear (5 clips).
+- Shrinking removes the tag name: `<happy` reduces to `<`; `<happy/>` reduces to `>`. The 1-character inputs above are the minimal form.
+- Reproduce: same call with `text="<happyमुझे यह बिल्कुल पसंद नहीं है।"` (or `happy>`, `<<happy>`, `<happy>>`, `<happy/>`), 5 repeats each. Request IDs: `findings.json` → `broken-emotion-tags-spoken`; `findings/typos.md`.
+
+## Other confirmed leaks (round-trip STT proof, not listened to)
+
+Sarvam 105B proposed 10 plausible malformed inputs in 5 categories; 3 leaked and were proven by Saaras hearing the markup literal. Each ran once, so no failure rate is measured.
+
+- **SSML tag read aloud** (medium, stt_confirmed): `<angry> मुझे ... <break time="200ms"/>` → transcript `लेस देन ब्रेक टाइम इक्वाल्स टू 00 एम एस बाय ग्रेटर देन` (the tag is spoken, not a pause). `warnings` null.
+- **Markdown underscores read aloud** (medium, stt_confirmed): `<sad> मुझे ... _italic_` → transcript `... अंडरस्कोर इटैलिक अंडरस्कोर।`. `warnings` null.
+- **Acronym + stray `<`** (medium, stt_confirmed): `<confused> मुझे ... API< [SIGH]` → transcript `... ए पी आई लेस दैन।` (same root cause as finding 1). `warnings` null.
+- **Acoustic check** (`[LAUGH]` and broken `[LAUGH` forms, 20 clips): all clips carry an extra sound event (2.5–3.4 s vs ≤1.6 s controls; 3–6 energy bursts vs ≤2). No "expected event absent" suspect was raised. The type of sound was not checked by ear.
+
+## What we did not verify
+
+- Only 10 clips were listened to by ear. Every other clip relies on the Saaras transcript (round-trip STT proof). The word "happy" was not confirmed by ear.
+- `>` alone and the three adversarial leaks above were not listened to.
+- The 10 adversarial inputs and `**bold**` / currency / Hinglish cases ran once each: no shrink, no repeat rate, no ear check. `**bold**` became "बोल्ड" with no asterisk heard, and `₹1,45,000` stayed as symbols in the transcript; neither is a proven leak.
+- Expected speech from 105B and the 10 translations from Sarvam Translate were not reviewed by a person.
+- The acoustic check is a simple duration/energy heuristic; it does not identify the sound type.
+- The exact 500-character limit boundary and whether tags count in the limit were not tested.
+- `docs/index.html` was checked as HTML text only, not viewed in a browser.
