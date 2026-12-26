@@ -30,9 +30,27 @@ ROOT = Path(__file__).resolve().parent.parent
 VARIANTS = {"ये": "यह", "बिलकुल": "बिल्कुल"}
 
 MARKUP_FRAGMENT = re.compile(
-    r"<[^>]*>?|\[[^\]]*\]?|\*\*[^*]+\*\*|_[^_]+_|₹[0-9,]+|[A-Za-z][A-Za-z0-9]*"
+    r"<[^>]*>?|\[[^\]]*\]?|[A-Za-z]+[>\]]|\*\*[^*]+\*\*|_[^_]+_|₹[0-9,]+"
 )
 TRIM_CHARS = re.compile(r"[।,.?!;:\"'()\[\]<>/\\*_=₹|–—]")
+
+# Spoken names of literal markup characters, in the scripts Saaras writes.
+# A round-trip proof needs one of these in the transcript while the character
+# is present in the input and absent from the expected speech.
+SPOKEN_LITERALS = {
+    "<": ["लेस", "less", "লেস", "லெஸ்", "లెస్", "લેસ", "ಲೆಸ್", "ലെസ്", "ਲੈਸ", "ଲେସ"],
+    ">": ["ग्रेटर", "greater", "গ্রেটার", "கிரேட்டர்", "గ్రేటర్", "ગ્રેટર", "ಗ್ರೇಟರ್", "ഗ്രേറ്റർ",
+          "ਗ੍ਰੇਟਰ", "ଗ୍ରେଟର"],
+    "_": ["अंडरस्कोर", "underscore"],
+    "*": ["एस्टरिस्क", "एस्टरिक", "स्टार", "asterisk", "star"],
+    "/": ["स्लैश", "slash"],
+    "=": ["इक्वाल्स", "इक्वल्स", "equals", "बराबर"],
+    '"': ["क्वोट", "quote"],
+    "#": ["हैश", "hash"],
+    "|": ["पाइप", "pipe"],
+    "{": ["ब्रेस", "brace"],
+    "}": ["ब्रेस", "brace"],
+}
 
 
 def normalize_tokens(text):
@@ -61,17 +79,34 @@ def word_diff(expected, transcript):
 
 
 def markup_fragments(text, expected):
-    """Markup-like fragments in the input that are not words of the expected speech."""
+    """Syntax fragments in the input that are not words of the expected speech."""
     expected_tokens = set(normalize_tokens(expected))
     fragments = []
     for frag in MARKUP_FRAGMENT.findall(text or ""):
         if frag.lower() in expected_tokens:
             continue
-        if re.fullmatch(r"[A-Za-z]+", frag) and frag.lower() in {"the", "a", "and"}:
-            continue
         if frag not in fragments:
             fragments.append(frag)
     return fragments
+
+
+def spoken_literals(input_text, expected_speech, transcript):
+    """Markup characters whose spoken name appears in the transcript."""
+    exp_text = (expected_speech or "").lower()
+    exp_tokens = set(normalize_tokens(expected_speech))
+    got_tokens = normalize_tokens(transcript)
+    hits = []
+    for char, markers in SPOKEN_LITERALS.items():
+        if char not in (input_text or ""):
+            continue
+        for marker in markers:
+            if marker in exp_text or marker in exp_tokens:
+                continue
+            for tok in got_tokens:
+                if tok == marker or (len(marker) >= 4 and marker in tok):
+                    hits.append({"char": char, "marker": marker, "token": tok})
+                    break
+    return hits
 
 
 def suspect_record(input_text, request_id, warnings, transcript, detector_name,
@@ -92,7 +127,7 @@ def suspect_record(input_text, request_id, warnings, transcript, detector_name,
 
 
 def roundtrip_leak(input_text, expected_speech, transcript, request_id=None, warnings=None):
-    """Default tag-leak evidence: STT heard markup literals as speech."""
+    """Default tag-leak evidence: STT heard a markup literal as speech."""
     if transcript is None:
         return suspect_record(
             input_text, request_id, warnings, None, "roundtrip_leak",
@@ -100,25 +135,29 @@ def roundtrip_leak(input_text, expected_speech, transcript, request_id=None, war
         )
     diff = word_diff(expected_speech, transcript)
     frags = markup_fragments(input_text, expected_speech)
+    hits = spoken_literals(input_text, expected_speech, transcript)
     evidence = {
         "expected_speech": expected_speech,
         "added_words": diff["added_words"],
         "missing_words": diff["missing"],
         "markup_fragments": frags,
+        "spoken_literals": hits,
     }
-    if diff["added_words"] and frags:
+    if hits:
+        spoken = ", ".join(f"'{h['char']}' heard as '{h['token']}'" for h in hits)
         reason = (
-            f"Saaras heard {len(diff['added_words'])} word(s) not in the expected speech "
-            f"({', '.join(diff['added_words'])}). The input has markup syntax that should not be spoken "
-            f"({', '.join(frags)}). The API's own STT transcribes the literal markup as speech."
+            f"Saaras heard the markup literal {spoken} as speech. "
+            f"Input markup: {', '.join(frags) or '(markup)'}. "
+            "The API's own STT transcribes literal markup syntax as words inside the sentence."
         )
         evidence["proof"] = "roundtrip_stt"
         return suspect_record(input_text, request_id, warnings, transcript, "roundtrip_leak",
                               reason, leak=True, differs=True, evidence=evidence)
     if diff["added_words"] or diff["missing"]:
         reason = (
-            "Transcript differs from the expected speech but no round-trip tag proof: "
-            f"added={diff['added_words']}, missing={diff['missing']}."
+            "Transcript differs from the expected speech, but no markup literal was heard as speech: "
+            f"added={diff['added_words']}, missing={diff['missing']}. "
+            "Words may be the same content written in another script or as digits."
         )
         evidence["proof"] = None
         return suspect_record(input_text, request_id, warnings, transcript, "transcript_diff",
@@ -126,7 +165,7 @@ def roundtrip_leak(input_text, expected_speech, transcript, request_id=None, war
     evidence["proof"] = None
     return suspect_record(
         input_text, request_id, warnings, transcript, "roundtrip_leak",
-        "Transcript matches the expected speech; no leak seen.", evidence=evidence,
+        "Transcript matches the expected speech; no markup literal was heard.", evidence=evidence,
     )
 
 
