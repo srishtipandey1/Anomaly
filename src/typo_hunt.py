@@ -52,6 +52,15 @@ CONDITIONS = [
     {"prefix": "", "label": "no_prefix", "note": "control: no prefix"},
 ]
 
+# User listening checks for repeat 1 of each flagged prefix: (prefix, repeat) -> (file, what was heard).
+CONFIRMED_BY_EAR = {
+    ("<happy", 1): ("data/raw/listen/typos/1_unclosed.wav", 'clearly says "less than"'),
+    ("happy>", 1): ("data/raw/listen/typos/2_no_open.wav", 'clearly says "greater than"'),
+    ("<<happy>", 1): ("data/raw/listen/typos/3_double_open.wav", 'clearly says "less than"'),
+    ("<happy>>", 1): ("data/raw/listen/typos/4_double_close.wav", 'clearly says "greater than"'),
+    ("<happy/>", 1): ("data/raw/listen/typos/5_slash.wav", 'clearly says "less than" and "greater than"'),
+}
+
 # Transcript spelling variants that count as the same sentence word.
 VARIANTS = {"ये": "यह", "बिलकुल": "बिल्कुल"}
 
@@ -307,7 +316,21 @@ def write_findings(run, model_id):
         f"Sentence: `{SENTENCE}` ({len(SENTENCE)} chars). Test input is `prefix + sentence`.",
         f"Repeats per condition: {REPEATS}.",
         "",
-        "Status: SUSPECT. No clip from this run was listened to yet. Do not call it a bug until then.",
+        "Status: SUSPECT for all clips except the five repeat-1 clips confirmed by ear "
+        "(`<happy`, `happy>`, `<<happy>`, `<happy>>`, `<happy/>`). Confirmed by ear for those five clips only. "
+        "Do not call the other clips a bug until then.",
+        "",
+        "## User listening note",
+        "",
+        "- The user listened to the five clips in `data/raw/listen/typos/` (repeat 1 of each flagged prefix). "
+        "Every clip clearly says \"less than\", \"greater than\" or both:",
+        "- `<happy` repeat 1 (`1_unclosed.wav`): clearly says \"less than\".",
+        "- `happy>` repeat 1 (`2_no_open.wav`): clearly says \"greater than\".",
+        "- `<<happy>` repeat 1 (`3_double_open.wav`): clearly says \"less than\".",
+        "- `<happy>>` repeat 1 (`4_double_close.wav`): clearly says \"greater than\".",
+        "- `<happy/>` repeat 1 (`5_slash.wav`): clearly says \"less than\" and \"greater than\".",
+        "- Confirmed by ear for those five clips only. The other 60 clips from this run were not listened to and stay suspects.",
+        "- The word \"happy\" is not confirmed by ear. `हैप्पी` appears in Saaras transcripts only.",
         "",
         "## Method",
         "",
@@ -323,17 +346,19 @@ def write_findings(run, model_id):
         "",
         "## Summary",
         "",
-        "| prefix | note | text chars | clips with added words | clips with missing sentence words | warnings |",
-        "|---|---|---|---|---|---|",
+        "| prefix | note | text chars | clips with added words | clips with missing sentence words | warnings | one clip confirmed by ear |",
+        "|---|---|---|---|---|---|---|",
     ]
     for cond in run["conditions"]:
         rows = cond["rows"]
         n, flagged, missing, _ = summarize(rows)
         warns = sorted({json.dumps(r["warnings"], ensure_ascii=False) for r in rows})
         name = f"`{cond['prefix']}`" if cond["prefix"] else "(no prefix)"
+        ear = CONFIRMED_BY_EAR.get((cond["prefix"], 1))
+        ear_cell = f"yes: repeat 1 {ear[1]}" if ear else "no"
         lines.append(
             f"| {name} | {cond['note']} | {len(text_of(cond['prefix']))} | {flagged} of {n} | "
-            f"{missing} of {n} | {', '.join(f'`{w}`' for w in warns)} |"
+            f"{missing} of {n} | {', '.join(f'`{w}`' for w in warns)} | {ear_cell} |"
         )
     lines.append("")
 
@@ -342,6 +367,7 @@ def write_findings(run, model_id):
         n, flagged, missing, ok = summarize(rows)
         warns = sorted({json.dumps(r["warnings"], ensure_ascii=False) for r in rows})
         name = f"`{cond['prefix']}`" if cond["prefix"] else "(no prefix)"
+        ear = CONFIRMED_BY_EAR.get((cond["prefix"], 1))
         lines += [
             f"### {name} ({cond['note']})",
             "",
@@ -349,6 +375,13 @@ def write_findings(run, model_id):
             f"Clips with added words anywhere: {flagged} of {n} ({ok} clips transcribed). "
             f"Clips with missing sentence words: {missing} of {n}.",
             f"Warnings seen: {', '.join(f'`{w}`' for w in warns)}.",
+        ]
+        if ear:
+            lines.append(
+                f"Listening check: repeat 1 is confirmed by ear ({ear[0]}): {ear[1]}. "
+                "Other repeats were not listened to."
+            )
+        lines += [
             "",
             "| repeat | TTS request_id | warnings | transcript | added words anywhere | missing sentence words | STT request_id | audio |",
             "|---|---|---|---|---|---|---|---|",
@@ -378,7 +411,10 @@ def write_findings(run, model_id):
     lines += [
         "## Open questions",
         "",
-        "- No clip from this run has been listened to yet. Every flagged clip stays a suspect until confirmed by ear.",
+        "- The user listened to five clips (repeat 1 of each flagged prefix): every clip clearly says "
+        "\"less than\", \"greater than\" or both. They are confirmed by ear for those five clips only. "
+        "The other 60 clips from this run were not listened to and stay suspects.",
+        "- The word \"happy\" is not confirmed by ear. `हैप्पी` appears in Saaras transcripts only.",
         "- The detector flags reordered sentence words as added words too, because they do not match the sentence order.",
         "- Status codes, warnings and transcripts are real responses; audio files are in `data/raw/`.",
         "",

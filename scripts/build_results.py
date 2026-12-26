@@ -16,6 +16,7 @@ OUT = ROOT / "docs" / "index.html"
 SOURCES = [
     ("1. Stray bracket prefix: Hindi", ROOT / "findings" / "stray_bracket.md"),
     ("2. Stray bracket prefix across languages", ROOT / "findings" / "languages.md"),
+    ("3. Tag typo hunt", ROOT / "findings" / "typos.md"),
 ]
 
 CSS = """
@@ -48,6 +49,7 @@ th { background: #f4f3ee; font-weight: 600; white-space: nowrap; }
 tbody tr:last-child td { border-bottom: none; }
 td code { background: transparent; padding: 0; }
 .note { background: #fff3cd; border-radius: 6px; padding: .6rem .75rem; }
+.topquote { font-size: 1.2rem; font-weight: 600; margin: 0 0 .9rem; max-width: 82ch; }
 footer { color: #5d5b55; font-size: .85rem; margin-top: 1.6rem; }
 @media (max-width: 640px) {
   main { padding: .8rem .55rem 3rem; }
@@ -149,6 +151,28 @@ def probe_table(headers, rows):
         parts.append("<tr>" + "".join(f"<td>{cell}</td>" for cell in row) + "</tr>")
     parts.append("</tbody></table></div>")
     return "".join(parts)
+
+
+def typos_overview_html():
+    """Top-of-page tag typo summary, copied from findings/typos.md (all 13 inputs)."""
+    rows = [
+        ["`<happy>` (valid tag, control)", "0 of 5", "none", "no"],
+        ["`<happy`", "5 of 5", "none", 'yes: repeat 1 says "less than"'],
+        ["`happy>`", "5 of 5",
+         '4 of 5: "Some of the audio could not be quality-checked, so it may contain mistakes."',
+         'yes: repeat 1 says "greater than"'],
+        ["`<<happy>`", "5 of 5", "none", 'yes: repeat 1 says "less than"'],
+        ["`<happy>>`", "5 of 5", "none", 'yes: repeat 1 says "greater than"'],
+        ["`< happy>`", "0 of 5", "none", "no"],
+        ["`<happy >`", "0 of 5", "none", "no"],
+        ["`<happy/>`", "5 of 5", "none", 'yes: repeat 1 says "less than" and "greater than"'],
+        ["`[LAUGH]` (valid tag, control)", "0 of 5", "none", "no"],
+        ["`[LAUGH`", "0 of 5", "none", "no"],
+        ["`LAUGH]`", "0 of 5", "none", "no"],
+        ["`[[LAUGH]]`", "0 of 5", "none", "no"],
+        ["no prefix (control)", "0 of 5", "none", "no"],
+    ]
+    return html_table(["input", "runs with added words", "warnings", "one clip confirmed by ear"], rows)
 
 
 def probes_html():
@@ -254,6 +278,8 @@ def probes_html():
 
 def build():
     en_prefix = c("<I don't like this at all.")
+    sentence = "मुझे यह बिल्कुल पसंद नहीं है।"
+    typo_inputs = {p: c(p + sentence) for p in ("<happy", "happy>", "<<happy>", "<happy>>", "<happy/>")}
     parts = [
         "<!doctype html>",
         '<html lang="en">',
@@ -272,9 +298,19 @@ def build():
         f"({c('sarvam-latest-tts')}). This page lists the results measured so far, with inputs, counts "
         "and request IDs. It has no audio.</p>",
         "</header>",
+        '<section class="doc" id="typos-overview">',
+        '<p class="topquote">Your users can hear your typos. A broken tag such as &lt;happy can be spoken aloud. '
+        "Anomaly finds these cases, measures how often they happen and gives the exact input to reproduce them.</p>",
+        "<h2>Tag typos</h2>",
+        typos_overview_html(),
+        '<p class="note"><code>happy&gt;</code> raised a generic quality warning in 4 of 5 runs, while the other four '
+        "broken patterns raised none. The warning text is &quot;Some of the audio could not be quality-checked, so it may "
+        "contain mistakes.&quot; The five clips confirmed by ear are repeat 1 of each broken pattern; the other 60 clips "
+        "were not listened to. The word &quot;happy&quot; is not confirmed by ear.</p>",
+        "</section>",
         '<section class="callout" id="confirmed">',
         "<h2>Confirmed by ear</h2>",
-        "<p>These five clips are confirmed by ear:</p>",
+        "<p>These ten clips are confirmed by ear:</p>",
         '<div class="table-wrap"><table><thead><tr><th>Language</th><th>Input</th>'
         "<th>TTS request_id</th><th>What I heard</th></tr></thead><tbody>",
         f"<tr><td>Hindi</td><td>{c('<</angry>मुझे यह बिल्कुल पसंद नहीं है।')}</td>"
@@ -292,9 +328,27 @@ def build():
         f"<tr><td>English (en-IN)</td><td>{en_prefix} (<code>&lt;</code>, repeat 1)</td>"
         f"<td>{c('20261225_2e5fc978-9542-49ce-9c38-7c80bb7c8609')}</td>"
         "<td>The voice said \"Less than\" at the start.</td></tr>",
+        f"<tr><td>Hindi</td><td>{typo_inputs['<happy']} (broken tag, repeat 1)</td>"
+        f"<td>{c('20261226_954f2e09-d3c3-4522-943e-f94c36c67de6')}</td>"
+        "<td>The voice clearly says \"less than\".</td></tr>",
+        f"<tr><td>Hindi</td><td>{typo_inputs['happy>']} (broken tag, repeat 1)</td>"
+        f"<td>{c('20261226_50a94444-6b0d-4ae3-a99e-149d08ab2ff8')}</td>"
+        "<td>The voice clearly says \"greater than\".</td></tr>",
+        f"<tr><td>Hindi</td><td>{typo_inputs['<<happy>']} (broken tag, repeat 1)</td>"
+        f"<td>{c('20261226_f9333a19-e6e1-4e25-9547-fbdfd82a2ca6')}</td>"
+        "<td>The voice clearly says \"less than\".</td></tr>",
+        f"<tr><td>Hindi</td><td>{typo_inputs['<happy>>']} (broken tag, repeat 1)</td>"
+        f"<td>{c('20261226_8f67562d-1b86-492d-8ae7-0bd1661ad4ac')}</td>"
+        "<td>The voice clearly says \"greater than\".</td></tr>",
+        f"<tr><td>Hindi</td><td>{typo_inputs['<happy/>']} (broken tag, repeat 1)</td>"
+        f"<td>{c('20261226_9e3421f6-0558-4b46-b76a-b6aa1d4034fe')}</td>"
+        "<td>The voice clearly says \"less than\" and \"greater than\".</td></tr>",
         "</tbody></table></div>",
         "<p>The Bengali, Punjabi and English clips are the <code>&lt;</code> repeat-1 clips for those languages. "
-        "Each one is confirmed for repeat 1 only.</p>",
+        "The five tag typo clips are repeat 1 of each broken pattern (<code>&lt;happy</code>, <code>happy&gt;</code>, "
+        "<code>&lt;&lt;happy&gt;</code>, <code>&lt;happy&gt;&gt;</code>, <code>&lt;happy/&gt;</code>). "
+        "Each one is confirmed for repeat 1 only. The word &quot;happy&quot; is not confirmed by ear; it appears in "
+        "Saaras transcripts only.</p>",
         '<p class="note"><strong>All other results on this page are Saaras transcript results.</strong> '
         "A transcript result is a suspect, not a confirmed bug. Those clips were not listened to.</p>",
         "</section>",
@@ -306,10 +360,10 @@ def build():
         parts.append("</section>")
     parts += [
         '<section class="doc">',
-        "<h2>3. Probes of undocumented behavior</h2>",
+        "<h2>4. Probes of undocumented behavior</h2>",
         probes_html(),
         "</section>",
-        "<footer>Sources: findings/stray_bracket.md, findings/languages.md and PROBES.md. "
+        "<footer>Sources: findings/stray_bracket.md, findings/languages.md, findings/typos.md and PROBES.md. "
         "This page is built by scripts/build_results.py. It includes no audio.</footer>",
         "</main>",
         "</body>",

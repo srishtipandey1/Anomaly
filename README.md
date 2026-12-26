@@ -1,5 +1,29 @@
 # Anomaly
 
+> Your users can hear your typos. A broken tag such as <happy can be spoken aloud. Anomaly finds these cases, measures how often they happen and gives the exact input to reproduce them.
+
+## Tag typos
+
+Test input is `prefix + sentence`, where the sentence is `मुझे यह बिल्कुल पसंद नहीं है।` (Hindi, speaker `simran_hi_narration`). Each input ran 5 times, with one Saaras transcription per clip. Added words are transcript words that are not part of the sentence, at any position.
+
+| Input | Runs with added words | Warnings | One clip confirmed by ear |
+|---|---|---|---|
+| `<happy>` (valid tag, control) | 0 of 5 | none | no |
+| `<happy` | 5 of 5 | none | yes: repeat 1 says "less than" |
+| `happy>` | 5 of 5 | 4 of 5: "Some of the audio could not be quality-checked, so it may contain mistakes." | yes: repeat 1 says "greater than" |
+| `<<happy>` | 5 of 5 | none | yes: repeat 1 says "less than" |
+| `<happy>>` | 5 of 5 | none | yes: repeat 1 says "greater than" |
+| `< happy>` | 0 of 5 | none | no |
+| `<happy >` | 0 of 5 | none | no |
+| `<happy/>` | 5 of 5 | none | yes: repeat 1 says "less than" and "greater than" |
+| `[LAUGH]` (valid tag, control) | 0 of 5 | none | no |
+| `[LAUGH` | 0 of 5 | none | no |
+| `LAUGH]` | 0 of 5 | none | no |
+| `[[LAUGH]]` | 0 of 5 | none | no |
+| no prefix (control) | 0 of 5 | none | no |
+
+`happy>` raised a generic quality warning in 4 of 5 runs, while the other four broken patterns raised none. The five clips confirmed by ear are repeat 1 of each broken pattern; the other 60 clips were not listened to, so their added words are Saaras transcript results and stay suspects. The word "happy" is not confirmed by ear. Full tables with transcripts and request IDs: `findings/typos.md` and `docs/index.html`.
+
 A bug-hunting harness for Sarvam's latest TTS model (`sarvam-latest-tts`).
 
 Anomaly sends test text to the TTS model, transcribes the audio with Saaras speech-to-text, runs detectors on the transcript, and measures how often a failure appears. A detector hit is a **suspect**. It is called a bug only after it is confirmed by ear. The goal is confirmed, reproducible failures shrunk to the smallest input, with measured failure rates.
@@ -14,6 +38,7 @@ Anomaly sends test text to the TTS model, transcribes the audio with Saaras spee
 | Probes | `src/probes.py` | Probes undocumented behavior: repeated requests, the 500 limit unit, odd tags, REST vs streaming. Results in `PROBES.md`. |
 | Stray bracket measurement | `src/stray_bracket.py` | Runs tag-like prefixes before a Hindi sentence, 5 repeats each, then runs the shortest triggering prefix (`<`) 20 times. Results in `findings/stray_bracket.md`. |
 | Language measurement | `src/languages.py` | Translates the Hindi sentence with Sarvam Translate, then runs TTS with and without a leading `<`, 3 repeats each. Results in `findings/languages.md`. |
+| Tag typo hunt | `src/typo_hunt.py` | Runs valid and broken emotion and sound tags before the Hindi sentence, 5 repeats each, and flags any added word anywhere in the Saaras transcript. Results in `findings/typos.md`. |
 | Demo | `src/demo.py` | Plays the Hindi control sentence and the same sentence with `<` in front, printing input, warnings and Saaras transcript for each. |
 | Results page | `docs/index.html` | Static page with the measured findings, inputs, counts and request IDs. Built by `scripts/build_results.py`. No audio. |
 
@@ -100,6 +125,19 @@ Rewrite `findings/languages.md` from a saved run (no API calls):
 .venv\Scripts\python.exe src\languages.py run --stamp 20261225T080804Z
 ```
 
+Tag typo hunt:
+
+```powershell
+.venv\Scripts\python.exe src\typo_hunt.py --plan
+.venv\Scripts\python.exe src\typo_hunt.py --yes
+```
+
+Rewrite `findings/typos.md` from a saved run (no API calls):
+
+```powershell
+.venv\Scripts\python.exe src\typo_hunt.py --stamp 20261226T045802Z
+```
+
 Rebuild the results page:
 
 ```powershell
@@ -114,9 +152,9 @@ Run the leak check:
 
 ## Findings
 
-Full tables with inputs, transcripts and request IDs: `docs/index.html`, `findings/stray_bracket.md`, `findings/languages.md`, `PROBES.md`.
+Full tables with inputs, transcripts and request IDs: `docs/index.html`, `findings/stray_bracket.md`, `findings/languages.md`, `findings/typos.md`, `PROBES.md`.
 
-**Five clips were confirmed by ear so far: two Hindi clips and three language clips. All other results are Saaras transcript results and stay suspects until confirmed by ear.**
+**Ten clips were confirmed by ear so far: two Hindi stray-bracket clips, three language clips and five tag typo clips. All other results are Saaras transcript results and stay suspects until confirmed by ear.**
 
 ### Stray bracket prefix, Hindi
 
@@ -167,6 +205,9 @@ Confirmed by ear: the `<` clip, repeat 1, for Bengali, Punjabi and English. I he
 
 The first speaker picks for Tamil (`meenakshi_ta_narration`) and Malayalam (`anagha_ml_companion`) returned 400. This is expected per the docs, not a bug: the model's error lists 224 accepted voices, 4 of them Tamil and none Malayalam. The voices and request IDs are recorded in `findings/languages.md`.
 
+### Tag typo hunt
+
+See the table at the top of this file for the summary (13 inputs, 5 repeats each). Full transcripts, added words and request IDs are in `findings/typos.md`. Five clips are confirmed by ear: repeat 1 of `<happy`, `happy>`, `<<happy>`, `<happy>>` and `<happy/>`. The word "happy" is not confirmed by ear.
 
 ### Probes
 
@@ -179,8 +220,8 @@ From `PROBES.md` (each case run once, Hindi, speaker `simran_hi_narration`):
 
 ## Limits
 
-- Five clips confirmed by ear: one `<</angry>` and one `<angry>>` in Hindi, and the `<` repeat-1 clips for Bengali, Punjabi and English. Everything else is a transcript result from Saaras and stays a suspect.
-- The detector is simple: extra words at the start of the transcript before the known sentence.
+- Ten clips confirmed by ear: one `<</angry>` and one `<angry>>` in Hindi, the `<` repeat-1 clips for Bengali, Punjabi and English, and repeat 1 of `<happy`, `happy>`, `<<happy>`, `<happy>>` and `<happy/>`. Everything else is a transcript result from Saaras and stays a suspect. The word "happy" is not confirmed by ear.
+- Detectors are simple: extra words at the start of the transcript before the known sentence (stray bracket), and any transcript word that is not part of the sentence, at any position (tag typos).
 - One Hindi sentence was used. The language test has one translated sentence per language and 3 repeats; in Hindi, `<` was run 20 times.
 - Translations are unreviewed. Malayalam and Odia used a Hindi voice.
 - Probes ran each case once; audio quality and tag effects were not checked by ear.

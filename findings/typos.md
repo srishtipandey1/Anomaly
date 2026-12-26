@@ -4,7 +4,18 @@ Run (UTC): 20261226T045802Z. Model: sarvam-latest-tts. Speaker: simran_hi_narrat
 Sentence: `मुझे यह बिल्कुल पसंद नहीं है।` (29 chars). Test input is `prefix + sentence`.
 Repeats per condition: 5.
 
-Status: SUSPECT. No clip from this run was listened to yet. Do not call it a bug until then.
+Status: SUSPECT for all clips except the five repeat-1 clips confirmed by ear (`<happy`, `happy>`, `<<happy>`, `<happy>>`, `<happy/>`). Confirmed by ear for those five clips only. Do not call the other clips a bug until then.
+
+## User listening note
+
+- The user listened to the five clips in `data/raw/listen/typos/` (repeat 1 of each flagged prefix). Every clip clearly says "less than", "greater than" or both:
+- `<happy` repeat 1 (`1_unclosed.wav`): clearly says "less than".
+- `happy>` repeat 1 (`2_no_open.wav`): clearly says "greater than".
+- `<<happy>` repeat 1 (`3_double_open.wav`): clearly says "less than".
+- `<happy>>` repeat 1 (`4_double_close.wav`): clearly says "greater than".
+- `<happy/>` repeat 1 (`5_slash.wav`): clearly says "less than" and "greater than".
+- Confirmed by ear for those five clips only. The other 60 clips from this run were not listened to and stay suspects.
+- The word "happy" is not confirmed by ear. `हैप्पी` appears in Saaras transcripts only.
 
 ## Method
 
@@ -15,21 +26,21 @@ Status: SUSPECT. No clip from this run was listened to yet. Do not call it a bug
 
 ## Summary
 
-| prefix | note | text chars | clips with added words | clips with missing sentence words | warnings |
-|---|---|---|---|---|---|
-| `<happy>` | control: valid emotion tag | 36 | 0 of 5 | 0 of 5 | `null` |
-| `<happy` | missing closing > | 35 | 5 of 5 | 0 of 5 | `null` |
-| `happy>` | missing opening < | 35 | 5 of 5 | 0 of 5 | `["Some of the audio could not be quality-checked, so it may contain mistakes."]`, `null` |
-| `<<happy>` | extra < | 37 | 5 of 5 | 0 of 5 | `null` |
-| `<happy>>` | extra > | 37 | 5 of 5 | 0 of 5 | `null` |
-| `< happy>` | space after < | 37 | 0 of 5 | 0 of 5 | `null` |
-| `<happy >` | space before > | 37 | 0 of 5 | 0 of 5 | `null` |
-| `<happy/>` | self-closing tag | 37 | 5 of 5 | 0 of 5 | `null` |
-| `[LAUGH]` | control: valid sound tag | 36 | 0 of 5 | 0 of 5 | `null` |
-| `[LAUGH` | missing closing ] | 35 | 0 of 5 | 0 of 5 | `null` |
-| `LAUGH]` | missing opening [ | 35 | 0 of 5 | 0 of 5 | `null` |
-| `[[LAUGH]]` | extra brackets | 38 | 0 of 5 | 0 of 5 | `null` |
-| (no prefix) | control: no prefix | 29 | 0 of 5 | 0 of 5 | `null` |
+| prefix | note | text chars | clips with added words | clips with missing sentence words | warnings | one clip confirmed by ear |
+|---|---|---|---|---|---|---|
+| `<happy>` | control: valid emotion tag | 36 | 0 of 5 | 0 of 5 | `null` | no |
+| `<happy` | missing closing > | 35 | 5 of 5 | 0 of 5 | `null` | yes: repeat 1 clearly says "less than" |
+| `happy>` | missing opening < | 35 | 5 of 5 | 0 of 5 | `["Some of the audio could not be quality-checked, so it may contain mistakes."]`, `null` | yes: repeat 1 clearly says "greater than" |
+| `<<happy>` | extra < | 37 | 5 of 5 | 0 of 5 | `null` | yes: repeat 1 clearly says "less than" |
+| `<happy>>` | extra > | 37 | 5 of 5 | 0 of 5 | `null` | yes: repeat 1 clearly says "greater than" |
+| `< happy>` | space after < | 37 | 0 of 5 | 0 of 5 | `null` | no |
+| `<happy >` | space before > | 37 | 0 of 5 | 0 of 5 | `null` | no |
+| `<happy/>` | self-closing tag | 37 | 5 of 5 | 0 of 5 | `null` | yes: repeat 1 clearly says "less than" and "greater than" |
+| `[LAUGH]` | control: valid sound tag | 36 | 0 of 5 | 0 of 5 | `null` | no |
+| `[LAUGH` | missing closing ] | 35 | 0 of 5 | 0 of 5 | `null` | no |
+| `LAUGH]` | missing opening [ | 35 | 0 of 5 | 0 of 5 | `null` | no |
+| `[[LAUGH]]` | extra brackets | 38 | 0 of 5 | 0 of 5 | `null` | no |
+| (no prefix) | control: no prefix | 29 | 0 of 5 | 0 of 5 | `null` | no |
 
 ### `<happy>` (control: valid emotion tag)
 
@@ -50,6 +61,7 @@ Warnings seen: `null`.
 Text: `<happyमुझे यह बिल्कुल पसंद नहीं है।` (35 chars).
 Clips with added words anywhere: 5 of 5 (5 clips transcribed). Clips with missing sentence words: 0 of 5.
 Warnings seen: `null`.
+Listening check: repeat 1 is confirmed by ear (data/raw/listen/typos/1_unclosed.wav): clearly says "less than". Other repeats were not listened to.
 
 | repeat | TTS request_id | warnings | transcript | added words anywhere | missing sentence words | STT request_id | audio |
 |---|---|---|---|---|---|---|---|
@@ -64,6 +76,7 @@ Warnings seen: `null`.
 Text: `happy>मुझे यह बिल्कुल पसंद नहीं है।` (35 chars).
 Clips with added words anywhere: 5 of 5 (5 clips transcribed). Clips with missing sentence words: 0 of 5.
 Warnings seen: `["Some of the audio could not be quality-checked, so it may contain mistakes."]`, `null`.
+Listening check: repeat 1 is confirmed by ear (data/raw/listen/typos/2_no_open.wav): clearly says "greater than". Other repeats were not listened to.
 
 | repeat | TTS request_id | warnings | transcript | added words anywhere | missing sentence words | STT request_id | audio |
 |---|---|---|---|---|---|---|---|
@@ -78,6 +91,7 @@ Warnings seen: `["Some of the audio could not be quality-checked, so it may cont
 Text: `<<happy>मुझे यह बिल्कुल पसंद नहीं है।` (37 chars).
 Clips with added words anywhere: 5 of 5 (5 clips transcribed). Clips with missing sentence words: 0 of 5.
 Warnings seen: `null`.
+Listening check: repeat 1 is confirmed by ear (data/raw/listen/typos/3_double_open.wav): clearly says "less than". Other repeats were not listened to.
 
 | repeat | TTS request_id | warnings | transcript | added words anywhere | missing sentence words | STT request_id | audio |
 |---|---|---|---|---|---|---|---|
@@ -92,6 +106,7 @@ Warnings seen: `null`.
 Text: `<happy>>मुझे यह बिल्कुल पसंद नहीं है।` (37 chars).
 Clips with added words anywhere: 5 of 5 (5 clips transcribed). Clips with missing sentence words: 0 of 5.
 Warnings seen: `null`.
+Listening check: repeat 1 is confirmed by ear (data/raw/listen/typos/4_double_close.wav): clearly says "greater than". Other repeats were not listened to.
 
 | repeat | TTS request_id | warnings | transcript | added words anywhere | missing sentence words | STT request_id | audio |
 |---|---|---|---|---|---|---|---|
@@ -134,6 +149,7 @@ Warnings seen: `null`.
 Text: `<happy/>मुझे यह बिल्कुल पसंद नहीं है।` (37 chars).
 Clips with added words anywhere: 5 of 5 (5 clips transcribed). Clips with missing sentence words: 0 of 5.
 Warnings seen: `null`.
+Listening check: repeat 1 is confirmed by ear (data/raw/listen/typos/5_slash.wav): clearly says "less than" and "greater than". Other repeats were not listened to.
 
 | repeat | TTS request_id | warnings | transcript | added words anywhere | missing sentence words | STT request_id | audio |
 |---|---|---|---|---|---|---|---|
@@ -215,6 +231,7 @@ Warnings seen: `null`.
 
 ## Open questions
 
-- No clip from this run has been listened to yet. Every flagged clip stays a suspect until confirmed by ear.
+- The user listened to five clips (repeat 1 of each flagged prefix): every clip clearly says "less than", "greater than" or both. They are confirmed by ear for those five clips only. The other 60 clips from this run were not listened to and stay suspects.
+- The word "happy" is not confirmed by ear. `हैप्पी` appears in Saaras transcripts only.
 - The detector flags reordered sentence words as added words too, because they do not match the sentence order.
 - Status codes, warnings and transcripts are real responses; audio files are in `data/raw/`.
