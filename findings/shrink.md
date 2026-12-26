@@ -2,7 +2,7 @@
 
 Run (UTC): 20261226T054227Z. Model: sarvam-latest-tts. Hindi speaker: simran_hi_narration. Sentence: `मुझे यह बिल्कुल पसंद नहीं है।`.
 
-Status: every record is a SUSPECT produced by the detector. The repeat-1 triggers were confirmed by ear earlier. Results marked as a leak here are transcript only: Saaras transcribes the markup literal as speech, and no person listened to the clip.
+Status: records are detector outputs. The repeat-1 triggers were confirmed by ear earlier. One clip from this run, the repeat-1 clip of `>`, was listened to and confirmed by ear (see its listening check). Every other leak here is transcript only: Saaras transcribed the markup literal as speech, and no person listened to the clip.
 
 ## Method
 
@@ -69,6 +69,7 @@ Leaks: 10 of 10 (rate 1.00, 95% Wilson interval [0.7225, 1.0]).
 | 8 | 20261226_16caa8ab-6186-4199-8c82-2299c0e62648 | `null` | `ग्रेटर दैन मुझे यह बिल्कुल पसंद नहीं है।` | ग्रेटर, दैन | roundtrip_stt | 20261226_8ef73a4d-ed20-4a3e-ba00-4c8c7e84497c | `data/raw/shrink_20261226T054227Z_minimal_20261226_16caa8ab-6186-4199-8c82-2299c0e62648_r8.wav` |
 | 9 | 20261226_14c030d8-16dc-47c1-917d-33031d388169 | `null` | `ग्रेटर दैन मुझे ये बिल्कुल पसंद नहीं है।` | ग्रेटर, दैन | roundtrip_stt | 20261226_1e98ffbd-cc63-4390-b888-bc53b3f0a2f5 | `data/raw/shrink_20261226T054227Z_minimal_20261226_14c030d8-16dc-47c1-917d-33031d388169_r9.wav` |
 | 10 | 20261226_d4ddddb3-03df-44c8-904c-c6647a19e097 | `null` | `ग्रेटर दैन मुझे यह बिल्कुल पसंद नहीं है।` | ग्रेटर, दैन | roundtrip_stt | 20261226_02530dc8-3826-4d35-ae82-6cdcfeece23d | `data/raw/shrink_20261226T054227Z_minimal_20261226_d4ddddb3-03df-44c8-904c-c6647a19e097_r10.wav` |
+Listening check: repeat 1 is confirmed by ear (data/raw/listen/new/gt_hi_r1.wav): clearly says "greater than" before the sentence. Other repeats were not listened to.
 
 ### Minimal input `gy>` repeated in Hindi
 
@@ -233,7 +234,7 @@ Leaks: 10 of 10 (rate 1.00, 95% Wilson interval [0.7225, 1.0]).
 
 ## Open questions
 
-- No new clip from this run was listened to; the triggers themselves were confirmed by ear at repeat 1.
-- A leak on a shorter candidate is transcript only (Saaras wrote the markup literal); no person listened to it.
+- The repeat-1 clip of `>` (request_id 20261226_852631e5-5a1e-4cf1-a182-cf3bef25af8d) was listened to and confirmed by ear; no other clip from this run was listened to. The triggers themselves were confirmed by ear at repeat 1 earlier.
+- Every other leak in this run is transcript only (Saaras wrote the markup literal); no person listened to it.
 - The greedy shrinker removes one character at a time and can stop at a longer local minimum (for example `app>` or `gy>`); the shorter measured prefix (`<` or `>`) is reported as the minimal input.
 - Status codes, warnings and transcripts are real responses; audio is in `data/raw/`.

@@ -52,6 +52,14 @@ HARD_MAX_CHARS = 4000
 # <</angry> from probes and one <angry>> clip.
 TRIGGERS = ["<happy", "happy>", "<<happy>", "<happy>>", "<happy/>", "<</angry>", "<angry>>"]
 
+# User listening checks on clips from this run: request_id -> (file, what was heard).
+CONFIRMED_BY_EAR = {
+    "20261226_852631e5-5a1e-4cf1-a182-cf3bef25af8d": (
+        "data/raw/listen/new/gt_hi_r1.wav",
+        'clearly says "greater than" before the sentence',
+    ),
+}
+
 # Minimal inputs already tested across languages in findings/languages.md.
 LANG_TESTED = {"<"}
 CROSS_LANGS = [
@@ -282,9 +290,10 @@ def write_findings(run, model_id):
         f"Run (UTC): {run['timestamp_utc']}. Model: sarvam-latest-tts. Hindi speaker: {SPEAKER}. "
         f"Sentence: `{SENTENCE}`.",
         "",
-        "Status: every record is a SUSPECT produced by the detector. The repeat-1 triggers were confirmed by ear "
-        "earlier. Results marked as a leak here are transcript only: Saaras transcribes the markup literal as "
-        "speech, and no person listened to the clip.",
+        "Status: records are detector outputs. The repeat-1 triggers were confirmed by ear earlier. One clip "
+        "from this run, the repeat-1 clip of `>`, was listened to and confirmed by ear (see its listening check). "
+        "Every other leak here is transcript only: Saaras transcribed the markup literal as speech, and no person "
+        "listened to the clip.",
         "",
         "## Method",
         "",
@@ -358,6 +367,13 @@ def write_findings(run, model_id):
                 f"{', '.join(r['added_words']) or '(none)'} | {r['proof'] or 'none'} | {stt_id} | "
                 f"`data/raw/{r['audio_file']}` |"
             )
+        for r in data["rows"]:
+            ear = CONFIRMED_BY_EAR.get(r["request_id"])
+            if ear:
+                lines.append(
+                    f"Listening check: repeat {r['repeat']} is confirmed by ear ({ear[0]}): {ear[1]}. "
+                    "Other repeats were not listened to."
+                )
         lines.append("")
 
     if run["cross_results"]:
@@ -409,8 +425,10 @@ def write_findings(run, model_id):
     lines += [
         "## Open questions",
         "",
-        "- No new clip from this run was listened to; the triggers themselves were confirmed by ear at repeat 1.",
-        "- A leak on a shorter candidate is transcript only (Saaras wrote the markup literal); no person "
+        "- The repeat-1 clip of `>` (request_id 20261226_852631e5-5a1e-4cf1-a182-cf3bef25af8d) was listened to "
+        "and confirmed by ear; no other clip from this run was listened to. The triggers themselves were "
+        "confirmed by ear at repeat 1 earlier.",
+        "- Every other leak in this run is transcript only (Saaras wrote the markup literal); no person "
         "listened to it.",
         "- The greedy shrinker removes one character at a time and can stop at a longer local minimum (for "
         "example `app>` or `gy>`); the shorter measured prefix (`<` or `>`) is reported as the minimal input.",

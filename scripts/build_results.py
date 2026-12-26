@@ -184,10 +184,12 @@ def thesis_html():
         "labeled transcript only: no person listened to those clips, and they are not confirmed by ear.</li>"
     )
     parts.append(
-        "<li><strong>Confirmed by ear.</strong> Ten clips: one <code>&lt;&lt;/angry&gt;</code> clip, one "
+        "<li><strong>Confirmed by ear.</strong> Fourteen clips: one <code>&lt;&lt;/angry&gt;</code> clip, one "
         "<code>&lt;angry&gt;&gt;</code> clip, the <code>&lt;</code> repeat-1 clip for Bengali, Punjabi and English, "
-        "and repeat 1 of <code>&lt;happy</code>, <code>happy&gt;</code>, <code>&lt;&lt;happy&gt;</code>, "
-        "<code>&lt;happy&gt;&gt;</code> and <code>&lt;happy/&gt;</code>.</li>"
+        "repeat 1 of <code>&lt;happy</code>, <code>happy&gt;</code>, <code>&lt;&lt;happy&gt;</code>, "
+        "<code>&lt;happy&gt;&gt;</code> and <code>&lt;happy/&gt;</code>, the Hindi <code>&gt;</code> repeat-1 clip, "
+        "and one clip each of <code>_italic_</code>, <code>&lt;break time=&quot;200ms&quot;/&gt;</code> and "
+        "<code>API&lt;</code>.</li>"
     )
     parts.append("</ul>")
     parts.append("<h2>Evidence against the thesis, or not yet shown</h2>")
@@ -202,15 +204,16 @@ def thesis_html():
         "The word &quot;happy&quot; is not confirmed by ear.</li>"
     )
     parts.append(
-        "<li>Only the 10 clips above were listened to by ear. Every other hit is transcript only: Saaras wrote "
+        "<li>Only the 14 clips above were listened to by ear. Every other hit is transcript only: Saaras wrote "
         "the markup literal in its transcript, but no person listened to that clip and it is not confirmed by "
         "ear.</li>"
     )
     parts.append(
-        "<li>In the 105B adversarial sweep (10 inputs, 1 run each): <code>_italic_</code> and "
-        "<code>&lt;break time=&quot;200ms&quot;/&gt;</code> leaked in the Saaras transcript (transcript only), "
-        "and <code>API&lt;</code> spoke &quot;less than&quot; (transcript only). <code>**bold**</code> (no asterisk heard), currency "
-        "strings, Hinglish, <code>SQL]</code> and <code>[SIGH] &lt;whisper&gt;</code> showed no markup literal.</li>"
+        "<li>In the 105B adversarial sweep (10 inputs, 1 run each): repeat 1 of <code>_italic_</code>, "
+        "<code>&lt;break time=&quot;200ms&quot;/&gt;</code> and <code>API&lt;</code> was heard by ear and "
+        "confirmed. <code>API&lt;</code> may be a correct reading: a lone &quot;&lt;&quot; can mean "
+        "&quot;less than&quot;. <code>**bold**</code> (no asterisk heard), currency strings, Hinglish, "
+        "<code>SQL]</code> and <code>[SIGH] &lt;whisper&gt;</code> showed no markup literal in the transcript.</li>"
     )
     parts.append(
         "<li>Sound tags: the acoustic check found an extra sound event in 20 of 20 saved [LAUGH] clips (valid and "
@@ -347,6 +350,9 @@ def probes_html():
 def build():
     en_prefix = c("<I don't like this at all.")
     sentence = "मुझे यह बिल्कुल पसंद नहीं है।"
+    break_input = c('<angry> ' + sentence + ' <break time="200ms"/>')
+    italic_input = c('<sad> ' + sentence + ' _italic_')
+    acronym_input = c('<confused> ' + sentence + ' API< [SIGH]')
     typo_inputs = {p: c(p + sentence) for p in ("<happy", "happy>", "<<happy>", "<happy>>", "<happy/>")}
     parts = [
         "<!doctype html>",
@@ -379,7 +385,7 @@ def build():
         "</section>",
         '<section class="callout" id="confirmed">',
         "<h2>Confirmed by ear</h2>",
-        "<p>These ten clips are confirmed by ear:</p>",
+        "<p>These fourteen clips are confirmed by ear:</p>",
         '<div class="table-wrap"><table><thead><tr><th>Language</th><th>Input</th>'
         "<th>TTS request_id</th><th>What I heard</th></tr></thead><tbody>",
         f"<tr><td>Hindi</td><td>{c('<</angry>मुझे यह बिल्कुल पसंद नहीं है।')}</td>"
@@ -412,12 +418,26 @@ def build():
         f"<tr><td>Hindi</td><td>{typo_inputs['<happy/>']} (broken tag, repeat 1)</td>"
         f"<td>{c('20261226_9e3421f6-0558-4b46-b76a-b6aa1d4034fe')}</td>"
         "<td>The voice clearly says \"less than\" and \"greater than\".</td></tr>",
+        f"<tr><td>Hindi</td><td>{c('>' + sentence)} (<code>&gt;</code> alone, repeat 1)</td>"
+        f"<td>{c('20261226_852631e5-5a1e-4cf1-a182-cf3bef25af8d')}</td>"
+        "<td>The voice clearly says \"greater than\" before the sentence.</td></tr>",
+        f"<tr><td>Hindi</td><td>{italic_input} (adversarial item 2)</td>"
+        f"<td>{c('20261226_24c50ebc-aa47-46ac-82a4-89dfb3032849')}</td>"
+        "<td>The voice reads the underscores aloud: \"underscore italic underscore\".</td></tr>",
+        f"<tr><td>Hindi</td><td>{break_input} (adversarial item 3)</td>"
+        f"<td>{c('20261226_5f778d30-3448-45c3-9e60-3c79eda8f805')}</td>"
+        "<td>The voice reads the break tag aloud word for word, not a pause.</td></tr>",
+        f"<tr><td>Hindi</td><td>{acronym_input} (adversarial item 10)</td>"
+        f"<td>{c('20261226_59756b55-5d70-4d37-b5a9-aba1897d53ab')}</td>"
+        "<td>The voice says \"A P I less than\" after the sentence. This may be a correct reading: "
+        "a lone &quot;&lt;&quot; can mean &quot;less than&quot;.</td></tr>",
         "</tbody></table></div>",
         "<p>The Bengali, Punjabi and English clips are the <code>&lt;</code> repeat-1 clips for those languages. "
         "The five tag typo clips are repeat 1 of each broken pattern (<code>&lt;happy</code>, <code>happy&gt;</code>, "
         "<code>&lt;&lt;happy&gt;</code>, <code>&lt;happy&gt;&gt;</code>, <code>&lt;happy/&gt;</code>). "
-        "Each one is confirmed for repeat 1 only. The word &quot;happy&quot; is not confirmed by ear; it appears in "
-        "Saaras transcripts only.</p>",
+        "The <code>&gt;</code> clip is repeat 1 of the Hindi minimal run. The three adversarial clips ran once each "
+        "(repeat 1). <code>API&lt;</code> may be a correct reading of the input. Each one is confirmed for the "
+        "clip named only. The word &quot;happy&quot; is not confirmed by ear; it appears in Saaras transcripts only.</p>",
         '<p class="note"><strong>All other results on this page are transcript only.</strong> '
         "Saaras wrote the markup literal in the transcript, but no person listened to those clips. "
         "They are not confirmed by ear.</p>",

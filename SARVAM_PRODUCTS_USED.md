@@ -11,7 +11,7 @@ Anomaly tests one TTS model and uses two other Sarvam products as load-bearing t
 ## 2. Saaras (`saaras:v4`): the transcript-only verifier (round trip)
 
 - Role: every TTS clip is transcribed with `POST /speech-to-text` (multipart, mode `transcribe`, 30 s limit). About 237 clip records were transcribed (some reused from the cache), across Hindi, 10 other languages, and the adversarial/shrink runs.
-- Load-bearing use: Saaras, the API's own speech-to-text, writes the leaked markup as spoken words inside the sentence. These results are transcript only: no person listened to those clips, and they are not confirmed by ear. Examples:
+- Load-bearing use: Saaras, the API's own speech-to-text, writes the leaked markup as spoken words inside the sentence. Most of these results are transcript only: no person listened to those clips, and they are not confirmed by ear. Fourteen clips were confirmed by ear (see `findings.json`). Examples:
   - `<` → `लेस देन` ("less than") in 20 of 20 Hindi clips and 3 of 3 per language.
   - `>` → `ग्रेटर दैन` ("greater than") in 10 of 10 Hindi clips and 3 of 3 in English and Bengali.
   - `_italic_` → `अंडरस्कोर इटैलिक अंडरस्कोर` ("underscore italic underscore").
@@ -25,7 +25,7 @@ Anomaly tests one TTS model and uses two other Sarvam products as load-bearing t
 
 - Prompt: one chat call (`POST /v2/chat/completions`, `response_format: json_object`, temperature 0.7) gives 105B the documented tag grammar and asks for 2 malformed but plausible inputs in each of 5 categories: leaked Markdown, leaked SSML, Hinglish tag adjacency, currency next to a tag, acronym followed by a stray bracket.
 - Real call: response id `20261226_cffbee21-9027-4691-b390-c2dad7423321`, prompt 1597 chars, 10 inputs returned. 10 TTS calls (513 input chars) and 10 Saaras calls followed.
-- Result: 3 inputs leaked in the Saaras transcript (Markdown underscore, SSML `<break .../>`, `API<`); these are transcript only, not heard by ear. 7 showed no markup literal. All are reported in `findings/adversarial.md`; the input text and the transcript are recorded verbatim. The 10 inputs are marked unreviewed and never called confirmed bugs.
+- Result: 3 inputs leaked in the Saaras transcript (Markdown underscore, SSML `<break .../>`, `API<`); repeat 1 of each was listened to and confirmed by ear. `API<` may be a correct reading: a lone `<` can mean "less than". 7 showed no markup literal. All are reported in `findings/adversarial.md`; the input text and the transcript are recorded verbatim. The 10 inputs are marked unreviewed; a finding is called confirmed only for the clip that was heard.
 - It was also used earlier to propose 5 hostile TTS inputs (`src/llm.py`, all saved as `unreviewed`, never sent to TTS).
 
 ### Warning summary writer
@@ -36,7 +36,7 @@ Anomaly tests one TTS model and uses two other Sarvam products as load-bearing t
 
 ## Why three products, not more
 
-The TTS model is what we measure. Saaras writes the leaked markup in its own transcription (transcript only, not confirmed by ear). 105B supplies targeted malformed inputs and plain-language warning summaries. That is one subject and two load-bearing roles.
+The TTS model is what we measure. Saaras writes the leaked markup in its own transcription (transcript only, except 14 clips confirmed by ear). 105B supplies targeted malformed inputs and plain-language warning summaries. That is one subject and two load-bearing roles.
 
 ## Auxiliary: Sarvam Translate (`sarvam-translate:v1`)
 

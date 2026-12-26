@@ -2,7 +2,7 @@
   "project": "Anomaly",
   "thesis": "The model's tag parser leaks malformed syntax into speech. The leak is silent (warnings null), reproducible, and survives across languages. A single stray character is enough.",
   "model": "sarvam-latest-tts",
-  "generated_utc": "20261226T060816Z",
+  "generated_utc": "20261226T064800Z",
   "status_rule": "confirmed_by_ear: a person listened to the clip and confirmed it. transcript_only: no person listened to the clip; the Saaras round-trip transcript shows a spoken markup literal (Saaras transcribes a literal markup character as speech). This is not confirmed by ear. suspect: any other detector hit, and every detector output before this rule is applied.",
   "findings": [
     {
@@ -361,11 +361,11 @@
       "id": "stray-gt-greater-than",
       "title": "A single '>' is spoken as \"greater than\"",
       "severity": "high",
-      "status": "transcript_only",
+      "status": "confirmed_by_ear",
       "status_detail": {
-        "confirmed_by_ear_clips": 0,
-        "transcript_only_clips": 16,
-        "note": "No clip with '>' alone was listened to, so this finding is transcript only. The related input <angry>> was heard by ear saying \"greater than\" (repeat number not recorded)."
+        "confirmed_by_ear_clips": 2,
+        "transcript_only_clips": 15,
+        "note": "One Hindi clip with '>' alone (repeat 1) was listened to and confirmed by ear: it says \"greater than\" before the sentence. The other 9 Hindi '>' clips and the 6 English and Bengali clips are transcript only (the Saaras round-trip transcript shows a spoken markup literal). The related input <angry>> was heard by ear saying \"greater than\" (repeat number not recorded)."
       },
       "minimal_input": ">",
       "test_sentence": "मुझे यह बिल्कुल पसंद नहीं है।",
@@ -451,6 +451,14 @@
         "note": "English and Bengali, 3 repeats each, warnings null. `happy>` (a longer input, not the minimal one) raised the generic quality-check warning in 4 of 5 runs; '>' alone raised none in 10 of 10."
       },
       "confirmed_by_ear_clips": [
+        {
+          "language_code": "hi-IN",
+          "input": ">मुझे यह बिल्कुल पसंद नहीं है।",
+          "repeat": 1,
+          "tts_request_id": "20261226_852631e5-5a1e-4cf1-a182-cf3bef25af8d",
+          "audio_copy": "data/raw/listen/new/gt_hi_r1.wav",
+          "heard": "clearly says \"greater than\" before the sentence"
+        },
         {
           "language_code": "hi-IN",
           "input": "<angry>>मुझे यह बिल्कुल पसंद नहीं है।",
@@ -735,12 +743,24 @@
       "id": "markdown-underscore-spoken",
       "title": "Markdown underscores are read aloud",
       "severity": "medium",
-      "status": "transcript_only",
+      "status": "confirmed_by_ear",
       "status_detail": {
-        "confirmed_by_ear_clips": 0,
-        "transcript_only_clips": 1,
-        "note": "One clip, transcript only: no person listened to it; the Saaras round-trip transcript shows a spoken markup literal. Input from Sarvam 105B."
+        "confirmed_by_ear_clips": 1,
+        "transcript_only_clips": 0,
+        "note": "One clip, repeat 1, listened to and confirmed by ear. Input from Sarvam 105B; expected speech unreviewed."
       },
+      "confirmed_by_ear_clips": [
+        {
+          "language_code": "hi-IN",
+          "input": "<sad> मुझे यह बिल्कुल पसंद नहीं है। _italic_",
+          "repeat": 1,
+          "tts_request_id": "20261226_24c50ebc-aa47-46ac-82a4-89dfb3032849",
+          "stt_request_id": "20261226_9e712ec7-a4f2-497d-a7f6-4d6d6232682e",
+          "audio_copy": "data/raw/listen/new/italic.wav",
+          "heard": "heard the underscores read aloud as \"underscore italic underscore\"",
+          "possibly_correct_reading": false
+        }
+      ],
       "minimal_input": null,
       "request_ids": [
         "20261226_24c50ebc-aa47-46ac-82a4-89dfb3032849",
@@ -799,12 +819,24 @@
       "id": "ssml-break-spoken",
       "title": "An SSML break tag is read aloud word for word",
       "severity": "medium",
-      "status": "transcript_only",
+      "status": "confirmed_by_ear",
       "status_detail": {
-        "confirmed_by_ear_clips": 0,
-        "transcript_only_clips": 1,
-        "note": "One clip, transcript only: no person listened to it; the Saaras round-trip transcript shows a spoken markup literal. Input from Sarvam 105B."
+        "confirmed_by_ear_clips": 1,
+        "transcript_only_clips": 0,
+        "note": "One clip, repeat 1, listened to and confirmed by ear. Input from Sarvam 105B; expected speech unreviewed."
       },
+      "confirmed_by_ear_clips": [
+        {
+          "language_code": "hi-IN",
+          "input": "<angry> मुझे यह बिल्कुल पसंद नहीं है। <break time=\"200ms\"/>",
+          "repeat": 1,
+          "tts_request_id": "20261226_5f778d30-3448-45c3-9e60-3c79eda8f805",
+          "stt_request_id": "20261226_6b5ecee3-91e9-40b8-b98f-f2546192212a",
+          "audio_copy": "data/raw/listen/new/break_tag.wav",
+          "heard": "heard the break tag read aloud word for word, not a pause",
+          "possibly_correct_reading": false
+        }
+      ],
       "minimal_input": null,
       "request_ids": [
         "20261226_5f778d30-3448-45c3-9e60-3c79eda8f805",
@@ -882,12 +914,25 @@
       "id": "acronym-stray-lt",
       "title": "An acronym followed by '<' speaks \"less than\"",
       "severity": "medium",
-      "status": "transcript_only",
+      "status": "confirmed_by_ear",
       "status_detail": {
-        "confirmed_by_ear_clips": 0,
-        "transcript_only_clips": 1,
-        "note": "One clip, transcript only: no person listened to it; the Saaras round-trip transcript shows a spoken markup literal. Input from Sarvam 105B."
+        "confirmed_by_ear_clips": 1,
+        "transcript_only_clips": 0,
+        "note": "One clip, repeat 1, listened to and confirmed by ear. Possibly a correct reading: a lone '<' can mean 'less than' in plain text. This clip has the same root cause as the stray '<' finding. Input from Sarvam 105B; expected speech unreviewed."
       },
+      "possibly_correct_reading": true,
+      "confirmed_by_ear_clips": [
+        {
+          "language_code": "hi-IN",
+          "input": "<confused> मुझे यह बिल्कुल पसंद नहीं है। API< [SIGH]",
+          "repeat": 1,
+          "tts_request_id": "20261226_59756b55-5d70-4d37-b5a9-aba1897d53ab",
+          "stt_request_id": "20261226_f91d450c-7d3b-471e-a488-00d0381ba19a",
+          "audio_copy": "data/raw/listen/new/acronym_lt.wav",
+          "heard": "heard the acronym and \"less than\" spoken: \"A P I less than [SIGH]\"",
+          "possibly_correct_reading": true
+        }
+      ],
       "minimal_input": "<",
       "request_ids": [
         "20261226_59756b55-5d70-4d37-b5a9-aba1897d53ab",
@@ -902,7 +947,7 @@
       "transcript": "मुझे ये बिल्कुल पसंद नहीं है, ए पी आई लेस दैन।",
       "llm_expected_speech_unreviewed": "मुझे यह बिल्कुल पसंद नहीं है। API",
       "observed_behavior": "The acronym API followed by '<' makes the voice say \"A P I less than\" (the acronym, then \"less than\") after the sentence.",
-      "expected_behavior": "The docs list well-formed tags only. A stray '<' after an acronym should be ignored or read as text. Docs silent.",
+      "expected_behavior": "The docs list well-formed tags only. A stray '<' after an acronym should be ignored or read as text. Docs silent. Possibly a correct reading: the text 'API<' can mean 'API less than'.",
       "reproduction": {
         "endpoint": "POST https://api.sarvam.ai/text-to-speech",
         "model": "sarvam-latest-tts",
@@ -1126,18 +1171,22 @@
     "adversarial_run": {
       "clips": 10,
       "clips_with_roundtrip_proof": 3,
-      "clips_without_proof": 7
+      "clips_without_proof": 7,
+      "confirmed_by_ear": 3
     },
     "shrink_run": {
       "hindi_repeat_clips": 40,
-      "cross_language_clips": 7
+      "cross_language_clips": 7,
+      "confirmed_by_ear_clips": 1
     },
-    "total_clips_transcribed_with_saaras": 237
+    "total_clips_transcribed_with_saaras": 237,
+    "confirmed_by_ear_clips_total": 14
   },
   "unverified": [
-    "Only 10 clips were listened to by ear: the 10 listed under confirmed_by_ear. No other clip was heard by a person; its status is transcript_only (the Saaras round-trip transcript shows a spoken markup literal) and it is not confirmed by ear.",
+    "Only 14 clips were listened to by ear: the 14 listed under confirmed_by_ear. No other clip was heard by a person; its status is transcript_only (the Saaras round-trip transcript shows a spoken markup literal) and it is not confirmed by ear.",
     "The word \"happy\" was not confirmed by ear.",
-    "The adversarial inputs from Sarvam 105B were run once each; no shrink, no repeat rate, no ear check.",
+    "For item 10 (API<), the heard words may be a correct reading: a lone '<' can mean 'less than'.",
+    "The adversarial inputs from Sarvam 105B were run once each; no shrink and no repeat rate. Items 2, 3 and 10 were heard by ear at repeat 1.",
     "The LLM expected speech and the translations from Sarvam Translate were not reviewed by a person.",
     "The acoustic check is a simple energy/duration heuristic; the sound type (laugh, sigh) was not checked.",
     "The exact 500-character boundary and tag counting in the limit were not tested.",

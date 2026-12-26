@@ -251,13 +251,15 @@ def main():
         "id": "stray-gt-greater-than",
         "title": "A single '>' is spoken as \"greater than\"",
         "severity": "high",
-        "status": "transcript_only",
+        "status": "confirmed_by_ear",
         "status_detail": {
-            "confirmed_by_ear_clips": 0,
-            "transcript_only_clips": gt_leaks + sum(c["clips_with_leak"] for c in gt_cross),
-            "note": "No clip with '>' alone was listened to, so this finding is transcript only. "
-                    "The related input <angry>> was heard by ear saying "
-                    "\"greater than\" (repeat number not recorded).",
+            "confirmed_by_ear_clips": 2,
+            "transcript_only_clips": gt_leaks - 1 + sum(c["clips_with_leak"] for c in gt_cross),
+            "note": "One Hindi clip with '>' alone (repeat 1) was listened to and confirmed by ear: it says "
+                    "\"greater than\" before the sentence. The other 9 Hindi '>' clips and the 6 English and "
+                    "Bengali clips are transcript only (the Saaras round-trip transcript shows a spoken markup "
+                    "literal). The related input <angry>> was heard by ear saying \"greater than\" "
+                    "(repeat number not recorded).",
         },
         "minimal_input": ">",
         "test_sentence": SENTENCE,
@@ -280,6 +282,13 @@ def main():
                     "one) raised the generic quality-check warning in 4 of 5 runs; '>' alone raised none in 10 of 10.",
         },
         "confirmed_by_ear_clips": [{
+            "language_code": "hi-IN",
+            "input": ">" + SENTENCE,
+            "repeat": 1,
+            "tts_request_id": gt_rows[0]["request_id"] if gt_rows else None,
+            "audio_copy": "data/raw/listen/new/gt_hi_r1.wav",
+            "heard": "clearly says \"greater than\" before the sentence",
+        }, {
             "language_code": "hi-IN",
             "input": "<angry>>" + SENTENCE,
             "tts_request_id": None,
@@ -380,20 +389,48 @@ def main():
                              request_id=r.get("request_id"), warnings=r.get("warnings"))
         adv_rows.append((r, rec))
 
+    # Listening checks on repeat-1 clips from the adversarial run (item index -> data).
+    adv_ear = {
+        2: {"audio_copy": "data/raw/listen/new/italic.wav",
+            "heard": "heard the underscores read aloud as \"underscore italic underscore\"",
+            "note": "One clip, repeat 1, listened to and confirmed by ear."},
+        3: {"audio_copy": "data/raw/listen/new/break_tag.wav",
+            "heard": "heard the break tag read aloud word for word, not a pause",
+            "note": "One clip, repeat 1, listened to and confirmed by ear."},
+        10: {"audio_copy": "data/raw/listen/new/acronym_lt.wav",
+             "heard": "heard the acronym and \"less than\" spoken: \"A P I less than [SIGH]\"",
+             "note": "One clip, repeat 1, listened to and confirmed by ear. Possibly a correct reading: a lone "
+                     "'<' can mean 'less than' in plain text. This clip has the same root cause as the stray "
+                     "'<' finding."},
+    }
+
     def adv_finding(index, fid, title, severity, minimal, observed, expected):
         r, rec = next((x for x in adv_rows if x[0]["_index"] == index))
         ev = rec["evidence"]
+        ear = adv_ear.get(index)
         return {
             "id": fid,
             "title": title,
             "severity": severity,
-            "status": "transcript_only",
+            "status": "confirmed_by_ear" if ear else "transcript_only",
             "status_detail": {
-                "confirmed_by_ear_clips": 0,
-                "transcript_only_clips": 1,
-                "note": "One clip, transcript only: no person listened to it; the Saaras round-trip transcript "
+                "confirmed_by_ear_clips": 1 if ear else 0,
+                "transcript_only_clips": 0 if ear else 1,
+                "note": (ear["note"] + " Input from Sarvam 105B; expected speech unreviewed.") if ear else
+                        "One clip, transcript only: no person listened to it; the Saaras round-trip transcript "
                         "shows a spoken markup literal. Input from Sarvam 105B.",
             },
+            **({"possibly_correct_reading": True} if index == 10 else {}),
+            "confirmed_by_ear_clips": ([{
+                "language_code": LANGUAGE,
+                "input": r["text"],
+                "repeat": 1,
+                "tts_request_id": r["request_id"],
+                "stt_request_id": (r.get("stt") or {}).get("request_id"),
+                "audio_copy": ear["audio_copy"],
+                "heard": ear["heard"],
+                "possibly_correct_reading": index == 10,
+            }] if ear else []),
             "minimal_input": minimal,
             "request_ids": [r["request_id"]] + ([r["stt"]["request_id"]] if r.get("stt") else []),
             "tts_request_id": r["request_id"],
@@ -439,7 +476,7 @@ def main():
         "The acronym API followed by '<' makes the voice say \"A P I less than\" (the acronym, then \"less than\") "
         "after the sentence.",
         "The docs list well-formed tags only. A stray '<' after an acronym should be ignored or read as text. "
-        "Docs silent.",
+        "Docs silent. Possibly a correct reading: the text 'API<' can mean 'API less than'.",
     ))
 
     # ---------- suspect records (all detector hits, status stays suspect) ----------
@@ -499,14 +536,23 @@ def main():
                          "controls_clean": lang_ctl_n - lang_ctl_leaks},
         "adversarial_run": {"clips": len(adv_rows),
                             "clips_with_roundtrip_proof": sum(1 for _, rec in adv_rows if rec["leak"]),
-                            "clips_without_proof": sum(1 for _, rec in adv_rows if not rec["leak"])},
+                            "clips_without_proof": sum(1 for _, rec in adv_rows if not rec["leak"]),
+                            "confirmed_by_ear": sum(1 for r, _ in adv_rows if r["_index"] in adv_ear)},
         "shrink_run": {"hindi_repeat_clips": sum(d["n"] for d in shrink["repeat_results"].values()),
-                       "cross_language_clips": sum(len(i["rows"]) for i in shrink["cross_results"])},
+                       "cross_language_clips": sum(len(i["rows"]) for i in shrink["cross_results"]),
+                       "confirmed_by_ear_clips": 1},
         "total_clips_transcribed_with_saaras": len(typo_all) + len(stray_r1) + len(lt_rows) + len(lang_all)
                                                + len(adv_rows)
                                                + sum(d["n"] for d in shrink["repeat_results"].values())
                                                + sum(len(i["rows"]) for i in shrink["cross_results"]),
     }
+    coverage["confirmed_by_ear_clips_total"] = (
+        coverage["tag_typo_run"]["confirmed_by_ear"]
+        + coverage["stray_bracket_run"]["confirmed_by_ear_clips"]
+        + coverage["language_run"]["confirmed_by_ear"]
+        + coverage["shrink_run"]["confirmed_by_ear_clips"]
+        + coverage["adversarial_run"]["confirmed_by_ear"]
+    )
 
     data = {
         "project": "Anomaly",
@@ -519,11 +565,13 @@ def main():
         "detector_checks": [acoustic_check],
         "coverage": coverage,
         "unverified": [
-            "Only 10 clips were listened to by ear: the 10 listed under confirmed_by_ear. No other clip was "
+            "Only 14 clips were listened to by ear: the 14 listed under confirmed_by_ear. No other clip was "
             "heard by a person; its status is transcript_only (the Saaras round-trip transcript shows a spoken "
             "markup literal) and it is not confirmed by ear.",
             "The word \"happy\" was not confirmed by ear.",
-            "The adversarial inputs from Sarvam 105B were run once each; no shrink, no repeat rate, no ear check.",
+            "For item 10 (API<), the heard words may be a correct reading: a lone '<' can mean 'less than'.",
+            "The adversarial inputs from Sarvam 105B were run once each; no shrink and no repeat rate. Items 2, "
+            "3 and 10 were heard by ear at repeat 1.",
             "The LLM expected speech and the translations from Sarvam Translate were not reviewed by a person.",
             "The acoustic check is a simple energy/duration heuristic; the sound type (laugh, sigh) was not checked.",
             "The exact 500-character boundary and tag counting in the limit were not tested.",

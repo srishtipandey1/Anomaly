@@ -11,14 +11,14 @@ The model's tag parser leaks malformed syntax into speech. The leak is silent (`
 - **One stray character is enough.** `<` before the Hindi sentence leaks spoken "less than" (`लेस देन`) in 20 of 20 clips (status 200, warnings `null`). In 10 more languages, `<` leaks 3 of 3 clips each; the control without `<` leaks 0 of 35 control clips (0 of 5 in Hindi, 0 of 30 across the 10 languages). `>` before the sentence leaks spoken "greater than" (`ग्रेटर दैन`) in 10 of 10 Hindi clips and 3 of 3 each in English and Bengali, warnings `null`. Files: `findings/stray_bracket.md`, `findings/languages.md`, `findings/shrink.md`.
 - **Broken emotion tags leak the same way.** `<happy`, `happy>`, `<<happy>`, `<happy>>` and `<happy/>` leak spoken "less than" / "greater than" in 25 of 25 clips. Warnings are `null` in 21 of 25; `happy>` gave a generic warning in 4 of 5 runs. File: `findings/typos.md`.
 - **Transcript only.** The API's own Saaras speech-to-text transcribes the leaked literal markup as words ("less than", "greater than") inside the sentence. These results are labeled transcript only: no person listened to those clips, and they are not confirmed by ear. `src/detectors.py` records them.
-- **Confirmed by ear.** Ten clips so far: one `<</angry>` clip, one `<angry>>` clip, the `<` repeat-1 clip for Bengali, Punjabi and English, and repeat 1 of `<happy`, `happy>`, `<<happy>`, `<happy>>` and `<happy/>`. Each clearly says "less than", "greater than" or both.
+- **Confirmed by ear.** Fourteen clips so far: one `<</angry>` clip, one `<angry>>` clip, the `<` repeat-1 clip for Bengali, Punjabi and English, repeat 1 of `<happy`, `happy>`, `<<happy>`, `<happy>>` and `<happy/>`, the Hindi `>` repeat-1 clip, and one clip each of `_italic_`, `<break time="200ms"/>` and `API<`. Each clearly says the leaked words or the markup literal. `API<` may be a correct reading of the input: a lone `<` can mean "less than".
 
 ### Evidence against the thesis, or not yet shown
 
 - Valid tags (`<happy>`, `[LAUGH]`) and the near-miss forms `< happy>`, `<happy >`, `[LAUGH`, `LAUGH]`, `[[LAUGH]]` and `</angry>` did not leak: 0 of 5 clips each.
 - The voice says "less than" / "greater than", not the letter or the tag name. The word "happy" is not confirmed by ear.
-- Only the 10 clips above were listened to by ear. Every other hit is transcript only: Saaras wrote the markup literal in its transcript, but no person listened to that clip and it is not confirmed by ear.
-- In the Sarvam 105B adversarial sweep (10 inputs, 1 run each): `_italic_` and `<break time="200ms"/>` leaked in the Saaras transcript (transcript only), and `API<` spoke "less than" (transcript only); `**bold**`, two currency strings, two Hinglish inputs, `SQL]`, `[SIGH] <whisper>` and one SSML input showed no markup literal in the transcript. Details: `findings/adversarial.md`.
+- Only the 14 clips above were listened to by ear. Every other hit is transcript only: Saaras wrote the markup literal in its transcript, but no person listened to that clip and it is not confirmed by ear.
+- In the Sarvam 105B adversarial sweep (10 inputs, 1 run each): repeat 1 of `_italic_` (underscores read aloud), `<break time="200ms"/>` (tag read aloud, not a pause) and `API<` ("less than") was heard by ear and confirmed. `API<` may be a correct reading of the input: a lone `<` can mean "less than". `**bold**`, two currency strings, two Hinglish inputs, `SQL]`, `[SIGH] <whisper>` and one SSML input showed no markup literal in the transcript. Details: `findings/adversarial.md`.
 - Minimal inputs and rates: `findings/shrink.md`. Machine-readable findings: `findings.json`. One-page summary: `FINDINGS_SUMMARY.md`. Product roles: `SARVAM_PRODUCTS_USED.md`.
 
 ## Tag typos
@@ -214,7 +214,7 @@ Run the leak check:
 
 Full tables with inputs, transcripts and request IDs: `docs/index.html`, `findings/stray_bracket.md`, `findings/languages.md`, `findings/typos.md`, `findings/adversarial.md`, `findings/shrink.md`, `PROBES.md`. Machine-readable findings: `findings.json`. One-page summary for engineers: `FINDINGS_SUMMARY.md`. Product roles: `SARVAM_PRODUCTS_USED.md`.
 
-**Ten clips were confirmed by ear so far: two Hindi stray-bracket clips, three language clips and five tag typo clips. All other results are transcript only: no person listened to them. A clip where the Saaras round-trip transcript shows a spoken markup literal is recorded as `transcript_only` in `findings.json`; everything else stays a suspect. Transcript-only results are not confirmed by ear.**
+**Fourteen clips were confirmed by ear so far: two Hindi stray-bracket clips, three language clips, five tag typo clips, the Hindi `>` repeat-1 clip and three adversarial clips (items 2, 3 and 10). All other results are transcript only: no person listened to them. A clip where the Saaras round-trip transcript shows a spoken markup literal is recorded as `transcript_only` in `findings.json`; everything else stays a suspect. Transcript-only results are not confirmed by ear. `API<` may be a correct reading of the input.**
 
 ### Minimal inputs and measured rates
 
@@ -227,7 +227,7 @@ The shrinker started from the seven trigger prefixes whose repeat-1 clips were c
 
 ### Adversarial probes (Sarvam 105B)
 
-10 inputs, 2 per category, 1 run each, speaker `simran_hi_narration`, hi-IN. All returned status 200 with warnings `null`. Transcript only (Saaras wrote a markup literal in the transcript; no person listened): `_italic_` was spoken as "underscore italic underscore"; `<break time="200ms"/>` was spoken as tag words and symbols; `API<` spoke "A P I less than". `**bold**` became "बोल्ड" (no asterisk heard), `SQL]` became "एसक्यूएल", the two currency strings stayed as digits in the transcript, two Hinglish inputs and `[SIGH] <whisper>` matched the expected words (script difference only). No clip was listened to; expected speech comes from 105B and is unreviewed. Details: `findings/adversarial.md`.
+10 inputs, 2 per category, 1 run each, speaker `simran_hi_narration`, hi-IN. All returned status 200 with warnings `null`. Items 2, 3 and 10 were heard by ear at repeat 1: `_italic_` was spoken as "underscore italic underscore"; `<break time="200ms"/>` was spoken as tag words and symbols; `API<` spoke "A P I less than" (this may be a correct reading). The other 7 clips were not listened to; their Saaras transcripts showed no markup literal. `**bold**` became "बोल्ड" (no asterisk heard), `SQL]` became "एसक्यूएल", the two currency strings stayed as digits in the transcript, two Hinglish inputs and `[SIGH] <whisper>` matched the expected words (script difference only). Expected speech comes from 105B and is unreviewed. Details: `findings/adversarial.md`.
 
 Sound tags: the acoustic check on 20 saved `[LAUGH]` clips (valid and broken forms) found an extra sound event in all 20 (2.5–3.4 s vs ≤1.6 s controls; 3–6 energy bursts vs ≤2), so no "expected event absent" suspect was raised. The sound type was not checked by ear.
 
@@ -295,12 +295,11 @@ From `PROBES.md` (each case run once, Hindi, speaker `simran_hi_narration`):
 
 ## Limits
 
-- Ten clips confirmed by ear: one `<</angry>` and one `<angry>>` in Hindi, the `<` repeat-1 clips for Bengali, Punjabi and English, and repeat 1 of `<happy`, `happy>`, `<<happy>`, `<happy>>` and `<happy/>`. Everything else is transcript only: Saaras wrote a markup literal in the transcript, but no person listened to the clip, and it is not confirmed by ear. `>` alone and the three adversarial leaks were not heard by ear. The word "happy" is not confirmed by ear.
+- Fourteen clips confirmed by ear: one `<</angry>` and one `<angry>>` in Hindi, the `<` repeat-1 clips for Bengali, Punjabi and English, repeat 1 of `<happy`, `happy>`, `<<happy>`, `<happy>>` and `<happy/>`, the Hindi `>` repeat-1 clip, and one clip each of `_italic_`, `<break time="200ms"/>` and `API<`. Everything else is transcript only: Saaras wrote a markup literal in the transcript, but no person listened to the clip, and it is not confirmed by ear. `API<` may be a correct reading. The word "happy" is not confirmed by ear.
 - Detectors: extra words at the start of the transcript before the known sentence (stray bracket); any transcript word that is not part of the sentence, at any position (tag typos); transcript-only leak (spoken markup literal, `src/detectors.py`); acoustic signature heuristic for sound tags.
 - One Hindi sentence was used. The language test has one translated sentence per language and 3 repeats; in Hindi, `<` was run 20 times and `>` 10 times.
 - Translations and the 105B expected speech are unreviewed. Malayalam and Odia used a Hindi voice.
-- The 10 adversarial inputs and the probes ran once each; no failure rate and no ear check. The acoustic check only measures duration and energy, not the sound type.
-- `>` alone and the adversarial leaks are transcript only (Saaras wrote the markup literal in the transcript), not heard by ear.
+- The 10 adversarial inputs and the probes ran once each; no failure rate and no repeat rate. Adversarial items 2, 3 and 10 were heard by ear at repeat 1; the other 7 were not listened to. The acoustic check only measures duration and energy, not the sound type.
 - The fuzzer, 105B hunting agent and regression suite are not built yet.
 - `data/raw/` (audio, cache) is local only, so audio paths in the documents are not in the repo.
 
