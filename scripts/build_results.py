@@ -108,6 +108,333 @@ details.fold .table-wrap { border: none; border-radius: 0; margin: 0; }
 }
 """.strip()
 
+THEME_CSS = """
+:root {
+  color-scheme: light;
+  --ink: #19211f;
+  --paper: #f3f1e9;
+  --surface: #fffefa;
+  --line: #d8d7cd;
+  --muted: #676d67;
+  --orange: #e3633c;
+  --lime: #c7f36b;
+  --serif: Georgia, "Times New Roman", serif;
+}
+html { scroll-behavior: smooth; scroll-padding-top: 5.8rem; }
+body {
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(199, 243, 107, .12), transparent 30rem),
+    var(--paper);
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1180px; padding: 1.5rem 1.5rem 5rem; }
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--surface);
+  border-radius: 18px;
+  padding: 1.2rem clamp(1.3rem, 4vw, 3.5rem) 3rem;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 20px 60px rgba(25, 33, 31, .16);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 28rem;
+  height: 28rem;
+  right: -10rem;
+  bottom: -17rem;
+  border: 1px solid rgba(199, 243, 107, .3);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2.5rem rgba(199, 243, 107, .025), 0 0 0 5rem rgba(199, 243, 107, .025);
+  pointer-events: none;
+}
+.hero-topline, .hero-grid, .hero-spec, .hero-meta, .site-nav-inner,
+.nav-links, .archive-summary, .archive-links { display: flex; }
+.hero-topline, .hero-meta { align-items: center; justify-content: space-between; }
+.hero-topline { padding-bottom: 1.1rem; border-bottom: 1px solid #3a4440; }
+.brandmark, .hero-stamp, .kicker, .eyebrow, .hero-label, .nav-label, .card-why span {
+  font: 700 .68rem/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.brandmark { color: var(--lime); text-decoration: none; }
+.hero-stamp { color: #aab3ac; }
+.hero-grid { position: relative; z-index: 1; align-items: center; gap: 3rem; padding-top: clamp(2rem, 6vw, 4.6rem); }
+.hero-copy { flex: 1.15; min-width: 0; }
+.kicker { color: var(--lime); margin: 0 0 1.1rem; }
+.hero h1 {
+  max-width: 11ch;
+  margin: 0;
+  font: 500 clamp(2.8rem, 7.2vw, 5.5rem)/.98 var(--serif);
+  letter-spacing: -.055em;
+}
+.hero h1 em { color: var(--lime); font-weight: 400; }
+.hero .lead { max-width: 56ch; margin-top: 1.25rem; color: #c7cfca; font-size: 1rem; }
+.hero code { background: #303a35; color: var(--lime); }
+.hero-cta {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 1.2rem;
+  margin-top: 1rem;
+  padding: .65rem .9rem;
+  border-radius: 6px;
+  background: var(--lime);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 750;
+}
+.hero-cta span { font-size: 1.2rem; line-height: 1; }
+.hero-spec {
+  flex: .8;
+  min-width: 250px;
+  flex-direction: column;
+  gap: .8rem;
+  border: 1px solid #49534e;
+  background: rgba(255, 255, 255, .035);
+  padding: 1.2rem 1.35rem 1.4rem;
+  transform: rotate(1deg);
+}
+.hero-label { color: #b2bcb5; }
+.hero-trigger { color: var(--lime); font: 500 4.5rem/.95 var(--serif); letter-spacing: -.06em; }
+.hero-trigger small { color: #aab3ac; font: 500 1rem/1.3 ui-monospace, monospace; letter-spacing: 0; }
+.hero-speech {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  border-top: 1px solid #49534e;
+  padding-top: .8rem;
+  font: 600 .78rem/1.4 ui-monospace, monospace;
+}
+.hero-speech .arrow { color: var(--orange); font-size: 1.1rem; }
+.hero-meta { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid #3a4440; color: #aab3ac; font-size: .76rem; }
+.site-nav {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  margin: 0 -1.5rem 1.6rem;
+  padding: .45rem 1.5rem;
+  border-bottom: 1px solid rgba(216, 215, 205, .8);
+  background: rgba(243, 241, 233, .97);
+}
+.site-nav-inner { align-items: center; gap: 1.6rem; max-width: 1180px; margin: 0 auto; }
+.nav-label { flex: 0 0 auto; color: var(--muted); }
+.nav-links { gap: .25rem; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-links a {
+  flex: 0 0 auto;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: .4rem .75rem;
+  border-radius: 5px;
+  color: #4d5650;
+  text-decoration: none;
+  font-size: .86rem;
+  font-weight: 650;
+}
+.nav-links a:hover, .nav-links a[aria-current="location"] { background: var(--ink); color: white; }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+section.doc, section.callout, section.checker {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 7px 24px rgba(25, 33, 31, .045);
+}
+section.checker { border-top: 4px solid var(--orange); padding: 1.5rem clamp(1rem, 3vw, 2rem) 1.7rem; }
+section.checker > h2, section.doc > h2, section.callout > h2 { font: 500 1.8rem/1.2 var(--serif); letter-spacing: -.025em; }
+section.checker > p:first-of-type { max-width: 75ch; color: var(--muted); }
+.checker-label { color: #313b35; }
+textarea.checker-input, textarea.checker-output { border-color: #b8beb6; border-radius: 5px; }
+textarea.checker-input:focus, textarea.checker-output:focus { outline: 3px solid rgba(227, 99, 60, .22); border-color: var(--orange); }
+.btn { border-radius: 5px; background: var(--ink); }
+.btn.secondary { border-radius: 5px; }
+.btn.secondary:hover, .btn.secondary.is-selected { background: #eff6df; border-color: #607b36; color: #243017; }
+.preview-box { border-radius: 5px; }
+.check-card { border-radius: 5px; }
+.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; }
+.card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--orange);
+  border-radius: 9px;
+  padding: 1.15rem 1.15rem 1rem;
+  background: var(--surface);
+}
+.card:first-child { background: #f1f5e8; border-color: #cbd4bd; border-top-color: #819c50; }
+.card h3 { font: 500 1.2rem/1.25 var(--serif); letter-spacing: -.015em; }
+.card > p { font-size: .9rem; }
+.card-rate { display: flex; align-items: baseline; gap: .1rem; margin: .3rem 0 .15rem !important; color: var(--ink); }
+.card-rate strong { font: 500 clamp(2.6rem, 4vw, 3.7rem)/1 var(--serif); letter-spacing: -.06em; }
+.card-rate small { font: 700 .9rem/1 ui-monospace, monospace; color: var(--muted); }
+.card-input { display: inline-flex; align-self: flex-start; align-items: center; gap: .5rem; margin: .35rem 0; padding: .3rem .55rem; border: 1px solid #d2d4ca; border-radius: 3px; background: white; }
+.card-input span { color: var(--muted); font: 700 .64rem/1 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.card-why { margin-top: auto !important; padding-top: .65rem; color: #49524c; }
+.card-why span { display: block; margin-bottom: .25rem; color: var(--orange); font-size: .62rem; }
+.card .ids { display: block; overflow-wrap: anywhere; }
+.card .ids code { display: inline-block; margin: .2rem .15rem .1rem 0; padding: .12rem .25rem; background: #f4f3ec; }
+.card-more { margin-top: .2rem; font-size: .78rem; }
+.card-more summary { cursor: pointer; color: #47544a; }
+.reproduce { appearance: none; align-self: flex-start; margin-top: .45rem; padding: .3rem 0; border: 0; background: transparent; color: #8b351d; font: inherit; font-size: .83rem; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.section-heading h2 { margin: 0; font: 500 1.8rem/1.2 var(--serif); }
+.section-heading p { max-width: 44ch; margin: 0; color: var(--muted); font-size: .88rem; }
+.eyebrow { display: block; margin-bottom: .35rem; color: var(--orange); }
+.callout { background: #f7f5ed !important; }
+#thesis { border-left: 4px solid var(--orange); padding: 1.5rem clamp(1rem, 3vw, 2rem); }
+.topquote { max-width: 38ch; font: 500 clamp(1.45rem, 3vw, 2rem)/1.25 var(--serif); letter-spacing: -.02em; }
+#thesis h2 { margin-top: 1.3rem; }
+#thesis li { margin: .5rem 0; padding-left: .2rem; }
+.evidence-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 1rem; margin-top: 1.4rem; }
+.evidence-column { min-width: 0; padding: 1rem 1.1rem; border: 1px solid #dfded4; border-radius: 6px; background: rgba(255, 255, 255, .56); }
+.evidence-column h2 { font: 500 1.35rem/1.2 var(--serif) !important; }
+.evidence-column ul { padding-left: 1.2rem; }
+.evidence-for .eyebrow { color: #59722d; }
+.evidence-against .eyebrow { color: #7a6658; }
+.archive {
+  margin: 1.5rem 0;
+  border: 1px solid #b7b8ae;
+  border-radius: 12px;
+  background: #eae9e1;
+  box-shadow: 0 12px 32px rgba(25, 33, 31, .06);
+}
+.archive > summary {
+  display: flex;
+  min-height: 84px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.2rem 1.5rem;
+  cursor: pointer;
+  list-style-position: inside;
+}
+.archive-title { font: 500 1.5rem/1.2 var(--serif); }
+.archive-meta { color: var(--muted); font: 700 .7rem/1.4 ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; text-align: right; }
+.archive[open] > summary { border-bottom: 1px solid #c9c9bf; }
+.archive-inner { padding: 1.2rem; }
+.archive-links { flex-wrap: wrap; gap: .4rem; margin: 0 0 1.2rem; }
+.archive-links a { padding: .3rem .55rem; border: 1px solid #c6c7bd; border-radius: 3px; color: #354039; font-size: .78rem; text-decoration: none; }
+.archive-links a:hover { background: var(--ink); color: white; }
+.archive-inner > section { scroll-margin-top: 6rem; }
+details.fold { border-color: #d1d0c5; border-radius: 5px; }
+details.fold > summary { color: #344039; }
+details.fold .table-wrap { border-radius: 0; }
+.table-wrap { border-color: #dcddd4; border-radius: 5px; }
+table { min-width: 620px; font-size: .79rem; }
+th, td { padding: .52rem .65rem; }
+th { background: #e9ece4; }
+tbody tr:nth-child(even) { background: #f8f8f3; }
+td code { overflow-wrap: anywhere; }
+.note { border-left: 3px solid #c89a42; background: #fbf4df; }
+footer { padding-top: 1rem; border-top: 1px solid var(--line); }
+.back-top {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 20;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid #58625b;
+  border-radius: 50%;
+  background: var(--ink);
+  color: white;
+  font-size: 1.25rem;
+  text-decoration: none;
+  box-shadow: 0 5px 18px rgba(25, 33, 31, .18);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity .18s ease, transform .18s ease;
+}
+.back-top.is-visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+@media (max-width: 760px) {
+  main { padding: .8rem .8rem 4rem; }
+  .hero { padding: 1rem 1.1rem 1.7rem; }
+  .hero-grid { flex-direction: column; align-items: stretch; gap: 1.7rem; padding-top: 2rem; }
+  .hero h1 { font-size: clamp(2.7rem, 13vw, 4rem); }
+  .hero-spec { min-width: 0; max-width: 420px; transform: none; }
+  .hero-meta { align-items: flex-start; gap: .4rem; flex-direction: column; }
+  .hero-stamp { font-size: .58rem; }
+  .site-nav { margin: 0 -.8rem 1rem; padding: .35rem .8rem; }
+  .site-nav-inner { display: block; }
+  .nav-label { display: none; }
+  .nav-links { mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 1.3rem), transparent 100%); }
+  .nav-links a { min-height: 42px; padding: .35rem .65rem; }
+  .cards { grid-template-columns: 1fr; }
+  .card-rate strong { font-size: 3rem; }
+  .section-heading { align-items: flex-start; flex-direction: column; }
+  .evidence-grid { grid-template-columns: 1fr; }
+  .archive > summary { align-items: flex-start; flex-direction: column; gap: .35rem; padding: 1rem; }
+  .archive-meta { text-align: left; }
+  .archive-inner { padding: .7rem; }
+  section.doc, section.callout, section.checker { padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+""".strip()
+
+SITE_UI_JS = """
+(function () {
+  "use strict";
+  var archive = document.getElementById("archive");
+  var nav = document.querySelector(".site-nav");
+  var backTop = document.querySelector(".back-top");
+  if (!nav || !backTop) { return; }
+  var links = nav.querySelectorAll("a[href^='#']");
+  function openTarget(hash) {
+    var target = document.getElementById(hash.slice(1));
+    if (!target) { return; }
+    if (target.tagName === "DETAILS") { target.open = true; }
+    var parent = target.parentElement;
+    while (parent) {
+      if (parent.tagName === "DETAILS") { parent.open = true; }
+      parent = parent.parentElement;
+    }
+  }
+  nav.addEventListener("click", function (event) {
+    var link = event.target.closest("a[href^='#']");
+    if (link) { openTarget(link.getAttribute("href")); }
+  });
+  window.addEventListener("hashchange", function () { openTarget(window.location.hash); });
+  window.addEventListener("scroll", function () {
+    backTop.classList.toggle("is-visible", window.scrollY > 700);
+  }, { passive: true });
+  backTop.addEventListener("click", function (event) {
+    event.preventDefault();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  if ("IntersectionObserver" in window) {
+    var sections = ["checker", "strongest", "thesis", "confirmed", "archive"]
+      .map(function (id) { return document.getElementById(id); })
+      .filter(Boolean);
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) { return; }
+        links.forEach(function (link) {
+          if (link.hash === "#" + entry.target.id) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    sections.forEach(function (section) { observer.observe(section); });
+  }
+  if (archive && window.location.hash) { openTarget(window.location.hash); }
+})();
+""".strip()
+
 
 def c(text):
     """Inline code cell with HTML escaping."""
@@ -222,7 +549,8 @@ def thesis_html():
         "The leak is silent (warnings null), reproducible, and survives across languages. "
         "A single stray character is enough.</p>"
     )
-    parts.append("<h2>Evidence for the thesis</h2>")
+    parts.append('<div class="evidence-grid"><div class="evidence-column evidence-for">')
+    parts.append('<p class="eyebrow">01 / Observed</p><h2>Evidence for the thesis</h2>')
     parts.append("<ul>")
     parts.append(
         "<li><strong>One stray character is enough.</strong> <code>&lt;</code> before the Hindi sentence leaks "
@@ -251,7 +579,8 @@ def thesis_html():
         "<code>API&lt;</code>.</li>"
     )
     parts.append("</ul>")
-    parts.append("<h2>Evidence against the thesis, or not yet shown</h2>")
+    parts.append('</div><div class="evidence-column evidence-against">')
+    parts.append('<p class="eyebrow">02 / Boundaries</p><h2>Evidence against it, or not yet shown</h2>')
     parts.append("<ul>")
     parts.append(
         "<li>Valid tags (<code>&lt;happy&gt;</code>, <code>[LAUGH]</code>) and the near-miss forms "
@@ -279,7 +608,7 @@ def thesis_html():
         "broken forms); no &quot;expected event absent&quot; suspect. The sound type was not checked by ear.</li>"
     )
     parts.append("</ul>")
-    parts.append("</section>")
+    parts.append("</div></div></section>")
     return "\n".join(parts)
 
 
@@ -421,10 +750,19 @@ CHECKER_UI_JS = """
   for (var i = 0; i < buttons.length; i++) {
     buttons[i].addEventListener("click", function () {
       input.value = this.getAttribute("data-example");
+      for (var j = 0; j < buttons.length; j++) {
+        buttons[j].classList.remove("is-selected");
+      }
+      this.classList.add("is-selected");
       render();
     });
   }
-  input.addEventListener("input", render);
+  input.addEventListener("input", function () {
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].classList.remove("is-selected");
+    }
+    render();
+  });
   copyBtn.addEventListener("click", copyCleaned);
   render();
 })();
@@ -478,10 +816,24 @@ def strongest_html():
         "stray-gt-greater-than": "Hindi repeats 1-10; 3 of 3 in English and 3 of 3 in Bengali.",
         "broken-emotion-tags-spoken": "5 broken patterns, 5 repeats each; warnings null in 21 of 25.",
     }
+    why = {
+        "stray-lt-less-than": "A single character changes the words listeners hear.",
+        "stray-gt-greater-than": "The opposite bracket triggers the same class of spoken leak.",
+        "broken-emotion-tags-spoken": "A typo can expose markup instead of staying silent.",
+    }
+    examples = {
+        "stray-lt-less-than": "<मुझे यह बिल्कुल पसंद नहीं है।",
+        "stray-gt-greater-than": ">मुझे यह बिल्कुल पसंद नहीं है।",
+        "broken-emotion-tags-spoken": "<<happy>मुझे यह बिल्कुल पसंद नहीं है।",
+    }
     parts = ['<section class="doc" id="strongest">']
-    parts.append("<h2>Three strongest findings</h2>")
     parts.append(
-        '<p class="lead">Each is confirmed by ear for the clips named below. Full tables are further down the page.</p>'
+        '<div class="section-heading"><div><span class="eyebrow">The short version</span>'
+        '<h2>Three findings worth your attention</h2></div>'
+        '<p>Every headline result below has at least one clip confirmed by ear. Full run logs stay in the archive.</p></div>'
+    )
+    parts.append(
+        '<p class="lead">Rates describe measured runs; ear confirmation applies only to the clips named below.</p>'
     )
     parts.append('<div class="cards">')
     for fid in ("stray-lt-less-than", "stray-gt-greater-than", "broken-emotion-tags-spoken"):
@@ -492,33 +844,41 @@ def strongest_html():
         parts.append('<article class="card">')
         parts.append(f"<h3>{html.escape(f['title'])}</h3>")
         parts.append(
-            f'<p><span class="badge leak">{html.escape(f["severity"])}</span>'
-            f'<span class="badge clean">Confirmed by ear</span>'
-            f"{len(ear_clips)} clip(s) heard</p>"
+            f'<p><span class="badge leak">{html.escape(f["severity"])}</span> '
+            f'<span class="badge clean">Confirmed by ear</span> {len(ear_clips)} clip(s)</p>'
         )
         parts.append(
-            f"<p><strong>{fr['clips_with_leak']} of {fr['clips']} clips</strong> leaked in the measured run. "
+            f'<p class="card-rate"><strong>{fr["clips_with_leak"]}</strong><small>/ {fr["clips"]}</small></p>'
+        )
+        parts.append(
+            f"<p><strong>clips with a transcript hit</strong> in the measured run. "
             f"{html.escape(notes[fid])}</p>"
         )
         if fid == "stray-lt-less-than":
-            parts.append("<p>Minimal input: <code>&lt;</code>.</p>")
-        if fid == "stray-gt-greater-than":
+            parts.append(f'<p class="card-input"><span>Minimal input</span>{c("<")}</p>')
+        elif fid == "stray-gt-greater-than":
+            parts.append(f'<p class="card-input"><span>Minimal input</span>{c(">")}</p>')
+        else:
+            parts.append(f'<p class="card-input"><span>Minimal input</span>{c("<happy")}</p>')
             parts.append(
-                "<p>Minimal input: <code>&gt;</code>. Related input <code>&lt;angry&gt;&gt;</code> was also heard "
-                "saying &quot;greater than&quot; (repeat number not recorded).</p>"
+                "<p>Five broken patterns, five repeats each; each shrinks to one stray bracket.</p>"
             )
-        if fid == "broken-emotion-tags-spoken":
-            parts.append(
-                "<p>Inputs: <code>&lt;happy</code>, <code>happy&gt;</code>, <code>&lt;&lt;happy&gt;</code>, "
-                "<code>&lt;happy&gt;&gt;</code>, <code>&lt;happy/&gt;</code>. They shrink to a lone "
-                "<code>&lt;</code> or <code>&gt;</code>.</p>"
-            )
+        parts.append(f'<p class="card-why"><span>Why it matters</span>{html.escape(why[fid])}</p>')
+        parts.append(
+            f'<button type="button" class="reproduce" data-example="{html.escape(examples[fid], quote=True)}">'
+            "Try this input in the checker &rarr;</button>"
+        )
         if ear_ids:
-            ids_html = "".join(c(i) for i in ear_ids)
-            parts.append(f'<div class="ids"><span class="ids-label">Ear clip request IDs</span>{ids_html}</div>')
+            visible_ids = "".join(c(i) for i in ear_ids[:2])
+            parts.append(f'<div class="ids"><span class="ids-label">Confirmed clip request IDs</span>{visible_ids}</div>')
+            if len(ear_ids) > 2:
+                other_ids = "".join(c(i) for i in ear_ids[2:])
+                parts.append(
+                    f'<details class="card-more"><summary>+{len(ear_ids) - 2} more request IDs</summary>'
+                    f'<div class="ids">{other_ids}</div></details>'
+                )
         parts.append("</article>")
     parts.append("</div>")
-    parts.append('<p><a href="#confirmed">Listening details</a></p>')
     parts.append("</section>")
     return "\n".join(parts)
 
@@ -638,21 +998,43 @@ def build():
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
         "<title>Anomaly: measured findings</title>",
-        f"<style>\n{CSS}\n</style>",
+        '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Crect width=\'100\' height=\'100\' rx=\'22\' fill=\'%2319211f\'/%3E%3Ctext x=\'50\' y=\'69\' text-anchor=\'middle\' font-family=\'Georgia,serif\' font-size=\'68\' fill=\'%23c7f36b\'%3EA%3C/text%3E%3C/svg%3E">',
+        f"<style>\n{CSS}\n{THEME_CSS}\n</style>",
         "</head>",
         "<body>",
-        "<main>",
-        "<header>",
-        '<p class="kicker">Anomaly</p>',
-        "<h1>Measured findings</h1>",
-        "<p class=\"lead\">Anomaly is a bug-hunting harness for Sarvam's latest TTS model "
-        f"({c('sarvam-latest-tts')}). This page leads with a browser-only text checker and the three strongest "
-        "findings, then gives the evidence for and against the thesis, with inputs, counts, transcripts and "
-        "request IDs. It has no audio and makes no API calls.</p>",
+        '<main id="top">',
+        '<header class="hero">',
+        '<div class="hero-topline"><a class="brandmark" href="#top">ANOMALY / FIELD NOTES</a>'
+        '<span class="hero-stamp">ISSUE 01 · DECEMBER 2026</span></div>',
+        '<div class="hero-grid"><div class="hero-copy">',
+        '<p class="kicker">A browser-only research brief · Sarvam\'s latest TTS model</p>',
+        '<h1>When markup gets <em>spoken.</em></h1>',
+        '<p class="lead">Anomaly hunts for small input mistakes with outsized effects. This field note follows one from a single stray bracket to words listeners can hear. The checker runs locally in your browser; nothing is sent.</p>',
+        '<a class="hero-cta" href="#checker">Check your text <span aria-hidden="true">&darr;</span></a>',
+        '</div><aside class="hero-spec" aria-label="The smallest confirmed trigger">',
+        '<span class="hero-label">Smallest confirmed trigger</span>',
+        '<div class="hero-trigger">&lt; <small>one character</small></div>',
+        '<div class="hero-speech"><span>INPUT &nbsp; &lt;</span><span class="arrow" aria-hidden="true">&rarr;</span>'
+        '<span>HEARD &nbsp; &ldquo;LESS THAN&rdquo;</span></div>',
+        '</aside></div>',
+        '<div class="hero-meta"><span>20 / 20 Hindi repeats had a transcript hit</span>'
+        '<span>14 clips confirmed by ear</span><span>11 languages tested</span></div>',
         "</header>",
+        '<nav class="site-nav" aria-label="Page sections"><div class="site-nav-inner">'
+        '<span class="nav-label">Field guide</span><div class="nav-links">'
+        '<a href="#checker">Text checker</a><a href="#strongest">Findings</a>'
+        '<a href="#thesis">Evidence</a><a href="#confirmed">Listening notes</a>'
+        '<a href="#archive">Research archive</a></div></div></nav>',
         checker_html(),
         strongest_html(),
         thesis_html(),
+        '<details class="archive" id="archive"><summary><span class="archive-title">Open the research archive</span>'
+        '<span class="archive-meta">Run logs · transcripts · full request IDs</span></summary><div class="archive-inner">'
+        '<nav class="archive-links" aria-label="Archive sections">'
+        '<a href="#typos-overview">Tag typos</a><a href="#confirmed">Confirmed by ear</a>'
+        '<a href="#stray-bracket">Hindi brackets</a><a href="#languages">Languages</a>'
+        '<a href="#adversarial">Adversarial probes</a><a href="#shrinking">Shrinking</a>'
+        '<a href="#probes">API probes</a></nav>',
         '<section class="doc" id="typos-overview">',
         '<p class="lead">Your users can hear your typos. A broken tag such as &lt;happy can be spoken aloud. '
         "Anomaly finds these cases, measures how often they happen and gives the exact input to reproduce them.</p>",
@@ -725,25 +1107,31 @@ def build():
         "They are not confirmed by ear.</p>",
         "</section>",
     ]
-    for title, path in SOURCES:
-        parts.append('<section class="doc">')
+    source_ids = ("stray-bracket", "languages", "typos", "adversarial", "shrinking")
+    for (title, path), section_id in zip(SOURCES, source_ids):
+        parts.append(f'<section class="doc" id="{section_id}">')
         parts.append(f"<h2>{title}</h2>")
         parts.append(render_md(path.read_text(encoding="utf-8"), fold_tables=True))
         parts.append("</section>")
     parts += [
-        '<section class="doc">',
+        '<section class="doc" id="probes">',
         "<h2>4. Probes of undocumented behavior</h2>",
         probes_html(),
         "</section>",
+        "</div></details>",
         "<footer>Sources: findings/stray_bracket.md, findings/languages.md, findings/typos.md, "
         "findings/adversarial.md, findings/shrink.md and PROBES.md. Machine-readable findings: findings.json. "
         "This page is built by scripts/build_results.py. It includes no audio.</footer>",
         "</main>",
+        '<a class="back-top" href="#top" aria-label="Back to top" title="Back to top">&uarr;</a>',
         "<script>",
         (ROOT / "scripts" / "checker.js").read_text(encoding="utf-8"),
         "</script>",
         "<script>",
         CHECKER_UI_JS,
+        "</script>",
+        "<script>",
+        SITE_UI_JS,
         "</script>",
         "</body>",
         "</html>",

@@ -68,7 +68,7 @@ Anomaly sends test text to the TTS model, transcribes the audio with Saaras spee
 | Acoustic check | `scripts/acoustic_check.py` | Lightweight WAV duration/energy check on saved `[LAUGH]` clips. Output in `data/raw/acoustic_check.json` (ignored). |
 | Findings package | `scripts/build_findings_json.py` | Builds `findings.json` from the saved run data and applies the status rule (confirmed_by_ear / transcript_only / suspect). |
 | Text checker | `scripts/checker.js` | Browser-only checker in `docs/index.html`. Highlights risky brackets and markup, shows matching evidence and request IDs, labels untested patterns "Not tested", and offers a cleaned copy with a copy button. Never removes a lone `<`. No API calls. Tests: `tests/test_checker.js`. |
-| Results page | `docs/index.html` | Static page with the text checker and the three strongest findings at the top, the thesis, and the measured findings with inputs, counts and request IDs. Long tables are collapsed. Built by `scripts/build_results.py`. No audio and no API calls. |
+| Results page | `docs/index.html` | Static research brief with a browser-only checker, three ear-confirmed findings, evidence boundaries, sticky section navigation and a collapsed archive for full tables. Includes no audio and makes no API calls. Built by `scripts/build_results.py`. |
 
 Not built yet: fuzzer, 105B hunting agent, regression suite.
 

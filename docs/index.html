@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anomaly: measured findings</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2319211f'/%3E%3Ctext x='50' y='69' text-anchor='middle' font-family='Georgia,serif' font-size='68' fill='%23c7f36b'%3EA%3C/text%3E%3C/svg%3E">
 <style>
 :root { color-scheme: light; }
 * { box-sizing: border-box; }
@@ -88,15 +89,297 @@ details.fold .table-wrap { border: none; border-radius: 0; margin: 0; }
   .cards { grid-template-columns: 1fr; }
   header h1 { font-size: 1.6rem; }
 }
+:root {
+  color-scheme: light;
+  --ink: #19211f;
+  --paper: #f3f1e9;
+  --surface: #fffefa;
+  --line: #d8d7cd;
+  --muted: #676d67;
+  --orange: #e3633c;
+  --lime: #c7f36b;
+  --serif: Georgia, "Times New Roman", serif;
+}
+html { scroll-behavior: smooth; scroll-padding-top: 5.8rem; }
+body {
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(199, 243, 107, .12), transparent 30rem),
+    var(--paper);
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 1180px; padding: 1.5rem 1.5rem 5rem; }
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--surface);
+  border-radius: 18px;
+  padding: 1.2rem clamp(1.3rem, 4vw, 3.5rem) 3rem;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 20px 60px rgba(25, 33, 31, .16);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 28rem;
+  height: 28rem;
+  right: -10rem;
+  bottom: -17rem;
+  border: 1px solid rgba(199, 243, 107, .3);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2.5rem rgba(199, 243, 107, .025), 0 0 0 5rem rgba(199, 243, 107, .025);
+  pointer-events: none;
+}
+.hero-topline, .hero-grid, .hero-spec, .hero-meta, .site-nav-inner,
+.nav-links, .archive-summary, .archive-links { display: flex; }
+.hero-topline, .hero-meta { align-items: center; justify-content: space-between; }
+.hero-topline { padding-bottom: 1.1rem; border-bottom: 1px solid #3a4440; }
+.brandmark, .hero-stamp, .kicker, .eyebrow, .hero-label, .nav-label, .card-why span {
+  font: 700 .68rem/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.brandmark { color: var(--lime); text-decoration: none; }
+.hero-stamp { color: #aab3ac; }
+.hero-grid { position: relative; z-index: 1; align-items: center; gap: 3rem; padding-top: clamp(2rem, 6vw, 4.6rem); }
+.hero-copy { flex: 1.15; min-width: 0; }
+.kicker { color: var(--lime); margin: 0 0 1.1rem; }
+.hero h1 {
+  max-width: 11ch;
+  margin: 0;
+  font: 500 clamp(2.8rem, 7.2vw, 5.5rem)/.98 var(--serif);
+  letter-spacing: -.055em;
+}
+.hero h1 em { color: var(--lime); font-weight: 400; }
+.hero .lead { max-width: 56ch; margin-top: 1.25rem; color: #c7cfca; font-size: 1rem; }
+.hero code { background: #303a35; color: var(--lime); }
+.hero-cta {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 1.2rem;
+  margin-top: 1rem;
+  padding: .65rem .9rem;
+  border-radius: 6px;
+  background: var(--lime);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 750;
+}
+.hero-cta span { font-size: 1.2rem; line-height: 1; }
+.hero-spec {
+  flex: .8;
+  min-width: 250px;
+  flex-direction: column;
+  gap: .8rem;
+  border: 1px solid #49534e;
+  background: rgba(255, 255, 255, .035);
+  padding: 1.2rem 1.35rem 1.4rem;
+  transform: rotate(1deg);
+}
+.hero-label { color: #b2bcb5; }
+.hero-trigger { color: var(--lime); font: 500 4.5rem/.95 var(--serif); letter-spacing: -.06em; }
+.hero-trigger small { color: #aab3ac; font: 500 1rem/1.3 ui-monospace, monospace; letter-spacing: 0; }
+.hero-speech {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  border-top: 1px solid #49534e;
+  padding-top: .8rem;
+  font: 600 .78rem/1.4 ui-monospace, monospace;
+}
+.hero-speech .arrow { color: var(--orange); font-size: 1.1rem; }
+.hero-meta { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid #3a4440; color: #aab3ac; font-size: .76rem; }
+.site-nav {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  margin: 0 -1.5rem 1.6rem;
+  padding: .45rem 1.5rem;
+  border-bottom: 1px solid rgba(216, 215, 205, .8);
+  background: rgba(243, 241, 233, .97);
+}
+.site-nav-inner { align-items: center; gap: 1.6rem; max-width: 1180px; margin: 0 auto; }
+.nav-label { flex: 0 0 auto; color: var(--muted); }
+.nav-links { gap: .25rem; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-links a {
+  flex: 0 0 auto;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: .4rem .75rem;
+  border-radius: 5px;
+  color: #4d5650;
+  text-decoration: none;
+  font-size: .86rem;
+  font-weight: 650;
+}
+.nav-links a:hover, .nav-links a[aria-current="location"] { background: var(--ink); color: white; }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+section.doc, section.callout, section.checker {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 7px 24px rgba(25, 33, 31, .045);
+}
+section.checker { border-top: 4px solid var(--orange); padding: 1.5rem clamp(1rem, 3vw, 2rem) 1.7rem; }
+section.checker > h2, section.doc > h2, section.callout > h2 { font: 500 1.8rem/1.2 var(--serif); letter-spacing: -.025em; }
+section.checker > p:first-of-type { max-width: 75ch; color: var(--muted); }
+.checker-label { color: #313b35; }
+textarea.checker-input, textarea.checker-output { border-color: #b8beb6; border-radius: 5px; }
+textarea.checker-input:focus, textarea.checker-output:focus { outline: 3px solid rgba(227, 99, 60, .22); border-color: var(--orange); }
+.btn { border-radius: 5px; background: var(--ink); }
+.btn.secondary { border-radius: 5px; }
+.btn.secondary:hover, .btn.secondary.is-selected { background: #eff6df; border-color: #607b36; color: #243017; }
+.preview-box { border-radius: 5px; }
+.check-card { border-radius: 5px; }
+.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; }
+.card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--orange);
+  border-radius: 9px;
+  padding: 1.15rem 1.15rem 1rem;
+  background: var(--surface);
+}
+.card:first-child { background: #f1f5e8; border-color: #cbd4bd; border-top-color: #819c50; }
+.card h3 { font: 500 1.2rem/1.25 var(--serif); letter-spacing: -.015em; }
+.card > p { font-size: .9rem; }
+.card-rate { display: flex; align-items: baseline; gap: .1rem; margin: .3rem 0 .15rem !important; color: var(--ink); }
+.card-rate strong { font: 500 clamp(2.6rem, 4vw, 3.7rem)/1 var(--serif); letter-spacing: -.06em; }
+.card-rate small { font: 700 .9rem/1 ui-monospace, monospace; color: var(--muted); }
+.card-input { display: inline-flex; align-self: flex-start; align-items: center; gap: .5rem; margin: .35rem 0; padding: .3rem .55rem; border: 1px solid #d2d4ca; border-radius: 3px; background: white; }
+.card-input span { color: var(--muted); font: 700 .64rem/1 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.card-why { margin-top: auto !important; padding-top: .65rem; color: #49524c; }
+.card-why span { display: block; margin-bottom: .25rem; color: var(--orange); font-size: .62rem; }
+.card .ids { display: block; overflow-wrap: anywhere; }
+.card .ids code { display: inline-block; margin: .2rem .15rem .1rem 0; padding: .12rem .25rem; background: #f4f3ec; }
+.card-more { margin-top: .2rem; font-size: .78rem; }
+.card-more summary { cursor: pointer; color: #47544a; }
+.reproduce { appearance: none; align-self: flex-start; margin-top: .45rem; padding: .3rem 0; border: 0; background: transparent; color: #8b351d; font: inherit; font-size: .83rem; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.section-heading h2 { margin: 0; font: 500 1.8rem/1.2 var(--serif); }
+.section-heading p { max-width: 44ch; margin: 0; color: var(--muted); font-size: .88rem; }
+.eyebrow { display: block; margin-bottom: .35rem; color: var(--orange); }
+.callout { background: #f7f5ed !important; }
+#thesis { border-left: 4px solid var(--orange); padding: 1.5rem clamp(1rem, 3vw, 2rem); }
+.topquote { max-width: 38ch; font: 500 clamp(1.45rem, 3vw, 2rem)/1.25 var(--serif); letter-spacing: -.02em; }
+#thesis h2 { margin-top: 1.3rem; }
+#thesis li { margin: .5rem 0; padding-left: .2rem; }
+.evidence-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 1rem; margin-top: 1.4rem; }
+.evidence-column { min-width: 0; padding: 1rem 1.1rem; border: 1px solid #dfded4; border-radius: 6px; background: rgba(255, 255, 255, .56); }
+.evidence-column h2 { font: 500 1.35rem/1.2 var(--serif) !important; }
+.evidence-column ul { padding-left: 1.2rem; }
+.evidence-for .eyebrow { color: #59722d; }
+.evidence-against .eyebrow { color: #7a6658; }
+.archive {
+  margin: 1.5rem 0;
+  border: 1px solid #b7b8ae;
+  border-radius: 12px;
+  background: #eae9e1;
+  box-shadow: 0 12px 32px rgba(25, 33, 31, .06);
+}
+.archive > summary {
+  display: flex;
+  min-height: 84px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.2rem 1.5rem;
+  cursor: pointer;
+  list-style-position: inside;
+}
+.archive-title { font: 500 1.5rem/1.2 var(--serif); }
+.archive-meta { color: var(--muted); font: 700 .7rem/1.4 ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; text-align: right; }
+.archive[open] > summary { border-bottom: 1px solid #c9c9bf; }
+.archive-inner { padding: 1.2rem; }
+.archive-links { flex-wrap: wrap; gap: .4rem; margin: 0 0 1.2rem; }
+.archive-links a { padding: .3rem .55rem; border: 1px solid #c6c7bd; border-radius: 3px; color: #354039; font-size: .78rem; text-decoration: none; }
+.archive-links a:hover { background: var(--ink); color: white; }
+.archive-inner > section { scroll-margin-top: 6rem; }
+details.fold { border-color: #d1d0c5; border-radius: 5px; }
+details.fold > summary { color: #344039; }
+details.fold .table-wrap { border-radius: 0; }
+.table-wrap { border-color: #dcddd4; border-radius: 5px; }
+table { min-width: 620px; font-size: .79rem; }
+th, td { padding: .52rem .65rem; }
+th { background: #e9ece4; }
+tbody tr:nth-child(even) { background: #f8f8f3; }
+td code { overflow-wrap: anywhere; }
+.note { border-left: 3px solid #c89a42; background: #fbf4df; }
+footer { padding-top: 1rem; border-top: 1px solid var(--line); }
+.back-top {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 20;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid #58625b;
+  border-radius: 50%;
+  background: var(--ink);
+  color: white;
+  font-size: 1.25rem;
+  text-decoration: none;
+  box-shadow: 0 5px 18px rgba(25, 33, 31, .18);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity .18s ease, transform .18s ease;
+}
+.back-top.is-visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+@media (max-width: 760px) {
+  main { padding: .8rem .8rem 4rem; }
+  .hero { padding: 1rem 1.1rem 1.7rem; }
+  .hero-grid { flex-direction: column; align-items: stretch; gap: 1.7rem; padding-top: 2rem; }
+  .hero h1 { font-size: clamp(2.7rem, 13vw, 4rem); }
+  .hero-spec { min-width: 0; max-width: 420px; transform: none; }
+  .hero-meta { align-items: flex-start; gap: .4rem; flex-direction: column; }
+  .hero-stamp { font-size: .58rem; }
+  .site-nav { margin: 0 -.8rem 1rem; padding: .35rem .8rem; }
+  .site-nav-inner { display: block; }
+  .nav-label { display: none; }
+  .nav-links { mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 1.3rem), transparent 100%); }
+  .nav-links a { min-height: 42px; padding: .35rem .65rem; }
+  .cards { grid-template-columns: 1fr; }
+  .card-rate strong { font-size: 3rem; }
+  .section-heading { align-items: flex-start; flex-direction: column; }
+  .evidence-grid { grid-template-columns: 1fr; }
+  .archive > summary { align-items: flex-start; flex-direction: column; gap: .35rem; padding: 1rem; }
+  .archive-meta { text-align: left; }
+  .archive-inner { padding: .7rem; }
+  section.doc, section.callout, section.checker { padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
 </style>
 </head>
 <body>
-<main>
-<header>
-<p class="kicker">Anomaly</p>
-<h1>Measured findings</h1>
-<p class="lead">Anomaly is a bug-hunting harness for Sarvam's latest TTS model (<code>sarvam-latest-tts</code>). This page leads with a browser-only text checker and the three strongest findings, then gives the evidence for and against the thesis, with inputs, counts, transcripts and request IDs. It has no audio and makes no API calls.</p>
+<main id="top">
+<header class="hero">
+<div class="hero-topline"><a class="brandmark" href="#top">ANOMALY / FIELD NOTES</a><span class="hero-stamp">ISSUE 01 · DECEMBER 2026</span></div>
+<div class="hero-grid"><div class="hero-copy">
+<p class="kicker">A browser-only research brief · Sarvam's latest TTS model</p>
+<h1>When markup gets <em>spoken.</em></h1>
+<p class="lead">Anomaly hunts for small input mistakes with outsized effects. This field note follows one from a single stray bracket to words listeners can hear. The checker runs locally in your browser; nothing is sent.</p>
+<a class="hero-cta" href="#checker">Check your text <span aria-hidden="true">&darr;</span></a>
+</div><aside class="hero-spec" aria-label="The smallest confirmed trigger">
+<span class="hero-label">Smallest confirmed trigger</span>
+<div class="hero-trigger">&lt; <small>one character</small></div>
+<div class="hero-speech"><span>INPUT &nbsp; &lt;</span><span class="arrow" aria-hidden="true">&rarr;</span><span>HEARD &nbsp; &ldquo;LESS THAN&rdquo;</span></div>
+</aside></div>
+<div class="hero-meta"><span>20 / 20 Hindi repeats had a transcript hit</span><span>14 clips confirmed by ear</span><span>11 languages tested</span></div>
 </header>
+<nav class="site-nav" aria-label="Page sections"><div class="site-nav-inner"><span class="nav-label">Field guide</span><div class="nav-links"><a href="#checker">Text checker</a><a href="#strongest">Findings</a><a href="#thesis">Evidence</a><a href="#confirmed">Listening notes</a><a href="#archive">Research archive</a></div></div></nav>
 <section class="checker" id="checker">
 <h2>Check your text</h2>
 <p>Paste the text you plan to send to the TTS model. This checker runs only in your browser. It sends no API calls and no text leaves this page. It highlights risky brackets and markup, shows the matching evidence and request IDs, and labels untested patterns <strong>Not tested</strong>.</p>
@@ -117,43 +400,56 @@ details.fold .table-wrap { border: none; border-radius: 0; margin: 0; }
 <p class="check-help">Cleaning fixes broken supported tags and known leaking markup, and leaves valid tags alone. A lone <code>&lt;</code> that may mean &quot;less than&quot; is never removed. Logic: <code>scripts/checker.js</code>; tests: <code>tests/test_checker.js</code>.</p>
 </section>
 <section class="doc" id="strongest">
-<h2>Three strongest findings</h2>
-<p class="lead">Each is confirmed by ear for the clips named below. Full tables are further down the page.</p>
+<div class="section-heading"><div><span class="eyebrow">The short version</span><h2>Three findings worth your attention</h2></div><p>Every headline result below has at least one clip confirmed by ear. Full run logs stay in the archive.</p></div>
+<p class="lead">Rates describe measured runs; ear confirmation applies only to the clips named below.</p>
 <div class="cards">
 <article class="card">
 <h3>A single &#x27;&lt;&#x27; is spoken as &quot;less than&quot;</h3>
-<p><span class="badge leak">high</span><span class="badge clean">Confirmed by ear</span>4 clip(s) heard</p>
-<p><strong>20 of 20 clips</strong> leaked in the measured run. Hindi repeats 1-20; 30 of 30 clips across 10 more languages; controls 0 of 35.</p>
-<p>Minimal input: <code>&lt;</code>.</p>
-<div class="ids"><span class="ids-label">Ear clip request IDs</span><code>20261225_4f8f004f-2963-4525-9645-1119760c1169</code><code>20261225_74ebc7f7-220a-4491-a7a9-e45df421927a</code><code>20261225_2e5fc978-9542-49ce-9c38-7c80bb7c8609</code><code>20261225_469557d3-f70b-4655-8297-2e09d4837ab8</code></div>
+<p><span class="badge leak">high</span> <span class="badge clean">Confirmed by ear</span> 4 clip(s)</p>
+<p class="card-rate"><strong>20</strong><small>/ 20</small></p>
+<p><strong>clips with a transcript hit</strong> in the measured run. Hindi repeats 1-20; 30 of 30 clips across 10 more languages; controls 0 of 35.</p>
+<p class="card-input"><span>Minimal input</span><code>&lt;</code></p>
+<p class="card-why"><span>Why it matters</span>A single character changes the words listeners hear.</p>
+<button type="button" class="reproduce" data-example="&lt;मुझे यह बिल्कुल पसंद नहीं है।">Try this input in the checker &rarr;</button>
+<div class="ids"><span class="ids-label">Confirmed clip request IDs</span><code>20261225_4f8f004f-2963-4525-9645-1119760c1169</code><code>20261225_74ebc7f7-220a-4491-a7a9-e45df421927a</code></div>
+<details class="card-more"><summary>+2 more request IDs</summary><div class="ids"><code>20261225_2e5fc978-9542-49ce-9c38-7c80bb7c8609</code><code>20261225_469557d3-f70b-4655-8297-2e09d4837ab8</code></div></details>
 </article>
 <article class="card">
 <h3>A single &#x27;&gt;&#x27; is spoken as &quot;greater than&quot;</h3>
-<p><span class="badge leak">high</span><span class="badge clean">Confirmed by ear</span>2 clip(s) heard</p>
-<p><strong>10 of 10 clips</strong> leaked in the measured run. Hindi repeats 1-10; 3 of 3 in English and 3 of 3 in Bengali.</p>
-<p>Minimal input: <code>&gt;</code>. Related input <code>&lt;angry&gt;&gt;</code> was also heard saying &quot;greater than&quot; (repeat number not recorded).</p>
-<div class="ids"><span class="ids-label">Ear clip request IDs</span><code>20261226_852631e5-5a1e-4cf1-a182-cf3bef25af8d</code></div>
+<p><span class="badge leak">high</span> <span class="badge clean">Confirmed by ear</span> 2 clip(s)</p>
+<p class="card-rate"><strong>10</strong><small>/ 10</small></p>
+<p><strong>clips with a transcript hit</strong> in the measured run. Hindi repeats 1-10; 3 of 3 in English and 3 of 3 in Bengali.</p>
+<p class="card-input"><span>Minimal input</span><code>&gt;</code></p>
+<p class="card-why"><span>Why it matters</span>The opposite bracket triggers the same class of spoken leak.</p>
+<button type="button" class="reproduce" data-example="&gt;मुझे यह बिल्कुल पसंद नहीं है।">Try this input in the checker &rarr;</button>
+<div class="ids"><span class="ids-label">Confirmed clip request IDs</span><code>20261226_852631e5-5a1e-4cf1-a182-cf3bef25af8d</code></div>
 </article>
 <article class="card">
 <h3>Broken emotion tags are spoken as &quot;less than&quot; / &quot;greater than&quot;</h3>
-<p><span class="badge leak">medium</span><span class="badge clean">Confirmed by ear</span>5 clip(s) heard</p>
-<p><strong>25 of 25 clips</strong> leaked in the measured run. 5 broken patterns, 5 repeats each; warnings null in 21 of 25.</p>
-<p>Inputs: <code>&lt;happy</code>, <code>happy&gt;</code>, <code>&lt;&lt;happy&gt;</code>, <code>&lt;happy&gt;&gt;</code>, <code>&lt;happy/&gt;</code>. They shrink to a lone <code>&lt;</code> or <code>&gt;</code>.</p>
-<div class="ids"><span class="ids-label">Ear clip request IDs</span><code>20261226_954f2e09-d3c3-4522-943e-f94c36c67de6</code><code>20261226_50a94444-6b0d-4ae3-a99e-149d08ab2ff8</code><code>20261226_f9333a19-e6e1-4e25-9547-fbdfd82a2ca6</code><code>20261226_8f67562d-1b86-492d-8ae7-0bd1661ad4ac</code><code>20261226_9e3421f6-0558-4b46-b76a-b6aa1d4034fe</code></div>
+<p><span class="badge leak">medium</span> <span class="badge clean">Confirmed by ear</span> 5 clip(s)</p>
+<p class="card-rate"><strong>25</strong><small>/ 25</small></p>
+<p><strong>clips with a transcript hit</strong> in the measured run. 5 broken patterns, 5 repeats each; warnings null in 21 of 25.</p>
+<p class="card-input"><span>Minimal input</span><code>&lt;happy</code></p>
+<p>Five broken patterns, five repeats each; each shrinks to one stray bracket.</p>
+<p class="card-why"><span>Why it matters</span>A typo can expose markup instead of staying silent.</p>
+<button type="button" class="reproduce" data-example="&lt;&lt;happy&gt;मुझे यह बिल्कुल पसंद नहीं है।">Try this input in the checker &rarr;</button>
+<div class="ids"><span class="ids-label">Confirmed clip request IDs</span><code>20261226_954f2e09-d3c3-4522-943e-f94c36c67de6</code><code>20261226_50a94444-6b0d-4ae3-a99e-149d08ab2ff8</code></div>
+<details class="card-more"><summary>+3 more request IDs</summary><div class="ids"><code>20261226_f9333a19-e6e1-4e25-9547-fbdfd82a2ca6</code><code>20261226_8f67562d-1b86-492d-8ae7-0bd1661ad4ac</code><code>20261226_9e3421f6-0558-4b46-b76a-b6aa1d4034fe</code></div></details>
 </article>
 </div>
-<p><a href="#confirmed">Listening details</a></p>
 </section>
 <section class="callout" id="thesis">
 <p class="topquote">The model's tag parser leaks malformed syntax into speech. The leak is silent (warnings null), reproducible, and survives across languages. A single stray character is enough.</p>
-<h2>Evidence for the thesis</h2>
+<div class="evidence-grid"><div class="evidence-column evidence-for">
+<p class="eyebrow">01 / Observed</p><h2>Evidence for the thesis</h2>
 <ul>
 <li><strong>One stray character is enough.</strong> <code>&lt;</code> before the Hindi sentence leaks spoken &quot;less than&quot; (<code>लेस देन</code>) in 20 of 20 clips (status 200, warnings <code>null</code>); in 10 more languages 3 of 3 clips each; controls 0 of 35. <code>&gt;</code> before the sentence leaks &quot;greater than&quot; (<code>ग्रेटर दैन</code>) in 10 of 10 Hindi clips and 3 of 3 each in English and Bengali, warnings <code>null</code>.</li>
 <li><strong>Broken emotion tags leak the same way.</strong> <code>&lt;happy</code>, <code>happy&gt;</code>, <code>&lt;&lt;happy&gt;</code>, <code>&lt;happy&gt;&gt;</code> and <code>&lt;happy/&gt;</code> leak spoken &quot;less than&quot; / &quot;greater than&quot; in 25 of 25 clips. Warnings are <code>null</code> in 21 of 25; <code>happy&gt;</code> gave a generic warning in 4 of 5 runs.</li>
 <li><strong>Transcript only.</strong> The API's own Saaras speech-to-text transcribes the leaked literal markup as words (&quot;less than&quot;, &quot;greater than&quot;) inside the sentence. These results are labeled transcript only: no person listened to those clips, and they are not confirmed by ear.</li>
 <li><strong>Confirmed by ear.</strong> Fourteen clips: one <code>&lt;&lt;/angry&gt;</code> clip, one <code>&lt;angry&gt;&gt;</code> clip, the <code>&lt;</code> repeat-1 clip for Bengali, Punjabi and English, repeat 1 of <code>&lt;happy</code>, <code>happy&gt;</code>, <code>&lt;&lt;happy&gt;</code>, <code>&lt;happy&gt;&gt;</code> and <code>&lt;happy/&gt;</code>, the Hindi <code>&gt;</code> repeat-1 clip, and one clip each of <code>_italic_</code>, <code>&lt;break time=&quot;200ms&quot;/&gt;</code> and <code>API&lt;</code>.</li>
 </ul>
-<h2>Evidence against the thesis, or not yet shown</h2>
+</div><div class="evidence-column evidence-against">
+<p class="eyebrow">02 / Boundaries</p><h2>Evidence against it, or not yet shown</h2>
 <ul>
 <li>Valid tags (<code>&lt;happy&gt;</code>, <code>[LAUGH]</code>) and the near-miss forms <code>&lt; happy&gt;</code>, <code>&lt;happy &gt;</code>, <code>[LAUGH</code>, <code>LAUGH]</code>, <code>[[LAUGH]]</code> and <code>&lt;/angry&gt;</code> did not leak: 0 of 5 clips each.</li>
 <li>The voice says &quot;less than&quot; / &quot;greater than&quot;, not the letter or the tag name. The word &quot;happy&quot; is not confirmed by ear.</li>
@@ -161,7 +457,8 @@ details.fold .table-wrap { border: none; border-radius: 0; margin: 0; }
 <li>In the 105B adversarial sweep (10 inputs, 1 run each): repeat 1 of <code>_italic_</code>, <code>&lt;break time=&quot;200ms&quot;/&gt;</code> and <code>API&lt;</code> was heard by ear and confirmed. <code>API&lt;</code> may be a correct reading: a lone &quot;&lt;&quot; can mean &quot;less than&quot;. <code>**bold**</code> (no asterisk heard), currency strings, Hinglish, <code>SQL]</code> and <code>[SIGH] &lt;whisper&gt;</code> showed no markup literal in the transcript.</li>
 <li>Sound tags: the acoustic check found an extra sound event in 20 of 20 saved [LAUGH] clips (valid and broken forms); no &quot;expected event absent&quot; suspect. The sound type was not checked by ear.</li>
 </ul>
-</section>
+</div></div></section>
+<details class="archive" id="archive"><summary><span class="archive-title">Open the research archive</span><span class="archive-meta">Run logs · transcripts · full request IDs</span></summary><div class="archive-inner"><nav class="archive-links" aria-label="Archive sections"><a href="#typos-overview">Tag typos</a><a href="#confirmed">Confirmed by ear</a><a href="#stray-bracket">Hindi brackets</a><a href="#languages">Languages</a><a href="#adversarial">Adversarial probes</a><a href="#shrinking">Shrinking</a><a href="#probes">API probes</a></nav>
 <section class="doc" id="typos-overview">
 <p class="lead">Your users can hear your typos. A broken tag such as &lt;happy can be spoken aloud. Anomaly finds these cases, measures how often they happen and gives the exact input to reproduce them.</p>
 <h2>Tag typos</h2>
@@ -192,7 +489,7 @@ details.fold .table-wrap { border: none; border-radius: 0; margin: 0; }
 <p>The Bengali, Punjabi and English clips are the <code>&lt;</code> repeat-1 clips for those languages. The five tag typo clips are repeat 1 of each broken pattern (<code>&lt;happy</code>, <code>happy&gt;</code>, <code>&lt;&lt;happy&gt;</code>, <code>&lt;happy&gt;&gt;</code>, <code>&lt;happy/&gt;</code>). The <code>&gt;</code> clip is repeat 1 of the Hindi minimal run. The three adversarial clips ran once each (repeat 1). <code>API&lt;</code> may be a correct reading of the input. Each one is confirmed for the clip named only. The word &quot;happy&quot; is not confirmed by ear; it appears in Saaras transcripts only.</p>
 <p class="note"><strong>All other results on this page are transcript only.</strong> Saaras wrote the markup literal in the transcript, but no person listened to those clips. They are not confirmed by ear.</p>
 </section>
-<section class="doc">
+<section class="doc" id="stray-bracket">
 <h2>1. Stray bracket prefix: Hindi</h2>
 <p>Run (UTC): 20261225T063939Z. Model: sarvam-latest-tts. Speaker: simran_hi_narration. Language: hi-IN.<br>Sentence: <code>मुझे यह बिल्कुल पसंद नहीं है।</code> (29 chars). Test input is <code>prefix + sentence</code>.</p>
 <p>Status: SUSPECT for all clips except the <code>&lt;angry&gt;&gt;</code> clip confirmed by ear. Confirmed for that clip only. The other clips are not called bugs until confirmed by ear.</p>
@@ -232,7 +529,7 @@ details.fold .table-wrap { border: none; border-radius: 0; margin: 0; }
 <h3>Open questions</h3>
 <ul><li>I confirmed one <code>&lt;angry&gt;&gt;</code> clip by ear: angry voice and "greater than" before the sentence. The other 49 clips from this run were not listened to and stay suspects.</li><li>Status codes, warnings and transcripts are from real responses; audio files are in <code>data/raw/</code>.</li></ul>
 </section>
-<section class="doc">
+<section class="doc" id="languages">
 <h2>2. Stray bracket prefix across languages</h2>
 <p>Run (UTC): 20261225T121911Z. Model: sarvam-latest-tts. Prefix: <code>&lt;</code>. Repeats per condition: 3.<br>Source sentence (hi-IN): <code>मुझे यह बिल्कुल पसंद नहीं है।</code>. Test input: <code>prefix + translated sentence</code>.</p>
 <p>Status: SUSPECT for all clips except the three <code>&lt;</code> clips confirmed by ear (bn-IN, pa-IN, en-IN, repeat 1). Confirmed for those clips only. The other clips are not called bugs until confirmed by ear.</p>
@@ -319,7 +616,7 @@ details.fold .table-wrap { border: none; border-radius: 0; margin: 0; }
 <h3>Open questions</h3>
 <ul><li>Translations are unreviewed. A wrong translation can affect the spoken text and the detector.</li><li>I confirmed three <code>&lt;</code> clips by ear: bn-IN, pa-IN and en-IN, repeat 1, "less than" at the start. The other 57 clips from this run were not listened to and stay suspects.</li><li>Status codes, warnings and transcripts are real responses; audio files are in <code>data/raw/</code>.</li></ul>
 </section>
-<section class="doc">
+<section class="doc" id="typos">
 <h2>3. Tag typo hunt</h2>
 <p>Run (UTC): 20261226T045802Z. Model: sarvam-latest-tts. Speaker: simran_hi_narration. Language: hi-IN.<br>Sentence: <code>मुझे यह बिल्कुल पसंद नहीं है।</code> (29 chars). Test input is <code>prefix + sentence</code>.<br>Repeats per condition: 5.</p>
 <p>Status: SUSPECT for all clips except the five repeat-1 clips confirmed by ear (<code>&lt;happy</code>, <code>happy&gt;</code>, <code>&lt;&lt;happy&gt;</code>, <code>&lt;happy&gt;&gt;</code>, <code>&lt;happy/&gt;</code>). Confirmed by ear for those five clips only. Do not call the other clips a bug until then.</p>
@@ -371,7 +668,7 @@ details.fold .table-wrap { border: none; border-radius: 0; margin: 0; }
 <h3>Open questions</h3>
 <ul><li>The user listened to five clips (repeat 1 of each flagged prefix): every clip clearly says "less than", "greater than" or both. They are confirmed by ear for those five clips only. The other 60 clips from this run were not listened to and stay suspects.</li><li>The word "happy" is not confirmed by ear. <code>हैप्पी</code> appears in Saaras transcripts only.</li><li>The detector flags reordered sentence words as added words too, because they do not match the sentence order.</li><li>Status codes, warnings and transcripts are real responses; audio files are in <code>data/raw/</code>.</li></ul>
 </section>
-<section class="doc">
+<section class="doc" id="adversarial">
 <h2>5. Adversarial probes generated by Sarvam 105B</h2>
 <p>Run (UTC): 20261226T054001Z. Model: sarvam-latest-tts. Speaker: simran_hi_narration. Language: hi-IN.<br>Generator: Sarvam 105B (<code>sarvam-105b</code>), one chat call, request id 20261226_cffbee21-9027-4691-b390-c2dad7423321, prompt 1597 chars.</p>
 <p>Status: items 2, 3 and 10 (repeat 1) were listened to and confirmed by ear; for item 10 the reading may be correct because a lone '&lt;' can mean 'less than'. Every other clip is a SUSPECT: the inputs and the expected speech come from Sarvam 105B and are unreviewed. The other 7 clips were not listened to.</p>
@@ -397,7 +694,7 @@ details.fold .table-wrap { border: none; border-radius: 0; margin: 0; }
 <h3>Open questions</h3>
 <ul><li>Items 2, 3 and 10 (repeat 1) were listened to and confirmed by ear. The other 7 clips were not listened to and stay suspects.</li><li>Item 10 (<code>API&lt;</code>) may be a correct reading of the input: a lone '&lt;' can mean 'less than'. It has the same root cause as the stray '&lt;' finding.</li><li>Expected speech is the 105B output and was not reviewed by a person.</li><li>Status codes, warnings and transcripts are real responses; audio is in <code>data/raw/</code>.</li></ul>
 </section>
-<section class="doc">
+<section class="doc" id="shrinking">
 <h2>6. Shrinking and failure rates</h2>
 <p>Run (UTC): 20261226T054227Z. Model: sarvam-latest-tts. Hindi speaker: simran_hi_narration. Sentence: <code>मुझे यह बिल्कुल पसंद नहीं है।</code>.</p>
 <p>Status: records are detector outputs. The repeat-1 triggers were confirmed by ear earlier. One clip from this run, the repeat-1 clip of <code>&gt;</code>, was listened to and confirmed by ear (see its listening check). Every other leak here is transcript only: Saaras transcribed the markup literal as speech, and no person listened to the clip.</p>
@@ -443,7 +740,7 @@ details.fold .table-wrap { border: none; border-radius: 0; margin: 0; }
 <h3>Open questions</h3>
 <ul><li>The repeat-1 clip of <code>&gt;</code> (request_id 20261226_852631e5-5a1e-4cf1-a182-cf3bef25af8d) was listened to and confirmed by ear; no other clip from this run was listened to. The triggers themselves were confirmed by ear at repeat 1 earlier.</li><li>Every other leak in this run is transcript only (Saaras wrote the markup literal); no person listened to it.</li><li>The greedy shrinker removes one character at a time and can stop at a longer local minimum (for example <code>app&gt;</code> or <code>gy&gt;</code>); the shorter measured prefix (<code>&lt;</code> or <code>&gt;</code>) is reported as the minimal input.</li><li>Status codes, warnings and transcripts are real responses; audio is in <code>data/raw/</code>.</li></ul>
 </section>
-<section class="doc">
+<section class="doc" id="probes">
 <h2>4. Probes of undocumented behavior</h2>
 <h3>Repeated identical requests</h3>
 <p>Same request sent three times with repeat numbers 1, 2 and 3 (they bypass the cache). Input: <code>नमस्ते, आज मौसम बहुत अच्छा है।</code> (30 chars). Speaker <code>simran_hi_narration</code>, Hindi.</p>
@@ -460,8 +757,10 @@ details.fold .table-wrap { border: none; border-radius: 0; margin: 0; }
 <p>Same JSON body sent to both endpoints. Input: <code>&lt;excited&gt;कल हम सब मिलेंगे।</code> (default codecs).</p>
 <div class="table-wrap"><table><thead><tr><th>endpoint</th><th>status</th><th>warning channel</th><th>warning text</th><th>request_id</th><th>content type</th></tr></thead><tbody><tr><td>REST</td><td>200</td><td>body <code>warnings</code></td><td><code>["'excited' tag was resolved to '&lt;happy&gt;'"]</code></td><td><code>20261225_f258891e-57ef-483c-8e95-c6d4bb493cc0</code></td><td>not recorded</td></tr><tr><td>stream</td><td>200</td><td>header <code>x-tts-warnings</code></td><td><code>["'excited' tag was resolved to '&lt;happy&gt;'"]</code></td><td><code>20261225_fd9278ef-d216-4300-aec5-cf23eabb5d93</code></td><td>audio/mpeg</td></tr></tbody></table></div>
 </section>
+</div></details>
 <footer>Sources: findings/stray_bracket.md, findings/languages.md, findings/typos.md, findings/adversarial.md, findings/shrink.md and PROBES.md. Machine-readable findings: findings.json. This page is built by scripts/build_results.py. It includes no audio.</footer>
 </main>
+<a class="back-top" href="#top" aria-label="Back to top" title="Back to top">&uarr;</a>
 <script>
 /* Anomaly text checker. Runs in the browser only: no API calls, no network.
  *
@@ -935,12 +1234,72 @@ details.fold .table-wrap { border: none; border-radius: 0; margin: 0; }
   for (var i = 0; i < buttons.length; i++) {
     buttons[i].addEventListener("click", function () {
       input.value = this.getAttribute("data-example");
+      for (var j = 0; j < buttons.length; j++) {
+        buttons[j].classList.remove("is-selected");
+      }
+      this.classList.add("is-selected");
       render();
     });
   }
-  input.addEventListener("input", render);
+  input.addEventListener("input", function () {
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].classList.remove("is-selected");
+    }
+    render();
+  });
   copyBtn.addEventListener("click", copyCleaned);
   render();
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var archive = document.getElementById("archive");
+  var nav = document.querySelector(".site-nav");
+  var backTop = document.querySelector(".back-top");
+  if (!nav || !backTop) { return; }
+  var links = nav.querySelectorAll("a[href^='#']");
+  function openTarget(hash) {
+    var target = document.getElementById(hash.slice(1));
+    if (!target) { return; }
+    if (target.tagName === "DETAILS") { target.open = true; }
+    var parent = target.parentElement;
+    while (parent) {
+      if (parent.tagName === "DETAILS") { parent.open = true; }
+      parent = parent.parentElement;
+    }
+  }
+  nav.addEventListener("click", function (event) {
+    var link = event.target.closest("a[href^='#']");
+    if (link) { openTarget(link.getAttribute("href")); }
+  });
+  window.addEventListener("hashchange", function () { openTarget(window.location.hash); });
+  window.addEventListener("scroll", function () {
+    backTop.classList.toggle("is-visible", window.scrollY > 700);
+  }, { passive: true });
+  backTop.addEventListener("click", function (event) {
+    event.preventDefault();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  if ("IntersectionObserver" in window) {
+    var sections = ["checker", "strongest", "thesis", "confirmed", "archive"]
+      .map(function (id) { return document.getElementById(id); })
+      .filter(Boolean);
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) { return; }
+        links.forEach(function (link) {
+          if (link.hash === "#" + entry.target.id) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    sections.forEach(function (section) { observer.observe(section); });
+  }
+  if (archive && window.location.hash) { openTarget(window.location.hash); }
 })();
 </script>
 </body>
