@@ -624,6 +624,9 @@ code {
 }
 
 .band-sub { margin: 0; max-width: 47ch; color: var(--ink-soft); font-size: 0.92rem; line-height: 1.65; }
+.band-aside { max-width: 47ch; display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+.band-aside .band-sub { max-width: none; }
+.band-aside .more { margin-top: 0; }
 
 #dose { background: var(--surface); }
 #dose .band-header h2 { font-size: clamp(2.9rem, 6.2vw, 5.5rem); max-width: 15ch; }
@@ -986,6 +989,23 @@ mark.hl-clean    { background: rgba(28, 107, 70, 0.13);  color: var(--forest);  
 .card-more summary::before { content: "+"; font-weight: 700; color: var(--signal); }
 .card-more[open] summary::before { content: "−"; }
 
+.more { margin-top: 0.9rem; font-size: 0.8rem; color: var(--ink-soft); }
+.more summary {
+  cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 0.4rem;
+  font-family: var(--mono); font-size: 0.64rem; font-weight: 600; letter-spacing: 0.09em;
+  text-transform: uppercase; color: var(--ink);
+  background: var(--surface-hi); border: 1px solid var(--rule-strong); border-radius: 2px;
+  padding: 0.3rem 0.62rem;
+}
+.more summary::-webkit-details-marker { display: none; }
+.more summary::before { content: "+"; color: var(--signal); font-weight: 700; }
+.more[open] summary::before { content: "−"; }
+.more summary:hover { background: var(--surface); }
+.more > *:not(summary) { margin-top: 0.75rem; }
+.more p { margin: 0; line-height: 1.65; max-width: 72ch; }
+.more ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.5rem; line-height: 1.62; }
+.more code { font-size: 0.85em; }
+
 .secondary-strip { margin-top: 2rem; padding-top: 1.75rem; border-top: 1.5px solid var(--ink); }
 .secondary-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin-bottom: 1.1rem; }
 .secondary-head h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.6rem; letter-spacing: -0.01em; color: var(--ink); }
@@ -1087,6 +1107,10 @@ mark.hl-clean    { background: rgba(28, 107, 70, 0.13);  color: var(--forest);  
 .thesis-col.for    li::marker { color: #63d79c; }
 .thesis-col.against li::marker { color: #ff8a73; }
 .thesis-band code { background: rgba(251, 248, 239, 0.13); color: #ffd9cc; }
+.thesis-band .more { color: rgba(251, 248, 239, 0.8); }
+.thesis-band .more summary { color: var(--on-ink); background: rgba(251, 248, 239, 0.08); border-color: rgba(251, 248, 239, 0.32); }
+.thesis-band .more summary::before { color: #ff8a73; }
+.thesis-band .more summary:hover { background: rgba(251, 248, 239, 0.16); }
 
 /* ── CALLOUT ── */
 .insight-callout {
@@ -2089,10 +2113,8 @@ def dose_finding_html():
         '<div><span class="mono-label band-eyebrow">Lead finding</span>'
         '<h2>A voice can change <span class="squiggle">your medicine dose.</span></h2></div>'
         '<div class="dose-aside">'
-        '<p class="band-sub">This happened on both Sarvam&rsquo;s latest TTS model '
-        '(<code>sarvam-latest-tts</code>) and <code>bulbul:v4-flash</code>, with the same Hindi voice '
-        '<code>simran_hi_narration</code>. The user confirmed repeat 1 by ear on both models. '
-        'Repeat 2 and repeat 3 are transcript results only.</p>'
+        '<p class="band-sub">Both Sarvam&rsquo;s latest TTS model and <code>bulbul:v4-flash</code> '
+        'read <code>10-15</code> as &ldquo;one zero one five&rdquo;.</p>'
         '<span class="stamp">Repeat 1 &middot; heard by ear</span>'
         '</div>'
         '</div>'
@@ -2101,14 +2123,20 @@ def dose_finding_html():
         '</tr></thead><tbody>'
         f'{body}'
         '</tbody></table></div>'
+        '<details class="more"><summary>Models, voice &amp; repeats</summary>'
+        '<p>This happened on both Sarvam&rsquo;s latest TTS model (<code>sarvam-latest-tts</code>) and '
+        '<code>bulbul:v4-flash</code>, with the same Hindi voice <code>simran_hi_narration</code>. '
+        'The user confirmed repeat 1 by ear on both models. Repeat 2 and repeat 3 are transcript results only.</p></details>'
         '<div class="insight-callout">'
-        '<strong>Fix:</strong> write the range with <code>से</code> in Hindi. '
-        'Repeat 1 on both models read the fixed inputs correctly: '
+        '<strong>Fix:</strong> write the range with <code>से</code> in Hindi, not <code>10-15</code>. '
+        'The checker suggests this and never rewrites your text.</div>'
+        '<details class="more"><summary>Repeat 1 with the fix &amp; source files</summary>'
+        '<p>Repeat 1 on both models read the fixed inputs correctly: '
         '<code>दवा 10 से 15 mg है।</code> (&ldquo;दस से पंद्रह मिलीग्राम&rdquo;), '
         '<code>कीमत 500 से 1000 रुपये है।</code> (&ldquo;पाँच सौ से एक हज़ार&rdquo; on '
         '<code>sarvam-latest-tts</code>; &ldquo;पाँच सौ से एक हज़ार रुपये&rdquo; on '
         '<code>bulbul:v4-flash</code>), and the control <code>खुराक 5 से 10 गोलियां हैं।</code> '
-        'sounded fine. Files: <code>findings/ranges.md</code>, <code>findings/fixes.md</code>.'
+        'sounded fine. Files: <code>findings/ranges.md</code>, <code>findings/fixes.md</code>.</p></details>'
         '</div>'
         '</div></section>'
     )
@@ -2129,8 +2157,7 @@ def checker_html():
         '<div class="band-header">'
         '<div><span class="mono-label band-eyebrow">01 / Pre-flight bench</span>'
         '<h2>Check text before synthesis.</h2></div>'
-        '<p class="band-sub">Runs strictly in your browser. Zero API calls, nothing leaves this tab. '
-        'Click any highlighted token to jump to its matching evidence and request IDs.</p>'
+        '<p class="band-sub">Runs in your browser. No API calls, nothing leaves this tab.</p>'
         '</div>'
         '<div class="workbench">'
         # Left pane
@@ -2165,11 +2192,14 @@ def checker_html():
         '<span id="checker-copy-status" class="check-status" style="margin:0" role="status"></span>'
         '</div>'
         '<ul class="notes" id="checker-notes"></ul>'
-        '<p class="check-help">Fixes broken supported emotion tags and known leaking markup while leaving valid tags untouched. '
+        '<p class="check-help">Fixes broken tags and leaking markup. Keeps valid tags and a lone <code>&lt;</code>. '
+        'Suggests <code>से</code> for Hindi number ranges; never rewrites them.</p>'
+        '<details class="more"><summary>Full checker rules &amp; tests</summary>'
+        '<p>Fixes broken supported emotion tags and known leaking markup while leaving valid tags untouched. '
         'A lone <code>&lt;</code> that could mean &ldquo;less than&rdquo; is never removed. '
         'A hyphenated number range such as <code>10-15</code> is flagged with a suggested '
         '<code>से</code> fix for Hindi, but is never rewritten automatically; phone numbers and dates are left alone. '
-        'Engine: <code>scripts/checker.js</code> &middot; Tests: <code>tests/test_checker.js</code> (33 passing).</p>'
+        'Engine: <code>scripts/checker.js</code> &middot; Tests: <code>tests/test_checker.js</code> (33 passing).</p></details>'
         '</div></div>'
         # Right pane
         '<div class="panel">'
@@ -2301,8 +2331,11 @@ def strongest_html(data):
         '<div class="band-header">'
         '<div><span class="mono-label band-eyebrow">02 / Flagship findings</span>'
         '<h2>Small inputs. Audible consequences.</h2></div>'
-        '<p class="band-sub">Failure rates come from Saaras round-trip transcripts. '
-        'Every finding below has at least one clip confirmed by ear; bars separate heard clips from transcript-only clips.</p>'
+        '<div class="band-aside">'
+        '<p class="band-sub">Green bars are clips confirmed by ear. Red bars are transcript only.</p>'
+        '<details class="more"><summary>How rates are measured</summary>'
+        '<p>Failure rates come from Saaras round-trip transcripts. Every finding below has at least one clip confirmed by ear.</p></details>'
+        '</div>'
         '</div>'
         f'<div class="findings-grid">{"".join(cards)}</div>'
         '<div class="secondary-strip">'
@@ -2397,9 +2430,12 @@ def languages_viz_html(data):
         '<div class="band-header">'
         '<div><span class="mono-label band-eyebrow">03 / Cross-language sweep</span>'
         '<h2>11 of 11 listed TTS languages leaked.</h2></div>'
-        '<p class="band-sub">Same sentence translated into 10 languages via Sarvam Translate (unreviewed). '
-        'Every single <code>&lt;</code> clip produced spoken &ldquo;less than&rdquo; words; every control produced none. '
-        'Malayalam and Odia used a Hindi voice and are flagged honestly below.</p>'
+        '<div class="band-aside">'
+        '<p class="band-sub">The same sentence in 10 more languages, translated with Sarvam Translate. '
+        'Every <code>&lt;</code> clip leaked; no control did.</p>'
+        '<details class="more"><summary>Method &amp; caveats</summary>'
+        '<p>Translations were not reviewed. Malayalam and Odia used a Hindi voice and are flagged in their rows.</p></details>'
+        '</div>'
         '</div>'
         '<div class="filter-bar" data-filter-group="langs" role="group" aria-label="Filter languages">'
         '<button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All (11)</button>'
@@ -2463,8 +2499,12 @@ def typos_matrix_html():
         '<div class="band-header">'
         '<div><span class="mono-label band-eyebrow">04 / Tag typo truth table</span>'
         '<h2>Your users can hear your typos.</h2></div>'
-        '<p class="band-sub">Thirteen tag prefixes tested 5 times each in Hindi (<code>simran_hi_narration</code>). '
-        'Every unclosed or doubled angle bracket leaked silently; square brackets never did.</p>'
+        '<div class="band-aside">'
+        '<p class="band-sub">Broken angle brackets leaked. Square brackets never did.</p>'
+        '<details class="more"><summary>Test setup</summary>'
+        '<p>Thirteen tag prefixes tested 5 times each in Hindi (<code>simran_hi_narration</code>). '
+        'Every unclosed or doubled angle bracket leaked silently.</p></details>'
+        '</div>'
         '</div>'
         '<div class="filter-bar" data-filter-group="typos" role="group" aria-label="Filter typo patterns">'
         '<button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All (13)</button>'
@@ -2478,11 +2518,12 @@ def typos_matrix_html():
         f'{"".join(rows)}'
         '</div>'
         '<div class="insight-callout">'
-        '<strong>Key asymmetry:</strong> <code>happy&gt;</code> raised the generic warning '
+        '<strong>Key asymmetry:</strong> <code>happy&gt;</code> raised a warning in 4 of 5 runs. '
+        'The other four broken brackets raised <code>null</code> in 20 of 20.</div>'
+        '<details class="more"><summary>Details on the warning &amp; the word &ldquo;happy&rdquo;</summary>'
+        '<p><code>happy&gt;</code> raised the generic warning '
         '&ldquo;Some of the audio could not be quality-checked, so it may contain mistakes.&rdquo; in 4 of 5 runs. '
-        'The other four broken angle-bracket patterns raised <code>null</code> in 20 of 20 runs. '
-        'The word &ldquo;happy&rdquo; is not confirmed by ear — it appears in Saaras transcripts only.'
-        '</div>'
+        'The word &ldquo;happy&rdquo; is not confirmed by ear &mdash; it appears in Saaras transcripts only.</p></details>'
         '</div></section>'
     )
 
@@ -2500,20 +2541,31 @@ def thesis_html():
         '<span class="mono-label">Observed</span>'
         '<h3>Evidence for the thesis</h3>'
         '<ul>'
+        '<li><strong>One stray character is enough.</strong> <code>&lt;</code> leaks in 20 of 20 Hindi clips; controls 0 of 35.</li>'
+        '<li><strong>Broken emotion tags leak the same way.</strong> 25 of 25 clips; warnings <code>null</code> in 21 of 25.</li>'
+        '<li><strong>Confirmed by ear: 14 clips.</strong> The rest are transcript only.</li>'
+        '</ul>'
+        '<details class="more"><summary>Full evidence &amp; numbers</summary><ul>'
         '<li><strong>One stray character is enough.</strong> <code>&lt;</code> before the Hindi sentence leaks spoken &ldquo;less than&rdquo; (<code>लेस देन</code>) in 20 of 20 clips (status 200, warnings <code>null</code>); in 10 more languages 3 of 3 clips each; controls 0 of 35. <code>&gt;</code> leaks &ldquo;greater than&rdquo; in 10 of 10 Hindi clips and 3 of 3 each in English and Bengali.</li>'
         '<li><strong>Broken emotion tags leak the same way.</strong> <code>&lt;happy</code>, <code>happy&gt;</code>, <code>&lt;&lt;happy&gt;</code>, <code>&lt;happy&gt;&gt;</code> and <code>&lt;happy/&gt;</code> leak in 25 of 25 clips. Warnings are <code>null</code> in 21 of 25; <code>happy&gt;</code> warned in 4 of 5 runs.</li>'
         '<li><strong>Confirmed by ear (14 clips).</strong> One <code>&lt;&lt;/angry&gt;</code>, one <code>&lt;angry&gt;&gt;</code>, repeat 1 of <code>&lt;</code> for Bengali, Punjabi and English, repeat 1 of all 5 broken emotion patterns, Hindi <code>&gt;</code> repeat 1, and one clip each of <code>_italic_</code>, <code>&lt;break time=&quot;200ms&quot;/&gt;</code> and <code>API&lt;</code>.</li>'
-        '</ul>'
+        '</ul></details>'
         '</div>'
         '<div class="thesis-col against">'
         '<span class="mono-label">Boundaries</span>'
         '<h3>Not shown, or against it</h3>'
         '<ul>'
+        '<li><strong>Clean controls stayed silent.</strong> Valid tags and near-misses leaked 0 of 5 clips each.</li>'
+        '<li><strong>Transcript only ≠ confirmed by ear.</strong> No person listened to those clips.</li>'
+        '<li><strong>Mixed adversarial results.</strong> Some inputs showed no markup literal in transcripts.</li>'
+        '<li><strong>Sound tags:</strong> an extra sound event appeared in 20 of 20 saved <code>[LAUGH]</code> clips. Sound type was not checked by ear.</li>'
+        '</ul>'
+        '<details class="more"><summary>Full boundaries &amp; caveats</summary><ul>'
         '<li><strong>Clean controls &amp; near-misses stayed silent.</strong> Valid tags (<code>&lt;happy&gt;</code>, <code>[LAUGH]</code>) and <code>&lt; happy&gt;</code>, <code>&lt;happy &gt;</code>, <code>[LAUGH</code>, <code>LAUGH]</code>, <code>[[LAUGH]]</code>, <code>&lt;/angry&gt;</code> leaked 0 of 5 clips each.</li>'
         '<li><strong>Transcript only ≠ confirmed by ear.</strong> Outside the 14 heard clips, Saaras wrote literal markup words in its transcript, but no person listened. The word &ldquo;happy&rdquo; is not confirmed by ear.</li>'
         '<li><strong>Mixed adversarial results.</strong> In the 10-input 105B sweep, <code>API&lt;</code> may be a legitimate reading (&ldquo;less than&rdquo;), while <code>**bold**</code>, currency strings, Hinglish, <code>SQL]</code>, and <code>[SIGH] &lt;whisper&gt;</code> showed no markup literal in transcripts.</li>'
         '<li><strong>Sound tags:</strong> acoustic check found an extra sound event in 20 of 20 saved <code>[LAUGH]</code> clips (2.5–3.4 s vs &le;1.6 s controls); sound type was not checked by ear.</li>'
-        '</ul>'
+        '</ul></details>'
         '</div>'
         '</div></div></section>'
     )
@@ -2706,11 +2758,14 @@ def build():
         '<div>'
         '<p class="mono-label hero-kicker">Bug-hunting harness &middot; verified round-trip</p>'
         '<h1>One stray character.<br><em>&ldquo;Less than,&rdquo;</em> out loud.</h1>'
-        '<p class="hero-lead">We put one extra <code>&lt;</code> before a Hindi sentence and asked the voice to read it. '
-        'It said <strong>&ldquo;less than&rdquo;</strong> out loud, and the API returned '
-        '<strong><code>warnings: null</code></strong>. The same leak showed up in 10 more languages and in broken tags. '
-        'Then we found a second bug: the voice can change a number range. '
-        'Below: what a person heard, what only a transcript shows, and a checker you can try.</p>'
+        '<p class="hero-lead">Add one extra <code>&lt;</code> before a Hindi sentence. '
+        'The voice reads <strong>&ldquo;less than&rdquo;</strong> out loud, and the API sends no warning. '
+        'We found the same leak in 10 more languages and in broken tags. '
+        'A second bug changes number ranges.</p>'
+        '<details class="more hero-more"><summary>For engineers &amp; researchers</summary>'
+        '<p>Anomaly sends text to the TTS model, transcribes the audio with Saaras, and compares the words. '
+        'Calls returned HTTP 200 with <code>warnings: null</code>. '
+        'Only clips marked <em>confirmed by ear</em> were heard by a person. Raw logs are in the archive below.</p></details>'
         '<div class="hero-actions">'
         '<a class="btn accent" href="#checker">Check your text &darr;</a>'
         '<a class="btn ghost" href="#dose">See the dose bug &darr;</a>'
@@ -2748,8 +2803,7 @@ def build():
         '<div class="band-header">'
         '<div><span class="mono-label band-eyebrow">06 / Full evidence log</span>'
         '<h2>Searchable research archive.</h2></div>'
-        '<p class="band-sub">Every run log, transcript, warning, and request ID from the investigation. '
-        'Click any request ID to copy it directly.</p>'
+        '<p class="band-sub">All run logs, transcripts, warnings, and request IDs. Click any ID to copy it.</p>'
         '</div>'
         '<div class="archive-tools">'
         '<label class="sr-only" for="archive-search">Search archive rows</label>'
