@@ -610,7 +610,8 @@ code {
   margin-bottom: clamp(1.75rem, 3.4vw, 2.75rem);
 }
 
-.band-eyebrow { display: block; margin-bottom: 0.65rem; color: var(--signal); }
+.band-eyebrow { display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.65rem; color: var(--signal); }
+.band-eyebrow::before { content: ""; width: 1.9rem; height: 2px; background: var(--signal); flex-shrink: 0; }
 
 .band-header h2 {
   margin: 0;
@@ -626,11 +627,39 @@ code {
 
 #dose { background: var(--surface); }
 #dose .band-header h2 { font-size: clamp(2.9rem, 6.2vw, 5.5rem); max-width: 15ch; }
+#dose .table-wrap table { min-width: 640px; }
 #dose .table-wrap td { font-size: 0.94rem; }
 #dose .table-wrap td:first-child code { background: var(--signal-wash); color: var(--signal-deep); font-weight: 600; padding: 0.12em 0.38em; }
 #dose .table-wrap td:nth-child(2) { color: var(--signal-deep); font-weight: 500; }
 #dose .table-wrap td:last-child code { background: var(--forest-wash); color: var(--forest); font-weight: 600; padding: 0.12em 0.38em; }
 #dose .insight-callout { border-left-color: var(--forest); background: var(--forest-wash); }
+
+.squiggle {
+  padding-bottom: 0.08em;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 30 2, 55 11, 80 6 S 130 2, 155 8 S 185 10, 198 5' fill='none' stroke='%23c02d14' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 0.16em;
+}
+
+.dose-aside { display: flex; flex-direction: column; align-items: flex-end; gap: 0.9rem; }
+
+.stamp {
+  display: inline-block;
+  padding: 0.32rem 0.7rem;
+  border: 2px solid var(--signal);
+  border-radius: 2px;
+  outline: 1px solid var(--signal);
+  outline-offset: 2px;
+  color: var(--signal);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  transform: rotate(-2.5deg);
+  background: var(--surface);
+}
 
 /* ── READING GUIDE ── */
 .legend-strip {
@@ -638,6 +667,7 @@ code {
   border-bottom: 2px solid var(--ink);
   padding-block: 1.15rem;
 }
+.legend-title { display: block; margin-bottom: 0.7rem; color: var(--ink-soft); }
 .legend-list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -891,7 +921,9 @@ mark.hl-clean    { background: rgba(28, 107, 70, 0.13);  color: var(--forest);  
   border-radius: var(--radius);
   padding: 1.4rem;
   box-shadow: var(--shadow);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
+.finding-card:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
 
 .finding-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.9rem; }
 
@@ -1036,6 +1068,7 @@ mark.hl-clean    { background: rgba(28, 107, 70, 0.13);  color: var(--forest);  
 /* ── THESIS (BLACK SPREAD) ── */
 .thesis-band { background: var(--ink) !important; border-bottom: 0; color: var(--on-ink); }
 .thesis-band .band-eyebrow { color: #ff8a73; }
+.thesis-band .band-eyebrow::before { background: #ff8a73; }
 
 .thesis-quote {
   font-family: var(--serif);
@@ -1071,7 +1104,7 @@ mark.hl-clean    { background: rgba(28, 107, 70, 0.13);  color: var(--forest);  
   border-radius: var(--radius);
   background: var(--surface);
 }
-.table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.table-wrap table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.88rem; }
 .table-wrap th {
   text-align: left; padding: 0.6rem 0.85rem;
   background: var(--bg-inset); border-bottom: 1.5px solid var(--ink);
@@ -1222,6 +1255,7 @@ mark.hl-clean    { background: rgba(28, 107, 70, 0.13);  color: var(--forest);  
   .hero-grid, .workbench { grid-template-columns: 1fr; }
   .hero::after { display: none; }
   .band-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .dose-aside { align-items: flex-start; }
   .findings-grid, .secondary-grid { grid-template-columns: 1fr; }
   .lang-head-row, .lang-row { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
   .lang-head-row span:nth-child(n+3), .lang-row > *:nth-child(n+3) { display: none; }
@@ -2033,7 +2067,7 @@ def hero_specimen_html(data):
 
     return (
         '<aside class="specimen-plate" aria-label="Interactive evidence specimens">'
-        '<div class="specimen-bar"><span class="mono-label">Evidence Specimen</span>'
+        '<div class="specimen-bar"><span class="mono-label">Exhibit A &middot; live specimen</span>'
         '<span class="mono-label">Click a trigger</span></div>'
         f'<div class="specimen-tabs" role="tablist">{"".join(tabs)}</div>'
         f'<div class="specimen-body">{"".join(panels)}</div>'
@@ -2053,11 +2087,14 @@ def dose_finding_html():
         '<div class="wrap">'
         '<div class="band-header">'
         '<div><span class="mono-label band-eyebrow">Lead finding</span>'
-        '<h2>A voice can change your medicine dose.</h2></div>'
+        '<h2>A voice can change <span class="squiggle">your medicine dose.</span></h2></div>'
+        '<div class="dose-aside">'
         '<p class="band-sub">This happened on both Sarvam&rsquo;s latest TTS model '
         '(<code>sarvam-latest-tts</code>) and <code>bulbul:v4-flash</code>, with the same Hindi voice '
         '<code>simran_hi_narration</code>. The user confirmed repeat 1 by ear on both models. '
         'Repeat 2 and repeat 3 are transcript results only.</p>'
+        '<span class="stamp">Repeat 1 &middot; heard by ear</span>'
+        '</div>'
         '</div>'
         '<div class="table-wrap"><table><thead><tr>'
         '<th>Input</th><th>What was heard</th><th>Fixed input</th>'
@@ -2658,9 +2695,7 @@ def build():
         '<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>'
         '</nav>',
         '<main id="top">',
-        # Lead finding: number ranges (first on the page)
-        dose_finding_html(),
-        # Hero
+        # Hero: the hook
         '<header class="hero">'
         '<div class="wrap">'
         '<div class="hero-top mono-label">'
@@ -2671,12 +2706,14 @@ def build():
         '<div>'
         '<p class="mono-label hero-kicker">Bug-hunting harness &middot; verified round-trip</p>'
         '<h1>One stray character.<br><em>&ldquo;Less than,&rdquo;</em> out loud.</h1>'
-        '<p class="hero-lead">A lone <code>&lt;</code> or <code>&gt;</code> leaks into speech with '
-        '<strong><code>warnings: null</code></strong> across every tested language. '
-        'Transcript hits and the <strong>14 bracket clips confirmed by ear</strong> are kept strictly separate below.</p>'
+        '<p class="hero-lead">We put one extra <code>&lt;</code> before a Hindi sentence and asked the voice to read it. '
+        'It said <strong>&ldquo;less than&rdquo;</strong> out loud, and the API returned '
+        '<strong><code>warnings: null</code></strong>. The same leak showed up in 10 more languages and in broken tags. '
+        'Then we found a second bug: the voice can change a number range. '
+        'Below: what a person heard, what only a transcript shows, and a checker you can try.</p>'
         '<div class="hero-actions">'
         '<a class="btn accent" href="#checker">Check your text &darr;</a>'
-        '<a class="btn ghost" href="#languages-viz">See 11 languages &rarr;</a>'
+        '<a class="btn ghost" href="#dose">See the dose bug &darr;</a>'
         '</div></div>'
         f'{hero_specimen_html(data)}'
         '</div></div>'
@@ -2688,8 +2725,12 @@ def build():
         '<div class="kpi-cell"><div class="kpi-value forest tnum">0</div><div class="kpi-label">/ 35 clean controls leaked</div></div>'
         '</div></div></div>'
         '</header>',
+        # Lead finding: the stakes (below the stray-character hook)
+        dose_finding_html(),
         # Plain-language reading guide
-        '<div class="legend-strip"><div class="wrap"><dl class="legend-list">'
+        '<div class="legend-strip"><div class="wrap">'
+        '<span class="mono-label legend-title">How to read this page</span>'
+        '<dl class="legend-list">'
         '<div><dt>Confirmed by ear</dt><dd>A person listened to that clip and heard it.</dd></div>'
         '<div><dt>Transcript only</dt><dd>Speech-to-text wrote the words; no person listened yet.</dd></div>'
         '<div><dt>warnings: null</dt><dd>The API returned no warning for that call.</dd></div>'
