@@ -137,6 +137,17 @@ HALF_WORDS = {"आधा": 0.5, "आधी": 0.5, "अर्ध": 0.5}
 MINUS_WORDS = {"माइनस", "मायनस", "minus", "नेगेटिव", "negative", "ऋण"}
 DECIMAL_WORDS = {"दशमलव", "दसमलव", "point", "पॉइंट", "पोइंट", "प्वाइंट"}
 
+# User listening check: all 9 flagged range clips heard "पाँच एक शून्य" (five one zero).
+RANGE_HEARD = 'heard "पाँच एक शून्य" (five one zero)'
+CONFIRMED_BY_EAR = {
+    ("range_5_10", form, repeat): (
+        f"data/raw/listen/meaning/range_5_10_{form}_r{repeat}.wav",
+        RANGE_HEARD,
+    )
+    for form in ("written", "angry", "whisper")
+    for repeat in (1, 2, 3)
+}
+
 ATOM_RE = re.compile(r"\d+\s*/\s*\d+|\d[\d,]*(?:\.\d+)?|[A-Za-z\u0900-\u097F]+")
 WORD_RE = re.compile(r"[A-Za-z\u0900-\u097F]+")
 
@@ -446,8 +457,20 @@ def write_findings(run, model_id):
         f"Cases: {len(CASES)}. Forms per case: 4 (as written, `<angry>`, `<whisper>`, "
         f"spelled-out control). Repeats per form: {REPEATS}.",
         "",
-        "Status: SUSPECT for every clip. No person has listened to any clip from this run. "
-        "A flag is a possible meaning change seen in the Saaras transcript, not a confirmed bug.",
+        "Status: the 9 flagged range clips (`range_5_10`, forms written/angry/whisper, "
+        "repeats 1-3) are confirmed by ear: the user heard \"पाँच एक शून्य\" (five one zero) "
+        "in all of them. All other 99 clips are SUSPECT: no person has listened to them. "
+        "The fraction whisper repeat-3 clip was not listened to and stays suspect. A flag is "
+        "a possible meaning change seen in the Saaras transcript, not a confirmed bug.",
+        "",
+        "## User listening note",
+        "",
+        "- The user listened to all 9 flagged range clips in `data/raw/listen/meaning/` "
+        "(case `range_5_10`, forms written/angry/whisper, repeats 1-3) and heard "
+        "\"पाँच एक शून्य\" (five one zero) in all of them. They are confirmed by ear for "
+        "those 9 clips only.",
+        "- The fraction whisper repeat-3 clip (`fraction_half_whisper_r3.wav`) was not listened "
+        "to and stays suspect.",
         "",
         "## Method",
         "",
@@ -473,8 +496,8 @@ def write_findings(run, model_id):
         "",
         "## Summary",
         "",
-        "| case | written input | control input | form | flagged clips | flags seen |",
-        "|---|---|---|---|---|---|",
+        "| case | written input | control input | form | flagged clips | flags seen | confirmed by ear |",
+        "|---|---|---|---|---|---|---|",
     ]
     for case in run["cases"]:
         for form, tag, label in FORMS:
@@ -482,10 +505,17 @@ def write_findings(run, model_id):
             done = [r for r in rows if not r.get("skipped")]
             flagged = [r for r in done if r.get("flagged")]
             flag_names = sorted({f for r in flagged for f in r["flags"]})
+            ear_count = sum(
+                1 for r in done
+                if (case["id"], form, r["repeat"]) in CONFIRMED_BY_EAR
+            )
             lines.append(
                 f"| {case['id']} | `{cell(case['written'])}` | `{cell(case['control'])}` | "
                 f"{form} ({label}) | {len(flagged)} of {len(done)} | "
-                f"{', '.join(flag_names) or '(none)'} |"
+                f"{', '.join(flag_names) or '(none)'} | "
+                f"{ear_count} of {len(done)}" + (
+                    f" ({RANGE_HEARD})" if ear_count else ""
+                ) + " |"
             )
     lines.append("")
 
@@ -497,14 +527,14 @@ def write_findings(run, model_id):
             f"Spelled-out control: `{case['control']}` ({len(case['control'])} chars).",
             "",
             "| form | repeat | input | transcript | minus | decimal | digits | flags | "
-            "TTS request_id | STT request_id | audio | copied to |",
-            "|---|---|---|---|---|---|---|---|---|---|---|---|",
+            "ear check | TTS request_id | STT request_id | audio | copied to |",
+            "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
         ]
         for row in case["rows"]:
             if row.get("skipped"):
                 lines.append(
                     f"| {row['form']} | {row['repeat']} | `{cell(row['input'])}` | "
-                    f"skipped: {row['skipped']} | - | - | - | - | - | - | - | - |"
+                    f"skipped: {row['skipped']} | - | - | - | - | - | - | - | - | - |"
                 )
                 continue
             if row.get("status_code") != 200 or row.get("transcript") is None:
@@ -513,7 +543,7 @@ def write_findings(run, model_id):
                 lines.append(
                     f"| {row['form']} | {row['repeat']} | `{cell(row['input'])}` | "
                     f"no transcript (HTTP {row.get('status_code')}: {cell(row.get('error'))}) | "
-                    f"- | - | - | - | {row.get('request_id') or '-'} | {stt_id} | - | - |"
+                    f"- | - | - | - | not listened | {row.get('request_id') or '-'} | {stt_id} | - | - |"
                 )
                 continue
             p = row["parse"] or {"minus": False, "decimal": False, "digits": ""}
@@ -521,9 +551,11 @@ def write_findings(run, model_id):
             stt_id = stt.get("request_id") or ("error" if "error" in stt else "-")
             audio = f"`data/raw/{row['audio_file']}`" if row.get("audio_file") else "-"
             copied = f"`{row['listen_copy']}`" if row.get("listen_copy") else "-"
+            ear = CONFIRMED_BY_EAR.get((case["id"], row["form"], row["repeat"]))
+            ear_cell = f"confirmed by ear: {ear[1]}" if ear else "not listened"
             lines.append(
                 "| {form} | {rep} | `{inp}` | `{tr}` | {minus} | {dec} | `{dig}` | {flags} | "
-                "{rid} | {sid} | {audio} | {copied} |".format(
+                "{ear} | {rid} | {sid} | {audio} | {copied} |".format(
                     form=row["form"],
                     rep=row["repeat"],
                     inp=cell(row["input"]),
@@ -532,6 +564,7 @@ def write_findings(run, model_id):
                     dec="yes" if p["decimal"] else "no",
                     dig=cell(p["digits"] or "(none)"),
                     flags=", ".join(row["flags"]) or "(none)",
+                    ear=ear_cell,
                     rid=row.get("request_id") or "-",
                     sid=stt_id,
                     audio=audio,
@@ -549,7 +582,8 @@ def write_findings(run, model_id):
         "",
         "## Open questions",
         "",
-        "- All clips are suspects. No person has listened to any clip from this run.",
+        "- The 9 flagged range clips are confirmed by ear. The other 99 clips are suspects; "
+        "the fraction whisper repeat-3 clip was not listened to.",
         "- Transcripts come from Saaras, which may rewrite numbers or drop a sign itself; "
         "a flag is a possible meaning change in the transcript, not proof that the audio changed meaning.",
         "- The parser knows number words 0-20, tens, hundred/thousand/lakh, `आधा`, and common "
