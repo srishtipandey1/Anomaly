@@ -88,6 +88,18 @@
     bold: {
       summary: "Markdown **bold**: 1 clip became \"बोल्ड\"; no asterisk was heard in the transcript.",
       requestIds: ["20261226_63d546e8-2cc3-45e3-8fcb-c594b66d9074"]
+    },
+    numberRange: {
+      summary: "Number ranges with a hyphen, on both sarvam-latest-tts and bulbul:v4-flash: repeat 1 confirmed by ear (10-15 mg and 5-10 spoken as one number; ₹500-1000 with \"rupees\" spelled out). Repeats 2-3 are transcript results. Spelling the range with से worked on repeat 1 of both models.",
+      requestIds: [
+        "20261227_bbed1532-006c-4b8b-a83f-2870fd396cc5",
+        "20261227_a665565d-ba54-4fea-9253-f5385197a731",
+        "20261227_c31261d4-f11d-4461-b2cb-027d81d4868d",
+        "20261227_93690995-ef32-40b6-a356-f565bacce2dd",
+        "20261227_70dc3a37-0f91-4449-aff1-c82c672aeaba",
+        "20261227_509199f2-a385-4aba-96a4-f034a090efb9",
+        "20261227_a169c4f9-c2ca-4c66-bb81-cba4c4a31c52"
+      ]
     }
   };
 
@@ -152,6 +164,38 @@
       title: "Near-miss sound tag: " + m[0],
       detail: "Tested: 0 of 5 clips leaked for this shape ([LAUGH, LAUGH], [[LAUGH]]). Left unchanged.",
       evidenceKeys: ["nearMissSound"] };
+  }
+
+  // Number-hyphen-number range: flag it, suggest "से" for Hindi, never change it.
+  // Phone numbers and dates are left alone.
+  function numberRange(m, text, i) {
+    var token = m[0];
+    var prev = i > 0 ? text[i - 1] : "";
+    var prev2 = i > 1 ? text[i - 2] : "";
+    if (/[0-9]/.test(prev)) return null;
+    if (prev === "-" && /[0-9]/.test(prev2)) return null;
+    var groups = token.split(/\s*-\s*/);
+    if (groups.length !== 2) return null; // 3+ parts: date or multi-part phone number
+    var a = groups[0];
+    var b = groups[1];
+    if (prev === "+") return null; // +91-...
+    if (a.length + b.length >= 10) return null; // phone-like (10 or more digits)
+    if (a.length === 5 && b.length === 5) return null; // 5-5 phone number
+    if (a.length > 1 && a.charAt(0) === "0") return null; // leading 0: STD code
+    if (a.length === 4 && b.length <= 2 && /^(19|20)[0-9]{2}$/.test(a)) return null; // year-month
+    var before = text.slice(Math.max(0, i - 16), i);
+    if (/(?:phone|tel|mobile|call|contact|फ[़ो]?न|मोबाइल|नंबर)\s*[:=]?\s*$/i.test(before)) return null;
+    var suggestion = a + " से " + b;
+    var detail = "Risk: the voice may read the range as one number or spell symbols aloud. " +
+      "Confirmed by ear on repeat 1 on both Sarvam's latest TTS model and bulbul:v4-flash; " +
+      "10-15 mg was heard as \"एक शून्य एक पाँच mg\" and 5-10 as \"पाँच एक शून्य\" (one number). " +
+      "Repeats 2-3 are transcript results. For Hindi, write \"" + suggestion + "\" (use से). " +
+      "Text is not changed here: choose the fix yourself.";
+    return { length: token.length, kind: "number-range", risk: "leak", status: "confirmed_by_ear",
+      title: "Number range with hyphen: " + token,
+      detail: detail,
+      keptNote: "Left " + token + " unchanged: for Hindi, choose \"" + suggestion + "\" (use से) instead of the hyphen.",
+      evidenceKeys: ["numberRange"] };
   }
 
   function notTested(m, title, detail) {
@@ -250,6 +294,8 @@
           detail: "Same shape as SQL] (1 clip): the transcript showed no markup literal. Left unchanged.",
           evidenceKeys: ["wordBracket"] };
       } },
+    // Number-hyphen-number range (phone numbers and dates excluded).
+    { re: /[0-9]+(?:\s*-\s*[0-9]+)+/y, make: numberRange },
     // Other square brackets: no test.
     { re: /[\[\]]/y,
       make: function (m) { return notTested(m, "Not tested: bracket " + m[0]); } },

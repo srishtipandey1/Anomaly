@@ -246,6 +246,68 @@ test("mixed example reports leak, clean and untested items with request IDs", ()
   });
 });
 
+/* ---------- number-hyphen-number range rule ---------- */
+
+test("range: 10-15 mg is flagged, suggests से, and is left unchanged", () => {
+  const text = "दवा 10-15 mg है।";
+  const res = only(text, "number-range", "confirmed_by_ear");
+  const hit = res.matches[0];
+  assert.strictEqual(hit.risk, "leak");
+  assert.strictEqual(hit.token, "10-15");
+  assert.ok(hit.detail.includes("से"));
+  assert.ok(hit.keptNote.includes("10 से 15"));
+  assert.ok(hit.requestIds.includes("20261227_a665565d-ba54-4fea-9253-f5385197a731"));
+  assert.strictEqual(res.cleaned, text, "range must not be rewritten automatically");
+  assert.strictEqual(res.changes.length, 0);
+});
+
+test("range: ₹500-1000 is flagged and suggests 500 से 1000 without changing text", () => {
+  const text = "कीमत ₹500-1000 है।";
+  const res = only(text, "number-range", "confirmed_by_ear");
+  assert.strictEqual(res.matches[0].token, "500-1000");
+  assert.ok(res.matches[0].keptNote.includes("500 से 1000"));
+  assert.strictEqual(res.cleaned, text);
+});
+
+test("range: 5-10 and spaced 5 - 10 are flagged and left unchanged", () => {
+  ["खुराक 5-10 गोलियां हैं।", "खुराक 5 - 10 गोलियां हैं।"].forEach((text) => {
+    const res = only(text, "number-range", "confirmed_by_ear");
+    assert.ok(res.matches[0].keptNote.includes("5 से 10"), text);
+    assert.strictEqual(res.cleaned, text, text);
+  });
+});
+
+test("range rule leaves phone numbers alone", () => {
+  ["98765-43210", "+91-98765-43210", "Call 98765-43210 now", "फ़ोन 98765-43210", "022-12345678"].forEach((text) => {
+    const res = checker.analyze(text);
+    assert.strictEqual(res.matches.length, 0, text);
+    assert.strictEqual(res.cleaned, text, text);
+  });
+});
+
+test("range rule leaves dates alone", () => {
+  ["2026-12-27", "27-12-2026", "2026-12", "Meeting on 2026-12-27"].forEach((text) => {
+    const res = checker.analyze(text);
+    assert.strictEqual(res.matches.length, 0, text);
+    assert.strictEqual(res.cleaned, text, text);
+  });
+});
+
+test("range rule ignores single amounts like ₹500 and ₹1000", () => {
+  ["कीमत ₹500 है।", "कीमत ₹1000 है।"].forEach((text) => {
+    assert.strictEqual(checker.analyze(text).matches.length, 0, text);
+  });
+});
+
+test("range rule works with other markup and still never rewrites the range", () => {
+  const text = "<happy> दवा 10-15 mg है। <<happy>";
+  const res = checker.analyze(text);
+  assert.deepStrictEqual(kinds(text), ["valid-emotion-tag", "number-range", "broken-emotion-tag"]);
+  assert.ok(res.cleaned.includes("10-15"), "range kept as written");
+  assert.ok(res.cleaned.startsWith("<happy> "), "valid tag kept");
+  assert.strictEqual(res.changes.length, 1, "only the broken tag is changed");
+});
+
 if (!process.exitCode) {
   console.log("All " + passed + " checker tests passed.");
 }

@@ -1861,6 +1861,42 @@ def hero_specimen_html(data):
     )
 
 
+def dose_finding_html():
+    rows = [
+        (c("दवा 10-15 mg है।"), "&ldquo;एक शून्य एक पाँच mg&rdquo; (one zero one five mg)", c("दवा 10 से 15 mg है।")),
+        (c("कीमत ₹500-1000 है।"), '&ldquo;पाँच सौ&rdquo;, then &ldquo;rupees&rdquo; spelled letter by letter, then &ldquo;one zero zero zero&rdquo;', c("कीमत 500 से 1000 रुपये है।")),
+        (c("खुराक 5-10 गोलियां हैं।"), "&ldquo;पाँच एक शून्य&rdquo; (five one zero)", c("खुराक 5 से 10 गोलियां हैं।")),
+    ]
+    body = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{d}</td></tr>" for a, b, d in rows)
+    return (
+        '<section class="band band-soft" id="dose">'
+        '<div class="wrap">'
+        '<div class="band-header">'
+        '<div><span class="mono-label band-eyebrow">Lead finding</span>'
+        '<h2>A voice can change your medicine dose.</h2></div>'
+        '<p class="band-sub">This happened on both Sarvam&rsquo;s latest TTS model '
+        '(<code>sarvam-latest-tts</code>) and <code>bulbul:v4-flash</code>, with the same Hindi voice '
+        '<code>simran_hi_narration</code>. The user confirmed repeat 1 by ear on both models. '
+        'Repeat 2 and repeat 3 are transcript results only.</p>'
+        '</div>'
+        '<div class="table-wrap"><table><thead><tr>'
+        '<th>Input</th><th>What was heard</th><th>Fixed input</th>'
+        '</tr></thead><tbody>'
+        f'{body}'
+        '</tbody></table></div>'
+        '<div class="insight-callout">'
+        '<strong>Fix:</strong> write the range with <code>से</code> in Hindi. '
+        'Repeat 1 on both models read the fixed inputs correctly: '
+        '<code>दवा 10 से 15 mg है।</code> (&ldquo;दस से पंद्रह मिलीग्राम&rdquo;), '
+        '<code>कीमत 500 से 1000 रुपये है।</code> (&ldquo;पाँच सौ से एक हज़ार&rdquo; on '
+        '<code>sarvam-latest-tts</code>; &ldquo;पाँच सौ से एक हज़ार रुपये&rdquo; on '
+        '<code>bulbul:v4-flash</code>), and the control <code>खुराक 5 से 10 गोलियां हैं।</code> '
+        'sounded fine. Files: <code>findings/ranges.md</code>, <code>findings/fixes.md</code>.'
+        '</div>'
+        '</div></section>'
+    )
+
+
 def checker_html():
     chips = []
     for label, text in CHECKER_EXAMPLES:
@@ -1914,7 +1950,9 @@ def checker_html():
         '<ul class="notes" id="checker-notes"></ul>'
         '<p class="check-help">Fixes broken supported emotion tags and known leaking markup while leaving valid tags untouched. '
         'A lone <code>&lt;</code> that could mean &ldquo;less than&rdquo; is never removed. '
-        'Engine: <code>scripts/checker.js</code> &middot; Tests: <code>tests/test_checker.js</code> (26 passing).</p>'
+        'A hyphenated number range such as <code>10-15</code> is flagged with a suggested '
+        '<code>से</code> fix for Hindi, but is never rewritten automatically; phone numbers and dates are left alone. '
+        'Engine: <code>scripts/checker.js</code> &middot; Tests: <code>tests/test_checker.js</code> (33 passing).</p>'
         '</div></div>'
         # Right pane
         '<div class="panel">'
@@ -2439,6 +2477,8 @@ def build():
         '<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>'
         '</nav>',
         '<main id="top">',
+        # Lead finding: number ranges (first on the page)
+        dose_finding_html(),
         # Hero
         '<header class="hero">'
         '<div class="wrap">'

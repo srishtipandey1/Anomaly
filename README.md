@@ -2,6 +2,18 @@
 
 > The model's tag parser leaks malformed syntax into speech. The leak is silent (warnings null), reproducible, and survives across languages. A single stray character is enough.
 
+## A voice can change your medicine dose.
+
+This happened on both Sarvam's latest TTS model (`sarvam-latest-tts`) and `bulbul:v4-flash` (same Hindi voice `simran_hi_narration`). The user confirmed repeat 1 by ear on both models; repeat 2 and repeat 3 are transcript results only.
+
+| Input | What was heard (repeat 1, both models) | Fixed input |
+|---|---|---|
+| `दवा 10-15 mg है।` | "एक शून्य एक पाँच mg" (one zero one five mg) | `दवा 10 से 15 mg है।` |
+| `कीमत ₹500-1000 है।` | "पाँच सौ", then "rupees" spelled letter by letter, then "one zero zero zero" | `कीमत 500 से 1000 रुपये है।` |
+| `खुराक 5-10 गोलियां हैं।` | "पाँच एक शून्य" (five one zero) | `खुराक 5 से 10 गोलियां हैं।` |
+
+Write the range with `से` in Hindi. Repeat 1 on both models read the fixed inputs correctly: `दवा 10 से 15 mg है।` ("दस से पंद्रह मिलीग्राम"), `कीमत 500 से 1000 रुपये है।` ("पाँच सौ से एक हज़ार" on `sarvam-latest-tts`; "पाँच सौ से एक हज़ार रुपये" on `bulbul:v4-flash`), and the control `खुराक 5 से 10 गोलियां हैं।` sounded fine. The fixed-input transcripts were clean in all 3 repeats of both models. Files: `findings/ranges.md`, `findings/fixes.md`.
+
 ## Thesis
 
 The model's tag parser leaks malformed syntax into speech. The leak is silent (`warnings` is `null` in 21 of 25 flagged tag-typo clips; the other 4 raised only a generic quality warning that does not name the leaked words), reproducible (the same input leaks again on every repeat), and survives across languages (all 11 tested TTS languages; 3 of 3 repeats each for the 10 translated languages). A single stray character is enough: `<` alone.
@@ -67,7 +79,7 @@ Anomaly sends test text to the TTS model, transcribes the audio with Saaras spee
 | Warning summaries | `src/summary_llm.py` | Asks Sarvam 105B to turn raw warnings into plain-language sentences (unreviewed until read). |
 | Acoustic check | `scripts/acoustic_check.py` | Lightweight WAV duration/energy check on saved `[LAUGH]` clips. Output in `data/raw/acoustic_check.json` (ignored). |
 | Findings package | `scripts/build_findings_json.py` | Builds `findings.json` from the saved run data and applies the status rule (confirmed_by_ear / transcript_only / suspect). |
-| Text checker | `scripts/checker.js` | Browser-only checker in `docs/index.html`. Highlights risky brackets and markup, shows matching evidence and request IDs, labels untested patterns "Not tested", and offers a cleaned copy with a copy button. Never removes a lone `<`. No API calls. Tests: `tests/test_checker.js`. |
+| Text checker | `scripts/checker.js` | Browser-only checker in `docs/index.html`. Highlights risky brackets, markup and hyphenated number ranges (number-hyphen-number), shows matching evidence and request IDs, labels untested patterns "Not tested", and offers a cleaned copy with a copy button. A range is flagged with a suggested `से` fix for Hindi but is never rewritten automatically; phone numbers and dates are left alone. Never removes a lone `<`. No API calls. Tests: `tests/test_checker.js` (33 tests). |
 | Results page | `docs/index.html` | Full-width editorial report with oversized type, a browser-only checker, measured findings, evidence boundaries, sticky section navigation and a collapsed archive for full tables. Includes no audio and makes no API calls. Built by `scripts/build_results.py`. |
 
 Not built yet: fuzzer, 105B hunting agent, regression suite.
@@ -205,7 +217,7 @@ Rebuild the results page:
 .venv\Scripts\python.exe scripts\build_results.py
 ```
 
-Run the checker tests (Node; every pattern in `findings/typos.md`, no API calls):
+Run the checker tests (Node; every pattern in `findings/typos.md`, the stray brackets, number ranges and cleaning safety, no API calls):
 
 ```powershell
 node tests\test_checker.js
@@ -308,7 +320,7 @@ From `PROBES.md` (each case run once, Hindi, speaker `simran_hi_narration`):
 - Translations and the 105B expected speech are unreviewed. Malayalam and Odia used a Hindi voice.
 - The 10 adversarial inputs and the probes ran once each; no failure rate and no repeat rate. Adversarial items 2, 3 and 10 were heard by ear at repeat 1; the other 7 were not listened to. The acoustic check only measures duration and energy, not the sound type.
 - The fuzzer, 105B hunting agent and regression suite are not built yet.
-- The text checker in `docs/index.html` has 26 Node tests covering every pattern in `findings/typos.md`. Untested patterns are labeled "Not tested". The page was checked in a browser at desktop width; the phone layout was checked for horizontal overflow only, not viewed.
+- The text checker in `docs/index.html` has 33 Node tests covering every pattern in `findings/typos.md`, stray brackets, the number-range rule (phone numbers and dates left alone, text never rewritten automatically) and cleaning safety. Untested patterns are labeled "Not tested". The page was checked in a browser at desktop width; the phone layout was checked for horizontal overflow only, not viewed.
 - `data/raw/` (audio, cache) is local only, so audio paths in the documents are not in the repo.
 
 ## Products and languages used
