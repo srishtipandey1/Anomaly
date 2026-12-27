@@ -69,6 +69,20 @@ CASES = [
     {"id": CONTROL_ID, "note": "spelled-out control with से", "text": "खुराक 5 से 10 गोलियां हैं।"},
 ]
 
+# User listening checks of all 16 repeat-1 clips in data/raw/listen/ranges/
+# (both models gave the same hearing): case_id -> what the user heard.
+EAR_HEARD = {
+    "range_5_10": 'heard "पाँच एक शून्य" (five one zero)',
+    "range_5_sp_10": 'heard "पाँच दस"',
+    "range_5_ndash_10": 'heard "पाँच दस"',
+    "range_2_3_days": "sounded fine",
+    "range_rupee_500_1000": 'heard "पाँच सौ", then "rupees" spelled letter by letter, '
+                            'then "one zero zero zero"',
+    "range_10_15_mg": 'heard "एक शून्य एक पाँच mg" (one zero one five mg)',
+    "range_3_0": "sounded fine",
+    CONTROL_ID: "sounded fine",
+}
+
 
 def model_id_for(key, env_model_id):
     return env_model_id if key == "latest" else BULBUL_MODEL
@@ -285,15 +299,25 @@ def write_findings(run, model_id):
     apply_detector(run)
     calls = run.get("calls") or {}
     lines = [
-        "# Hyphenated range hunt: spoken ranges (suspect)",
+        "# Hyphenated range hunt: spoken ranges",
         "",
         f"Run (UTC): {run['timestamp_utc']}. Models: {LATEST_PUBLIC} and {BULBUL_MODEL}. "
         f"Speaker on both models: {SPEAKER}. Language: {LANGUAGE}.",
         f"Inputs: {len(CASES)} (seven range forms and one spelled-out control). "
         f"Repeats per input per model: {REPEATS}.",
         "",
-        "Status: SUSPECT for every clip. No person has listened to any clip from this run. "
+        "Status: all 16 repeat-1 clips in `data/raw/listen/ranges/` are confirmed by ear. "
+        "All 32 repeat-2/3 clips are SUSPECT: no person has listened to them. "
         "A flag is a possible meaning change seen in the Saaras transcript, not a confirmed bug.",
+        "",
+        "## User listening note",
+        "",
+        "- The user listened to all 16 clips in `data/raw/listen/ranges/` (repeat 1 of every "
+        "input on both models). On both models:",
+    ]
+    for case in CASES:
+        lines.append(f"  - `{case['id']}` (`{case['text']}`): {EAR_HEARD[case['id']]}.")
+    lines += [
         "",
         "## Method",
         "",
@@ -317,18 +341,19 @@ def write_findings(run, model_id):
         "",
         "## Summary",
         "",
-        "| model | case | input | clips flagged | flags seen | warnings (per clip) |",
-        "|---|---|---|---|---|---|",
+        "| model | case | input | clips flagged | flags seen | warnings (per clip) | confirmed by ear |",
+        "|---|---|---|---|---|---|---|",
     ]
     for model in run["models"]:
         for case in model["cases"]:
             rows = [r for r in case["rows"] if not r.get("skipped")]
             flagged = [r for r in rows if r.get("flagged")]
             flag_names = sorted({f for r in flagged for f in r["flags"]})
+            ear = f"1 of {len(rows)} (repeat 1: {EAR_HEARD[case['id']]})"
             lines.append(
                 f"| {model['label']} | {case['id']} | `{cell(case['text'])}` | "
                 f"{len(flagged)} of {len(rows)} | {', '.join(flag_names) or '(none)'} | "
-                f"{warning_counts(rows)} |"
+                f"{warning_counts(rows)} | {ear} |"
             )
     lines.append("")
 
@@ -350,14 +375,14 @@ def write_findings(run, model_id):
                 f"Flagged: {len(flagged)} of {len(rows)}.",
                 "",
                 "| repeat | input | transcript | digits expected | digits got | flags | warnings | "
-                "TTS request_id | STT request_id | audio | copied to |",
-                "|---|---|---|---|---|---|---|---|---|---|---|",
+                "ear check | TTS request_id | STT request_id | audio | copied to |",
+                "|---|---|---|---|---|---|---|---|---|---|---|---|",
             ]
             for row in case["rows"]:
                 if row.get("skipped"):
                     lines.append(
                         f"| {row['repeat']} | `{cell(row['input'])}` | "
-                        f"skipped: {row['skipped']} | - | - | - | - | - | - | - | - |"
+                        f"skipped: {row['skipped']} | - | - | - | - | - | - | - | - | - |"
                     )
                     continue
                 warns = f"`{json.dumps(row.get('warnings'), ensure_ascii=False)}`"
@@ -369,7 +394,7 @@ def write_findings(run, model_id):
                     lines.append(
                         f"| {row['repeat']} | `{cell(row['input'])}` | "
                         f"no transcript (HTTP {row.get('status_code')}: {cell(row.get('error'))}) | "
-                        f"`{expected['digits']}` | - | - | {warns} | "
+                        f"`{expected['digits']}` | - | - | {warns} | not listened | "
                         f"{row.get('request_id') or '-'} | {cell(stt_id)} | - | - |"
                     )
                     continue
@@ -382,10 +407,15 @@ def write_findings(run, model_id):
                     flags = "control (not flagged)"
                 else:
                     flags = ", ".join(row["flags"]) or "(none)"
+                if row["repeat"] == 1:
+                    ear_cell = f"confirmed by ear: {cell(EAR_HEARD[case['id']])}"
+                else:
+                    ear_cell = "not listened (suspect)"
                 lines.append(
                     f"| {row['repeat']} | `{cell(row['input'])}` | `{cell(row['transcript'])}` | "
                     f"`{expected['digits']}` | `{cell(p['digits'] or '(none)')}` | {flags} | "
-                    f"{warns} | {row.get('request_id') or '-'} | {stt_id} | {audio} | {copied} |"
+                    f"{warns} | {ear_cell} | {row.get('request_id') or '-'} | {stt_id} | "
+                    f"{audio} | {copied} |"
                 )
             lines.append("")
 
@@ -399,7 +429,8 @@ def write_findings(run, model_id):
         "",
         "## Open questions",
         "",
-        "- All clips are suspects. No person has listened to any clip from this run.",
+        "- The 16 repeat-1 clips are confirmed by ear. Repeats 2 and 3 (32 clips) are "
+        "suspects; no person has listened to them.",
         "- Transcripts come from Saaras, which may rewrite numbers or drop a sign itself; "
         "a flag is a possible meaning change in the transcript, not proof that the audio changed meaning.",
         "- The detector compares against the written input's digit tokens; it does not know "
