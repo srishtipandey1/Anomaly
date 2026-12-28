@@ -565,7 +565,7 @@ code {
 }
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .kpi-cell {
   padding: 1.35rem 1.35rem;
@@ -1266,11 +1266,11 @@ mark.hl-clean    { background: rgba(28, 107, 70, 0.13);  color: var(--forest);  
 /* ── RESPONSIVE ── */
 @media (max-width: 1024px) {
   .findings-grid, .secondary-grid { grid-template-columns: 1fr 1fr; }
-  .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kpi-cell { padding: 1.1rem 1.1rem; }
-  .kpi-cell:nth-child(3n) { border-right: 0; padding-right: 0; }
-  .kpi-cell:nth-child(3n+1) { padding-left: 0; }
-  .kpi-cell:nth-child(n+4) { border-top: 1px solid rgba(251, 248, 239, 0.18); }
+  .kpi-cell:nth-child(2n) { border-right: 0; padding-right: 0; }
+  .kpi-cell:nth-child(2n+1) { padding-left: 0; }
+  .kpi-cell:nth-child(n+3) { border-top: 1px solid rgba(251, 248, 239, 0.18); }
   .thesis-grid { grid-template-columns: 1fr; gap: 2.25rem; }
   .legend-list { grid-template-columns: 1fr 1fr; }
 }
@@ -1290,8 +1290,6 @@ mark.hl-clean    { background: rgba(28, 107, 70, 0.13);  color: var(--forest);  
   .kpi-cell:nth-child(2n) { border-right: 0; padding-right: 0; }
   .kpi-cell:nth-child(2n+1) { padding-left: 0; }
   .kpi-cell:nth-child(n+3) { border-top: 1px solid rgba(251, 248, 239, 0.18); }
-  .kpi-cell:nth-child(3n) { border-right: 1px solid rgba(251, 248, 239, 0.18); padding-right: 1rem; }
-  .kpi-cell:nth-child(4) { padding-left: 1rem; }
   .nav-hint { display: none; }
   .panel, .specimen-plate, .finding-card, .lang-matrix, .typo-matrix, .archive-drawer { box-shadow: 3px 3px 0 var(--ink); }
   .legend-list { grid-template-columns: 1fr; }
@@ -1301,8 +1299,6 @@ mark.hl-clean    { background: rgba(28, 107, 70, 0.13);  color: var(--forest);  
   .hero h1 { font-size: clamp(2.6rem, 12vw, 3.4rem); }
   .hero-lead { font-size: 1rem; }
   .band-header h2 { font-size: clamp(2.2rem, 10vw, 3rem); }
-  .kpi-cell:nth-child(5) { display: none; }
-  .kpi-cell:nth-child(4) { padding-left: 0; }
   .drawer-title { font-size: 1.1rem; }
   .drawer-meta .meta-text { display: none; }
   .specimen-tab { padding: 0.45rem 0.65rem; }
@@ -1984,15 +1980,55 @@ def curl_snippet(text, language_code="hi-IN", speaker="simran_hi_narration"):
 
 
 def hero_specimen_html(data):
-    by_id = {f["id"]: f for f in data["findings"]}
-    lt = by_id["stray-lt-less-than"]
-    gt = by_id["stray-gt-greater-than"]
-    brk = by_id["broken-emotion-tags-spoken"]
-    ita = by_id["markdown-underscore-spoken"]
-    ssml = by_id["ssml-break-spoken"]
     sentence = "मुझे यह बिल्कुल पसंद नहीं है।"
+    heard_label = "What I heard (repeat 1)"
+    confirmed = '<span class="badge clean">Confirmed by ear · r1</span>'
 
     specimens = [
+        {
+            "id": "dose_10_15",
+            "tab": "10-15",
+            "input_html": 'दवा <span class="leak-token">10-15</span> mg है।',
+            "raw_input": "दवा 10-15 mg है।",
+            "warning": "warnings: quality-check warning",
+            "warn_cls": "neutral",
+            "result_label": heard_label,
+            "result_html": '<span class="leak-spoken">एक शून्य एक पाँच mg</span> &mdash; one zero one five mg',
+            "status_badge": confirmed,
+            "meta": "Hindi · Sarvam's latest TTS model · quality-check warning on this clip",
+            "extra_html": (
+                '<div class="specimen-field">'
+                '<div class="specimen-field-head">'
+                '<span class="mono-label">bulbul:v3 · What I heard (repeat 1)</span>'
+                f'{confirmed}</div>'
+                '<div class="specimen-text">दस से पंद्रह मिलीग्राम</div>'
+                '</div>'
+            ),
+        },
+        {
+            "id": "dot_5_mg",
+            "tab": ".5 mg",
+            "input_html": 'दवा <span class="leak-token">.5</span> mg है।',
+            "raw_input": "दवा .5 mg है।",
+            "warning": "warnings: null",
+            "warn_cls": "",
+            "result_label": heard_label,
+            "result_html": '<span class="leak-spoken">पाँच मिलीग्राम</span> &mdash; 5 mg',
+            "status_badge": confirmed,
+            "meta": "All 3 models said 5 mg · Hindi · repeat 1",
+        },
+        {
+            "id": "rupee_500_1000",
+            "tab": "₹500-1000",
+            "input_html": 'कीमत <span class="leak-token">₹500-1000</span> है।',
+            "raw_input": "कीमत ₹500-1000 है।",
+            "warning": "warnings: null",
+            "warn_cls": "",
+            "result_label": heard_label,
+            "result_html": '<span class="leak-spoken">पाँच सौ</span>, then &ldquo;rupees&rdquo; spelled letter by letter, then &ldquo;one zero zero zero&rdquo;',
+            "status_badge": confirmed,
+            "meta": "Sarvam's latest TTS model · Hindi · repeat 1",
+        },
         {
             "id": "lt",
             "tab": "<",
@@ -2000,22 +2036,10 @@ def hero_specimen_html(data):
             "raw_input": "<" + sentence,
             "warning": "warnings: null",
             "warn_cls": "",
-            "transcript_html": '<span class="leak-spoken">लेस देन</span> मुझे ये बिल्कुल पसंद नहीं है।',
+            "result_label": "Saaras round-trip transcript",
+            "result_html": '<span class="leak-spoken">लेस देन</span> मुझे ये बिल्कुल पसंद नहीं है।',
             "status_badge": '<span class="badge leak">20 / 20 transcript hits</span>',
             "meta": "Hindi · 1-char trigger · related &lt;&lt;/angry&gt; &amp; 3 language clips heard by ear",
-            "req": lt["request_ids"][0],
-        },
-        {
-            "id": "gt",
-            "tab": ">",
-            "input_html": f'<span class="leak-token">&gt;</span>{html.escape(sentence)}',
-            "raw_input": ">" + sentence,
-            "warning": "warnings: null",
-            "warn_cls": "",
-            "transcript_html": '<span class="leak-spoken">ग्रेटर दैन</span>, मुझे यह बिल्कुल पसंद नहीं है।',
-            "status_badge": '<span class="badge clean">Confirmed by ear · r1</span>',
-            "meta": "Hindi · 10 / 10 repeats leaked · 3 / 3 EN &amp; 3 / 3 BN",
-            "req": gt["request_ids"][0],
         },
         {
             "id": "happy",
@@ -2024,34 +2048,10 @@ def hero_specimen_html(data):
             "raw_input": "<happy" + sentence,
             "warning": "warnings: null",
             "warn_cls": "",
-            "transcript_html": '<span class="leak-spoken">लेस देन हैप्पी</span>, मुझे ये बिल्कुल पसंद नहीं है।',
-            "status_badge": '<span class="badge clean">Confirmed by ear · r1</span>',
+            "result_label": "Saaras round-trip transcript",
+            "result_html": '<span class="leak-spoken">लेस देन हैप्पी</span>, मुझे ये बिल्कुल पसंद नहीं है।',
+            "status_badge": confirmed,
             "meta": "Missing closing &gt; · 5 / 5 leaked · &ldquo;less than&rdquo; heard by ear",
-            "req": brk["inputs"][0]["tts_request_ids"][0],
-        },
-        {
-            "id": "italic",
-            "tab": "_italic_",
-            "input_html": f'&lt;sad&gt; {html.escape(sentence)} <span class="leak-token">_italic_</span>',
-            "raw_input": "<sad> " + sentence + " _italic_",
-            "warning": "warnings: null",
-            "warn_cls": "",
-            "transcript_html": 'मुझे ये बिल्कुल पसंद नहीं है। <span class="leak-spoken">अंडरस्कोर इटैलिक अंडरस्कोर</span>।',
-            "status_badge": '<span class="badge clean">Confirmed by ear · r1</span>',
-            "meta": "Single 105B probe · underscores spoken aloud",
-            "req": ita["tts_request_id"],
-        },
-        {
-            "id": "break",
-            "tab": "<break/>",
-            "input_html": f'&lt;angry&gt; {html.escape(sentence)} <span class="leak-token">&lt;break time="200ms"/&gt;</span>',
-            "raw_input": '<angry> ' + sentence + ' <break time="200ms"/>',
-            "warning": "warnings: null",
-            "warn_cls": "",
-            "transcript_html": 'मुझे ये बिलकुल पसंद नहीं है। <span class="leak-spoken">लेस देन ब्रेक टाइम इक्वल्स टू 00 एम एस बाय ग्रेटर देन</span>।',
-            "status_badge": '<span class="badge clean">Confirmed by ear · r1</span>',
-            "meta": "Single 105B probe · read word-for-word, not a pause",
-            "req": ssml["tts_request_id"],
         },
     ]
 
@@ -2074,12 +2074,13 @@ def hero_specimen_html(data):
             f'<div class="specimen-text">{sp["input_html"]}</div>'
             '</div>'
             '<div class="specimen-arrow-row">'
-            f'<span class="mono-label" style="color:var(--muted)">Saaras round-trip transcript</span>'
+            f'<span class="mono-label" style="color:var(--muted)">{sp["result_label"]}</span>'
             f'{sp["status_badge"]}'
             '</div>'
             '<div class="specimen-field">'
-            f'<div class="specimen-text">{sp["transcript_html"]}</div>'
+            f'<div class="specimen-text">{sp["result_html"]}</div>'
             '</div>'
+            f'{sp.get("extra_html", "")}'
             '</div>'
             '<div class="specimen-foot">'
             f'<span class="specimen-meta">{sp["meta"]}</span>'
@@ -2798,11 +2799,10 @@ def build():
         '<div class="hero-grid">'
         '<div>'
         '<p class="mono-label hero-kicker">Bug-hunting harness &middot; verified round-trip</p>'
-        '<h1>One stray character.<br><em>&ldquo;Less than,&rdquo;</em> out loud.</h1>'
-        '<p class="hero-lead">Add one extra <code>&lt;</code> before a Hindi sentence. '
-        'The voice reads <strong>&ldquo;less than&rdquo;</strong> out loud, and the API sends no warning. '
-        'We found the same leak in 10 more languages and in broken tags. '
-        'A second bug changes number ranges.</p>'
+        '<h1>What you type isn&rsquo;t always<br><em>what it says.</em></h1>'
+        '<p class="hero-lead">Numbers can change: <code>10-15 mg</code> is read as digits, and '
+        '<code>.5 mg</code> as 5 mg. <code>bulbul:v3</code> read the range correctly; the v4 models '
+        'did not. A stray <code>&lt;</code> is spoken as <strong>&ldquo;less than&rdquo;</strong>.</p>'
         '<details class="more hero-more"><summary>How we tested</summary>'
         '<p>Anomaly sends text to the TTS model, transcribes the audio with Saaras, and compares the words. '
         'Calls returned HTTP 200 with <code>warnings: null</code>. '
@@ -2814,11 +2814,10 @@ def build():
         f'{hero_specimen_html(data)}'
         '</div></div>'
         '<div class="kpi-strip"><div class="wrap"><div class="kpi-grid">'
-        '<div class="kpi-cell"><div class="kpi-value signal tnum">100%</div><div class="kpi-label">Hindi <code>&lt;</code> leak rate — 20 of 20 (warnings null)</div></div>'
-        '<div class="kpi-cell"><div class="kpi-value signal tnum">100%</div><div class="kpi-label">Hindi <code>&gt;</code> leak rate — 10 of 10 (warnings null)</div></div>'
-        '<div class="kpi-cell"><div class="kpi-value tnum">11</div><div class="kpi-label">/ 11 listed TTS languages affected</div></div>'
-        '<div class="kpi-cell"><div class="kpi-value forest tnum">14</div><div class="kpi-label">Bracket clips confirmed by ear</div></div>'
-        '<div class="kpi-cell"><div class="kpi-value forest tnum">0</div><div class="kpi-label">/ 35 clean controls leaked</div></div>'
+        '<div class="kpi-cell"><div class="kpi-value tnum">9</div><div class="kpi-label">voices checked by ear on <code>10-15</code></div></div>'
+        '<div class="kpi-cell"><div class="kpi-value signal tnum">3 of 3</div><div class="kpi-label">models said <code>5 mg</code> for <code>.5 mg</code></div></div>'
+        '<div class="kpi-cell"><div class="kpi-value signal tnum">11 of 11</div><div class="kpi-label">languages leaked <code>&lt;</code></div></div>'
+        '<div class="kpi-cell"><div class="kpi-value forest tnum">0 of 35</div><div class="kpi-label">bracket controls leaked</div></div>'
         '</div></div></div>'
         '</header>',
         # Lead finding: the stakes (below the stray-character hook)
