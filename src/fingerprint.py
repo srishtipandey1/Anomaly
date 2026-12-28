@@ -119,6 +119,27 @@ GROUP_SAME = "same mistake on all"
 GROUP_DIFF = "differs by model"
 GROUP_NONE = "no mistake"
 
+# User listening checks: repeat 1 of these written clips in
+# data/raw/listen/fingerprint/ was listened to. (model_key, case_id) -> what the user heard.
+EAR_HEARD = {
+    ("latest", "r_0_5_mg"): '"पाँच मिलीग्राम"',
+    ("flash", "r_0_5_mg"): '"पाँच मिलीग्राम"',
+    ("v3", "r_0_5_mg"): '"पाँच मिलीग्राम"',
+    ("v3", "r_10_15_mg"): '"दस से पंद्रह मिलीग्राम"',
+    ("latest", "r_2_5_5_ml"): '"दो point पाँच ml"',
+    ("flash", "r_2_5_5_ml"): '"दो point पाँच five ml"',
+    ("v3", "r_2_5_5_ml"): '"दो दशमलव पाँच से पाँच ml"',
+    ("latest", "r_100_200"): '"एक शून्य शून्य दो शून्य शून्य mg"',
+    ("v3", "r_100_200"): '"एक सौ से दो सौ मिलीग्राम"',
+    ("latest", "r_1_0_1"): '"एक शून्य एक"',
+}
+
+
+def ear_cell(model_key, case_id, variant, repeat):
+    if variant == "written" and repeat == 1 and (model_key, case_id) in EAR_HEARD:
+        return f"confirmed by ear: heard {EAR_HEARD[(model_key, case_id)]}"
+    return "not listened (suspect)"
+
 
 def make_payload(model_entry, actual_model, text):
     return {
@@ -436,8 +457,25 @@ def write_findings(run, model_id):
         f"Inputs: {len(CASES)} written number forms and one spelled-out control for each "
         f"({len(CASES) * 2} inputs). Repeats per input per model: {REPEATS}.",
         "",
-        "Status: ALL clips are SUSPECT. No person has listened to any clip. A flag is a "
-        "possible meaning change seen in the Saaras transcript, not a confirmed bug.",
+        f"Status: the {len(EAR_HEARD)} written clips the user listened to (repeat 1) are confirmed "
+        "by ear (see the listening note). All other clips are SUSPECT: no person has listened "
+        "to them. A flag is a possible meaning change seen in the Saaras transcript, not a "
+        "confirmed bug.",
+        "",
+        "## User listening note",
+        "",
+        "- The user listened to repeat 1 of these written clips in `data/raw/listen/fingerprint/` "
+        "and heard:",
+        "  - `.5 mg` (`r_0_5_mg`): latest \"पाँच मिलीग्राम\"; bulbul:v4-flash "
+        "\"पाँच मिलीग्राम\"; bulbul:v3 \"पाँच मिलीग्राम\".",
+        "  - `10-15 mg` (`r_10_15_mg`): bulbul:v3 \"दस से पंद्रह मिलीग्राम\".",
+        "  - `2.5-5 ml` (`r_2_5_5_ml`): latest \"दो point पाँच ml\"; bulbul:v4-flash "
+        "\"दो point पाँच five ml\"; bulbul:v3 \"दो दशमलव पाँच से पाँच ml\".",
+        "  - `100-200 mg` (`r_100_200`): latest \"एक शून्य शून्य दो शून्य शून्य mg\"; "
+        "bulbul:v3 \"एक सौ से दो सौ मिलीग्राम\".",
+        "  - `1-0-1` (`r_1_0_1`): latest \"एक शून्य एक\".",
+        "- These 10 clips are confirmed by ear. Every other clip (all repeat 2 and 3 clips "
+        "and all controls) is a suspect: no person has listened to it.",
         "",
         "## Voices",
         "",
@@ -473,8 +511,9 @@ def write_findings(run, model_id):
         "",
         "## Summary by input",
         "",
-        "| input | written form | control | grouping | models that flagged | flags seen |",
-        "|---|---|---|---|---|---|",
+        "| input | written form | control | grouping | models that flagged | flags seen | "
+        "confirmed by ear (repeat 1 written) |",
+        "|---|---|---|---|---|---|---|",
     ]
     for case in CASES:
         group = classify(run, case["id"])
@@ -486,26 +525,33 @@ def write_findings(run, model_id):
             if sig is not None:
                 flagged_models.append(model["key"])
                 flag_names.update(sig[0])
+        ear_models = [m["key"] for m in run["models"] if (m["key"], case["id"]) in EAR_HEARD]
         lines.append(
             f"| {case['id']} | `{cell(case['written'])}` | `{cell(case['control'])}` | "
             f"**{group}** | {', '.join(flagged_models) or '(none)'} | "
-            f"{', '.join(sorted(flag_names)) or '(none)'} |"
+            f"{', '.join(sorted(flag_names)) or '(none)'} | "
+            f"{', '.join(ear_models) or '(none)'} |"
         )
     lines += [
         "",
         "## Summary by model",
         "",
-        "| model | input | written-form clips flagged | flags seen | warnings (per clip) |",
-        "|---|---|---|---|---|",
+        "| model | input | written-form clips flagged | flags seen | warnings (per clip) | "
+        "confirmed by ear (repeat 1 written) |",
+        "|---|---|---|---|---|---|",
     ]
     for model in run["models"]:
         for case in model["cases"]:
             rows = [r for r in case["rows"] if r.get("variant") == "written" and not r.get("skipped")]
             flagged = [r for r in rows if r.get("flagged")]
             flag_names = sorted({f for r in flagged for f in r["flags"]})
+            if (model["key"], case["id"]) in EAR_HEARD:
+                ear = f"1 of {len(rows)} (repeat 1: heard {EAR_HEARD[(model['key'], case['id'])]})"
+            else:
+                ear = "0 of " + str(len(rows))
             lines.append(
                 f"| {model['label']} | {case['id']} | {len(flagged)} of {len(rows)} | "
-                f"{', '.join(flag_names) or '(none)'} | {warning_counts(rows)} |"
+                f"{', '.join(flag_names) or '(none)'} | {warning_counts(rows)} | {ear} |"
             )
     lines.append("")
 
@@ -521,15 +567,15 @@ def write_findings(run, model_id):
                 f"Written: `{case['written']}` ({len(case['written'])} chars). "
                 f"Control: `{case['control']}` ({len(case['control'])} chars).",
                 "",
-                "| variant | repeat | input | transcript | digits got | flags | warnings | "
-                "TTS request_id | STT request_id | audio | copied to |",
-                "|---|---|---|---|---|---|---|---|---|---|---|",
+                "| variant | repeat | input | transcript | digits got | flags | ear check | "
+                "warnings | TTS request_id | STT request_id | audio | copied to |",
+                "|---|---|---|---|---|---|---|---|---|---|---|---|",
             ]
             for row in case["rows"]:
                 if row.get("skipped"):
                     lines.append(
                         f"| {row['variant']} | {row['repeat']} | `{cell(row['input'])}` | "
-                        "skipped | - | - | - | - | - | - | - |"
+                        "skipped | - | - | - | - | - | - | - | - |"
                     )
                     continue
                 warns = f"`{json.dumps(row.get('warnings'), ensure_ascii=False)}`"
@@ -541,7 +587,8 @@ def write_findings(run, model_id):
                     lines.append(
                         f"| {row['variant']} | {row['repeat']} | `{cell(row['input'])}` | "
                         f"no transcript (HTTP {row.get('status_code')}: {cell(row.get('error'))}) | "
-                        f"- | - | {warns} | {row.get('request_id') or '-'} | {cell(stt_id)} | - | - |"
+                        f"- | - | not listened (suspect) | {warns} | {row.get('request_id') or '-'} | "
+                        f"{cell(stt_id)} | - | - |"
                     )
                     continue
                 p = row["parse"] or {"digits": ""}
@@ -553,10 +600,11 @@ def write_findings(run, model_id):
                     flags = "control (reference)"
                 else:
                     flags = ", ".join(row["flags"]) or "(none)"
+                ear = ear_cell(model["key"], case["id"], row["variant"], row["repeat"])
                 lines.append(
                     f"| {row['variant']} | {row['repeat']} | `{cell(row['input'])}` | "
                     f"`{cell(row['transcript'])}` | `{cell(p['digits'] or '(none)')}` | "
-                    f"{flags} | {warns} | {row.get('request_id') or '-'} | {stt_id} | "
+                    f"{flags} | {ear} | {warns} | {row.get('request_id') or '-'} | {stt_id} | "
                     f"{audio} | {copied} |"
                 )
             lines.append("")
@@ -574,7 +622,8 @@ def write_findings(run, model_id):
         "",
         "## Open questions",
         "",
-        "- All clips are suspects; no person has listened to any of them.",
+        f"- The {len(EAR_HEARD)} repeat-1 written clips in the listening note are confirmed by ear; "
+        "every other clip is a suspect (no person listened to it).",
         "- Transcripts come from Saaras, which may rewrite numbers or drop a sign itself; a "
         "flag is a possible meaning change in the transcript, not proof that the audio changed meaning.",
         "- The shared parser knows number words 0-20, tens, hundred/thousand/lakh, `आधा`, and "
