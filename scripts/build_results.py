@@ -2116,6 +2116,8 @@ def model_comparison_html():
         f"<tr><td>{c(a)}</td><td>{c(m)}</td><td>{d}</td></tr>" for a, m, d in rows
     )
     return (
+        '<p class="band-sub"><code>bulbul:v3</code> reads <code>10-15 mg</code> correctly; '
+        'the v4 models read it as digits. Checked by ear on 9 voices.</p>'
         '<p class="band-sub"><code>bulbul:v3</code> read these ranges correctly; the v4 models '
         'did not. <code>.5 mg</code> was spoken as <code>5 mg</code> on all three models.</p>'
         '<div class="table-wrap"><table><thead><tr>'
@@ -2125,9 +2127,13 @@ def model_comparison_html():
         '</tbody></table></div>'
         '<details class="more"><summary>Who listened, and what it means</summary>'
         '<p>The user listened to repeat 1 only. All other clips are transcript results, not heard '
-        'by ear. Not every range was heard on every model. <code>bulbul:v3</code> used a different '
-        'voice (<code>priya</code>), so voice is not yet ruled out. File: '
-        '<code>findings/fingerprint.md</code>.</p></details>'
+        'by ear. Not every range was heard on every model. The voice check used 3 Hindi voices '
+        'on each model (9 voices in all); all 3 <code>bulbul:v3</code> voices read '
+        '<code>10-15 mg</code> correctly and all 6 v4 voices read it as digits, so voice does not '
+        'explain the model difference. The cause is not known. The ear check covers repeat 1 of '
+        '<code>10-15 mg</code> only; the other voice-check inputs (<code>100-200 mg</code>, '
+        '<code>.5 mg</code>) across voices are transcript results. Files: '
+        '<code>findings/fingerprint.md</code>, <code>findings/voices.md</code>.</p></details>'
     )
 
 

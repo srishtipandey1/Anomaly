@@ -16,6 +16,8 @@ Write the range with `से` in Hindi. Repeat 1 on both models read the fixed i
 
 ## Three models, same numbers
 
+`bulbul:v3` reads `10-15 mg` correctly; the v4 models read it as digits. Checked by ear on 9 voices.
+
 `bulbul:v3` read these ranges correctly; the v4 models did not. `.5 mg` was spoken as `5 mg` on all three models.
 
 | Input | Model | What I heard (repeat 1) |
@@ -31,7 +33,7 @@ Write the range with `से` in Hindi. Repeat 1 on both models read the fixed i
 | `खुराक 100-200 mg है।` | `bulbul:v3` | "एक सौ से दो सौ मिलीग्राम" |
 | `खुराक 1-0-1 है।` | `sarvam-latest-tts` | "एक शून्य एक" |
 
-The user listened to repeat 1 only. All other clips are transcript results, not heard by ear. Not every range was heard on every model. `bulbul:v3` used a different voice (`priya`), so voice is not yet ruled out. File: `findings/fingerprint.md`.
+The user listened to repeat 1 only. All other clips are transcript results, not heard by ear. Not every range was heard on every model. The voice check used 3 Hindi voices on each model (9 voices in all); all 3 `bulbul:v3` voices read `10-15 mg` correctly and all 6 v4 voices read it as digits, so voice does not explain the model difference. The cause is not known. The ear check covers repeat 1 of `10-15 mg` only; the other voice-check inputs (`100-200 mg`, `.5 mg`) across voices are transcript results. Files: `findings/fingerprint.md`, `findings/voices.md`.
 
 ## Thesis
 
