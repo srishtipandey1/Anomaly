@@ -2,7 +2,7 @@
 
 > The model's tag parser leaks malformed syntax into speech. The leak is silent (warnings null), reproducible, and survives across languages. A single stray character is enough.
 
-## A voice can change your medicine dose.
+## A voice can change your numbers.
 
 This happened on both Sarvam's latest TTS model (`sarvam-latest-tts`) and `bulbul:v4-flash` (same Hindi voice `simran_hi_narration`). The user confirmed repeat 1 by ear on both models; repeat 2 and repeat 3 are transcript results only.
 
@@ -33,7 +33,7 @@ Write the range with `से` in Hindi. Repeat 1 on both models read the fixed i
 | `खुराक 100-200 mg है।` | `bulbul:v3` | "एक सौ से दो सौ मिलीग्राम" |
 | `खुराक 1-0-1 है।` | `sarvam-latest-tts` | "एक शून्य एक" |
 
-The user listened to repeat 1 only. All other clips are transcript results, not heard by ear. Not every range was heard on every model. The voice check used 3 Hindi voices on each model (9 voices in all); all 3 `bulbul:v3` voices read `10-15 mg` correctly and all 6 v4 voices read it as digits, so voice does not explain the model difference. The cause is not known. The ear check covers repeat 1 of `10-15 mg` only; the other voice-check inputs (`100-200 mg`, `.5 mg`) across voices are transcript results. Files: `findings/fingerprint.md`, `findings/voices.md`.
+The user listened to repeat 1 only. All other clips are transcript results, not heard by ear. Not every range was heard on every model. The voice check used 3 Hindi voices on each model (9 voices in all); all 3 `bulbul:v3` voices read `10-15 mg` correctly and all 6 v4 voices read it as digits, so voice is an unlikely cause. The cause is not known. The ear check covers repeat 1 of `10-15 mg` only; the other voice-check inputs (`100-200 mg`, `.5 mg`) across voices are transcript results. Files: `findings/fingerprint.md`, `findings/voices.md`.
 
 ## Thesis
 
