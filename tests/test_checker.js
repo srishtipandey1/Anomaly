@@ -308,6 +308,44 @@ test("range rule works with other markup and still never rewrites the range", ()
   assert.strictEqual(res.changes.length, 1, "only the broken tag is changed");
 });
 
+/* ---------- decimal without a leading zero rule ---------- */
+
+test("decimal: .5 mg is flagged, suggests 0.5, and is left unchanged", () => {
+  const text = "दवा .5 mg है।";
+  const res = only(text, "leading-dot-decimal", "confirmed_by_ear");
+  const hit = res.matches[0];
+  assert.strictEqual(hit.risk, "leak");
+  assert.strictEqual(hit.token, ".5");
+  assert.ok(hit.detail.includes("0.5"));
+  assert.ok(hit.keptNote.includes("0.5"));
+  assert.ok(hit.requestIds.includes("20261228_af1ac0a4-dcff-4045-99ce-5824a99ad9e8"));
+  assert.ok(hit.requestIds.includes("20261228_3def8c8b-0b2b-4387-8fed-66c8219996ea"));
+  assert.ok(hit.requestIds.includes("20261228_89a2b93b-cbe2-4cbc-9e09-afad51628004"));
+  assert.strictEqual(res.cleaned, text, "decimal must not be rewritten automatically");
+  assert.strictEqual(res.changes.length, 0);
+});
+
+test("decimal: 0.5 and 1.0 are not flagged (leading zero or a digit before the dot)", () => {
+  ["दवा 0.5 mg है।", "दवा 1.0 mg है।", "खुराक 2.5 ml है।", "खुराक 2.5-5 ml है।"].forEach((text) => {
+    const res = checker.analyze(text);
+    assert.strictEqual(res.matches.some((m) => m.kind === "leading-dot-decimal"), false, text);
+  });
+});
+
+test("decimal: .25 suggests 0.25 and a pair of decimals is flagged twice", () => {
+  const res = checker.analyze(".5 and .25");
+  assert.deepStrictEqual(kinds(".5 and .25"), ["leading-dot-decimal", "leading-dot-decimal"]);
+  assert.ok(res.matches[0].keptNote.includes("0.5"));
+  assert.ok(res.matches[1].keptNote.includes("0.25"));
+});
+
+test("decimal: .5 in a sentence with other markup keeps every token unchanged", () => {
+  const text = "<happy> दवा .5 mg है। [LAUGH]";
+  const res = checker.analyze(text);
+  assert.deepStrictEqual(kinds(text), ["valid-emotion-tag", "leading-dot-decimal", "valid-sound-tag"]);
+  assert.strictEqual(res.cleaned, text);
+});
+
 if (!process.exitCode) {
   console.log("All " + passed + " checker tests passed.");
 }

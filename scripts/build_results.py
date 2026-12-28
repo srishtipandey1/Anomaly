@@ -2099,6 +2099,38 @@ def hero_specimen_html(data):
     )
 
 
+def model_comparison_html():
+    rows = [
+        ("दवा .5 mg है।", "sarvam-latest-tts", "&ldquo;पाँच मिलीग्राम&rdquo; (5 mg)"),
+        ("दवा .5 mg है।", "bulbul:v4-flash", "&ldquo;पाँच मिलीग्राम&rdquo; (5 mg)"),
+        ("दवा .5 mg है।", "bulbul:v3", "&ldquo;पाँच मिलीग्राम&rdquo; (5 mg)"),
+        ("दवा 10-15 mg है।", "bulbul:v3", "&ldquo;दस से पंद्रह मिलीग्राम&rdquo;"),
+        ("खुराक 2.5-5 ml है।", "sarvam-latest-tts", "&ldquo;दो point पाँच ml&rdquo;"),
+        ("खुराक 2.5-5 ml है।", "bulbul:v4-flash", "&ldquo;दो point पाँच five ml&rdquo;"),
+        ("खुराक 2.5-5 ml है।", "bulbul:v3", "&ldquo;दो दशमलव पाँच से पाँच ml&rdquo;"),
+        ("खुराक 100-200 mg है।", "sarvam-latest-tts", "&ldquo;एक शून्य शून्य दो शून्य शून्य mg&rdquo;"),
+        ("खुराक 100-200 mg है।", "bulbul:v3", "&ldquo;एक सौ से दो सौ मिलीग्राम&rdquo;"),
+        ("खुराक 1-0-1 है।", "sarvam-latest-tts", "&ldquo;एक शून्य एक&rdquo;"),
+    ]
+    body = "".join(
+        f"<tr><td>{c(a)}</td><td>{c(m)}</td><td>{d}</td></tr>" for a, m, d in rows
+    )
+    return (
+        '<p class="band-sub"><code>bulbul:v3</code> read these ranges correctly; the v4 models '
+        'did not. <code>.5 mg</code> was spoken as <code>5 mg</code> on all three models.</p>'
+        '<div class="table-wrap"><table><thead><tr>'
+        '<th>Input</th><th>Model</th><th>What was heard (repeat 1)</th>'
+        '</tr></thead><tbody>'
+        f'{body}'
+        '</tbody></table></div>'
+        '<details class="more"><summary>Who listened, and what it means</summary>'
+        '<p>The user listened to repeat 1 only. All other clips are transcript results, not heard '
+        'by ear. Not every range was heard on every model. <code>bulbul:v3</code> used a different '
+        'voice (<code>priya</code>), so voice is not yet ruled out. File: '
+        '<code>findings/fingerprint.md</code>.</p></details>'
+    )
+
+
 def dose_finding_html():
     rows = [
         (c("दवा 10-15 mg है।"), "&ldquo;एक शून्य एक पाँच mg&rdquo; (one zero one five mg)", c("दवा 10 से 15 mg है।")),
@@ -2118,6 +2150,7 @@ def dose_finding_html():
         '<span class="stamp">Repeat 1 &middot; heard by ear</span>'
         '</div>'
         '</div>'
+        f'{model_comparison_html()}'
         '<div class="table-wrap"><table><thead><tr>'
         '<th>Input</th><th>What was heard</th><th>Fixed input</th>'
         '</tr></thead><tbody>'
@@ -2193,13 +2226,15 @@ def checker_html():
         '</div>'
         '<ul class="notes" id="checker-notes"></ul>'
         '<p class="check-help">Fixes broken tags and leaking markup. Keeps valid tags and a lone <code>&lt;</code>. '
-        'Suggests <code>से</code> for Hindi number ranges; never rewrites them.</p>'
+        'Suggests <code>से</code> for Hindi number ranges and <code>0.5</code> for <code>.5</code>; never rewrites them.</p>'
         '<details class="more"><summary>What the checker checks</summary>'
         '<p>Fixes broken supported emotion tags and known leaking markup while leaving valid tags untouched. '
         'A lone <code>&lt;</code> that could mean &ldquo;less than&rdquo; is never removed. '
         'A hyphenated number range such as <code>10-15</code> is flagged with a suggested '
         '<code>से</code> fix for Hindi, but is never rewritten automatically; phone numbers and dates are left alone. '
-        'Engine: <code>scripts/checker.js</code> &middot; Tests: <code>tests/test_checker.js</code> (33 passing).</p></details>'
+        'A decimal without a leading zero such as <code>.5</code> is flagged with a suggested '
+        '<code>0.5</code>, and is never rewritten automatically. '
+        'Engine: <code>scripts/checker.js</code> &middot; Tests: <code>tests/test_checker.js</code> (37 passing).</p></details>'
         '</div></div>'
         # Right pane
         '<div class="panel">'

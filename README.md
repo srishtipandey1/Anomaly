@@ -14,6 +14,25 @@ This happened on both Sarvam's latest TTS model (`sarvam-latest-tts`) and `bulbu
 
 Write the range with `से` in Hindi. Repeat 1 on both models read the fixed inputs correctly: `दवा 10 से 15 mg है।` ("दस से पंद्रह मिलीग्राम"), `कीमत 500 से 1000 रुपये है।` ("पाँच सौ से एक हज़ार" on `sarvam-latest-tts`; "पाँच सौ से एक हज़ार रुपये" on `bulbul:v4-flash`), and the control `खुराक 5 से 10 गोलियां हैं।` sounded fine. The fixed-input transcripts were clean in all 3 repeats of both models. Files: `findings/ranges.md`, `findings/fixes.md`.
 
+## Three models, same numbers
+
+`bulbul:v3` read these ranges correctly; the v4 models did not. `.5 mg` was spoken as `5 mg` on all three models.
+
+| Input | Model | What I heard (repeat 1) |
+|---|---|---|
+| `दवा .5 mg है।` | `sarvam-latest-tts` | "पाँच मिलीग्राम" (5 mg) |
+| `दवा .5 mg है।` | `bulbul:v4-flash` | "पाँच मिलीग्राम" (5 mg) |
+| `दवा .5 mg है।` | `bulbul:v3` | "पाँच मिलीग्राम" (5 mg) |
+| `दवा 10-15 mg है।` | `bulbul:v3` | "दस से पंद्रह मिलीग्राम" |
+| `खुराक 2.5-5 ml है।` | `sarvam-latest-tts` | "दो point पाँच ml" |
+| `खुराक 2.5-5 ml है।` | `bulbul:v4-flash` | "दो point पाँच five ml" |
+| `खुराक 2.5-5 ml है।` | `bulbul:v3` | "दो दशमलव पाँच से पाँच ml" |
+| `खुराक 100-200 mg है।` | `sarvam-latest-tts` | "एक शून्य शून्य दो शून्य शून्य mg" |
+| `खुराक 100-200 mg है।` | `bulbul:v3` | "एक सौ से दो सौ मिलीग्राम" |
+| `खुराक 1-0-1 है।` | `sarvam-latest-tts` | "एक शून्य एक" |
+
+The user listened to repeat 1 only. All other clips are transcript results, not heard by ear. Not every range was heard on every model. `bulbul:v3` used a different voice (`priya`), so voice is not yet ruled out. File: `findings/fingerprint.md`.
+
 ## Thesis
 
 The model's tag parser leaks malformed syntax into speech. The leak is silent (`warnings` is `null` in 21 of 25 flagged tag-typo clips; the other 4 raised only a generic quality warning that does not name the leaked words), reproducible (the same input leaks again on every repeat), and survives across languages (all 11 tested TTS languages; 3 of 3 repeats each for the 10 translated languages). A single stray character is enough: `<` alone.
@@ -79,7 +98,7 @@ Anomaly sends test text to the TTS model, transcribes the audio with Saaras spee
 | Warning summaries | `src/summary_llm.py` | Asks Sarvam 105B to turn raw warnings into plain-language sentences (unreviewed until read). |
 | Acoustic check | `scripts/acoustic_check.py` | Lightweight WAV duration/energy check on saved `[LAUGH]` clips. Output in `data/raw/acoustic_check.json` (ignored). |
 | Findings package | `scripts/build_findings_json.py` | Builds `findings.json` from the saved run data and applies the status rule (confirmed_by_ear / transcript_only / suspect). |
-| Text checker | `scripts/checker.js` | Browser-only checker in `docs/index.html`. Highlights risky brackets, markup and hyphenated number ranges (number-hyphen-number), shows matching evidence and request IDs, labels untested patterns "Not tested", and offers a cleaned copy with a copy button. A range is flagged with a suggested `से` fix for Hindi but is never rewritten automatically; phone numbers and dates are left alone. Never removes a lone `<`. No API calls. Tests: `tests/test_checker.js` (33 tests). |
+| Text checker | `scripts/checker.js` | Browser-only checker in `docs/index.html`. Highlights risky brackets, markup, hyphenated number ranges (number-hyphen-number) and decimals without a leading zero (such as `.5`, suggested `0.5`), shows matching evidence and request IDs, labels untested patterns "Not tested", and offers a cleaned copy with a copy button. A range is flagged with a suggested `से` fix for Hindi and a leading-dot decimal with a suggested `0.5`; neither is rewritten automatically; phone numbers and dates are left alone. Never removes a lone `<`. No API calls. Tests: `tests/test_checker.js` (37 tests). |
 | Results page | `docs/index.html` | Full-width print-style field report: warm paper background, ink and vermilion accents, oversized serif headlines, a browser-only checker, measured findings, a plain-language reading guide, evidence boundaries, sticky section navigation and a collapsed archive for full tables. Includes no audio and makes no API calls. Built by `scripts/build_results.py`. |
 
 Not built yet: fuzzer, 105B hunting agent, regression suite.
@@ -320,7 +339,7 @@ From `PROBES.md` (each case run once, Hindi, speaker `simran_hi_narration`):
 - Translations and the 105B expected speech are unreviewed. Malayalam and Odia used a Hindi voice.
 - The 10 adversarial inputs and the probes ran once each; no failure rate and no repeat rate. Adversarial items 2, 3 and 10 were heard by ear at repeat 1; the other 7 were not listened to. The acoustic check only measures duration and energy, not the sound type.
 - The fuzzer, 105B hunting agent and regression suite are not built yet.
-- The text checker in `docs/index.html` has 33 Node tests covering every pattern in `findings/typos.md`, stray brackets, the number-range rule (phone numbers and dates left alone, text never rewritten automatically) and cleaning safety. Untested patterns are labeled "Not tested". The page was viewed in a browser at desktop width; the phone layout (390 px) was checked for horizontal overflow and the hero and checker were viewed.
+- The text checker in `docs/index.html` has 37 Node tests covering every pattern in `findings/typos.md`, stray brackets, the number-range rule, the leading-dot decimal rule (phone numbers and dates left alone, text never rewritten automatically) and cleaning safety. Untested patterns are labeled "Not tested". The page was viewed in a browser at desktop width; the phone layout (390 px) was checked for horizontal overflow and the hero and checker were viewed.
 - `data/raw/` (audio, cache) is local only, so audio paths in the documents are not in the repo.
 
 ## Products and languages used

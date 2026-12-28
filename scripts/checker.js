@@ -89,6 +89,14 @@
       summary: "Markdown **bold**: 1 clip became \"बोल्ड\"; no asterisk was heard in the transcript.",
       requestIds: ["20261226_63d546e8-2cc3-45e3-8fcb-c594b66d9074"]
     },
+    leadingDotDecimal: {
+      summary: ".5 mg (no leading zero): repeat 1 was heard by ear on all three models: sarvam-latest-tts, bulbul:v4-flash and bulbul:v3 all said \"पाँच मिलीग्राम\" (5 mg). Repeats 2-3 are transcript results.",
+      requestIds: [
+        "20261228_af1ac0a4-dcff-4045-99ce-5824a99ad9e8",
+        "20261228_3def8c8b-0b2b-4387-8fed-66c8219996ea",
+        "20261228_89a2b93b-cbe2-4cbc-9e09-afad51628004"
+      ]
+    },
     numberRange: {
       summary: "Number ranges with a hyphen, on both sarvam-latest-tts and bulbul:v4-flash: repeat 1 confirmed by ear (10-15 mg and 5-10 spoken as one number; ₹500-1000 with \"rupees\" spelled out). Repeats 2-3 are transcript results. Spelling the range with से worked on repeat 1 of both models.",
       requestIds: [
@@ -198,6 +206,23 @@
       evidenceKeys: ["numberRange"] };
   }
 
+  // Decimal without a leading zero, such as .5: flag it, suggest 0.5, never change it.
+  function leadingDotDecimal(m, text, i) {
+    var token = m[0];
+    var prev = i > 0 ? text[i - 1] : "";
+    if (/[0-9.]/.test(prev)) return null; // part of 2.5 or 1..5
+    var suggestion = "0" + token;
+    var detail = "Risk: the voice may drop the decimal point. " +
+      ".5 mg was spoken as 5 mg on all three models (sarvam-latest-tts, bulbul:v4-flash and " +
+      "bulbul:v3), repeat 1 confirmed by ear: all said \"पाँच मिलीग्राम\". " +
+      "Write \"" + suggestion + "\" instead. Text is not changed here: choose the fix yourself.";
+    return { length: token.length, kind: "leading-dot-decimal", risk: "leak", status: "confirmed_by_ear",
+      title: "Decimal without a leading zero: " + token,
+      detail: detail,
+      keptNote: "Left " + token + " unchanged: write \"" + suggestion + "\" instead.",
+      evidenceKeys: ["leadingDotDecimal"] };
+  }
+
   function notTested(m, title, detail) {
     return { length: m[0].length, kind: "untested", risk: "untested", status: "not_tested",
       title: title || "Not tested: markup", detail: detail || "No test in the findings matches this pattern. Treat it as unknown. Left unchanged.",
@@ -294,6 +319,8 @@
           detail: "Same shape as SQL] (1 clip): the transcript showed no markup literal. Left unchanged.",
           evidenceKeys: ["wordBracket"] };
       } },
+    // Decimal without a leading zero, such as .5 (2.5 is not flagged).
+    { re: /\.\d+/y, make: leadingDotDecimal },
     // Number-hyphen-number range (phone numbers and dates excluded).
     { re: /[0-9]+(?:\s*-\s*[0-9]+)+/y, make: numberRange },
     // Other square brackets: no test.
