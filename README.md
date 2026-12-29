@@ -2,21 +2,17 @@
 
 <img src="docs/assets/banner.png" alt="Anomaly — What you type isn't always what it says." width="100%">
 
-<a href="https://srishtipandey1.github.io/Anomaly/"><img src="https://img.shields.io/badge/LIVE%20REPORT-srishtipandey1.github.io%2FAnomaly-c02d14?style=for-the-badge" alt="Live report"></a>
-<a href="docs/assets/demo.gif"><img src="https://img.shields.io/badge/DEMO-WATCH%20THE%20GIF-191712?style=for-the-badge" alt="Demo GIF"></a>
-<a href="https://srishtipandey1.github.io/Anomaly/#archive"><img src="https://img.shields.io/badge/EVIDENCE-8%20REPORTS%20%2B%2021%20EAR%20CHECKS-8f5c08?style=for-the-badge" alt="Evidence"></a>
+<a href="https://srishtipandey1.github.io/Anomaly/"><img src="https://img.shields.io/badge/LIVE%20REPORT-OPEN%20THE%20SITE-c02d14?style=for-the-badge" alt="Open the live report"></a>
+<a href="docs/assets/demo.gif"><img src="https://img.shields.io/badge/DEMO-WATCH%20THE%20GIF-191712?style=for-the-badge" alt="Watch the demo GIF"></a>
+<a href="https://srishtipandey1.github.io/Anomaly/#archive"><img src="https://img.shields.io/badge/EVIDENCE-8%20REPORTS%20%2B%2021%20EAR%20CHECKS-8f5c08?style=for-the-badge" alt="Full evidence archive"></a>
 
-**What you type isn't always what it says.**
+</div>
 
-Send Hindi text to Sarvam's TTS models, transcribe the audio with Saaras, and compare the words. When the speech changes the text, Anomaly catches the clip.
+**What you type isn't always what it says.** Send Hindi text to Sarvam's TTS models, transcribe the audio with Saaras, and compare the words. When the speech changes the text, Anomaly catches the clip.
 
 Numbers change. A dose unit is not said as a word. A stray `<` is read out loud.
 
-**Live report:** [srishtipandey1.github.io/Anomaly](https://srishtipandey1.github.io/Anomaly/) &nbsp;&middot;&nbsp; **Demo:** the GIF below ([`docs/assets/demo.gif`](docs/assets/demo.gif)) &nbsp;&middot;&nbsp; **Full evidence:** live report, archive section
-
 ### See the checker catch it
-
-</div>
 
 ![Anomaly demo: exhibit tabs and the text checker](docs/assets/demo.gif)
 
@@ -208,3 +204,9 @@ Every response is cached under `data/raw/cache/` (ignored). Run data, audio and 
 - Not built yet: fuzzer, 105B hunting agent, regression suite.
 - `data/raw/` (audio, cache, run logs) is local only, so audio paths in `findings/` are not in the repo.
 - The page is static HTML with no audio and makes no API calls. Checker tests: `tests/test_checker.js` (37 tests).
+
+---
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).
