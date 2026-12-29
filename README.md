@@ -8,9 +8,13 @@
 
 </div>
 
-**What you type isn't always what it says.** Send Hindi text to Sarvam's TTS models, transcribe the audio with Saaras, and compare the words. When the speech changes the text, Anomaly catches the clip.
+## What you type isn't always what it says.
 
-Numbers change. A dose unit is not said as a word. A stray `<` is read out loud.
+Send Hindi text to Sarvam's TTS models, transcribe the audio with Saaras, and compare the words. When the speech changes the text, Anomaly catches the clip.
+
+### Numbers change. A dose unit is not said as a word. A stray `<` is read out loud.
+
+<br>
 
 ### See the checker catch it
 
