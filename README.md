@@ -1,30 +1,38 @@
 # Anomaly
 
-> **What you type isn't always what it says.** A bug-hunting harness for Sarvam's TTS models: send test text, transcribe the audio with Saaras, and flag every clip where the speech changes the text.
+**What you type isn't always what it says.**
+
+Send Hindi text to Sarvam's TTS models, transcribe the audio with Saaras, and compare the words. When the speech changes the text, Anomaly catches the clip.
+
+Numbers change. A dose unit is not said as a word. A stray `<` is read out loud.
 
 **Live report:** [srishtipandey1.github.io/Anomaly](https://srishtipandey1.github.io/Anomaly/) &nbsp;&middot;&nbsp; **Demo:** the GIF below ([`docs/assets/demo.gif`](docs/assets/demo.gif)) &nbsp;&middot;&nbsp; **Full evidence:** live report, archive section
 
+### See the checker catch it
+
 ![Anomaly demo: exhibit tabs and the text checker](docs/assets/demo.gif)
+
+*Exhibit A tabs and the browser checker, captured from the live report.*
 
 ---
 
-## Strongest findings, with fixes
+## What I found, and the fix for each
 
-### 1. A voice can change your numbers
+### 1. A range is read as one number
 
-Both Sarvam's latest TTS model (`sarvam-latest-tts`) and `bulbul:v4-flash` read a hyphenated range as one number. Heard by ear on repeat 1 of both models:
+Write `दवा 10-15 mg है।` and both Sarvam's latest TTS model (`sarvam-latest-tts`) and `bulbul:v4-flash` read it as digits: "एक शून्य एक पाँच mg". `₹500-1000` and `5-10` fail the same way. Heard by ear on repeat 1 of both models:
 
-| Input | What was heard | Fix |
+| Input | What was heard | Write this instead |
 |---|---|---|
 | `दवा 10-15 mg है।` | "एक शून्य एक पाँच mg" (one zero one five mg) | `दवा 10 से 15 mg है।` |
 | `कीमत ₹500-1000 है।` | "पाँच सौ", then "rupees" letter by letter, then "one zero zero zero" | `कीमत 500 से 1000 रुपये है।` |
 | `खुराक 5-10 गोलियां हैं।` | "पाँच एक शून्य" (five one zero) | `खुराक 5 से 10 गोलियां हैं।` |
 
-**Fix:** write the range with `से` in Hindi. Repeat 1 of the fixed inputs was heard correct on both models, and the fixed-input transcripts were clean in all 3 repeats.
+Write the range with `से` in Hindi. Repeat 1 of the fixed inputs was heard correct on both models, and the fixed-input transcripts were clean in all 3 repeats.
 
-### 2. Three models, same numbers
+### 2. `bulbul:v3` read ranges right. The v4 models didn't.
 
-`bulbul:v3` read `10-15 mg` correctly; the v4 models read it as digits. Checked by ear on 9 voices (3 Hindi voices per model). `.5 mg` was spoken as `5 mg` on all three models.
+Checked by ear on 9 voices (3 Hindi voices per model): all three `bulbul:v3` voices read `10-15 mg` as "दस से पंद्रह मिलीग्राम", and all six voices on the v4 models read digits. `.5 mg` came out as "पाँच मिलीग्राम" (5 mg) on all three models.
 
 | Input | Model | What was heard (repeat 1) |
 |---|---|---|
@@ -54,7 +62,7 @@ Ear check: repeat 1 only. All other clips are transcript results. Not every rang
 
 </details>
 
-### 3. No model said "माइक्रोग्राम"
+### 3. Nobody said "माइक्रोग्राम"
 
 When `µg` or `mcg` is written as a symbol or short form, **no model said "माइक्रोग्राम" for µg or mcg in the clips I heard**. The latest model said it clearly when the word was written out.
 
@@ -68,11 +76,11 @@ When `µg` or `mcg` is written as a symbol or short form, **no model said "म�
 | `दवा 5 mcg है।` | `bulbul:v3` | "mcg" |
 | `दवा पाँच माइक्रोग्राम है।` | `sarvam-latest-tts` | "माइक्रोग्राम" clearly |
 
-**Fix:** write the unit word out. By transcript, 20 of 48 written clips were flagged `changed_unit` across 8 medicine units (all suspects except the 7 heard clips). File: `findings/units.md`.
+Spell the unit out: `माइक्रोग्राम`. By transcript, 20 of 48 written clips were flagged `changed_unit` across 8 medicine units; all are suspects except the 7 heard clips. File: `findings/units.md`.
 
-### 4. One stray `<` is spoken out loud
+### 4. One stray `<` is read out loud
 
-A lone `<` before a sentence leaks spoken "less than" (`लेस देन`). A lone `>` leaks "greater than". Broken tags (`<happy`, `happy>`, `<<happy>`, `<happy>>`, `<happy/>`) leak the same way. Fix: keep tags well-formed and do not leave a bare `<` or `>` in text sent to TTS.
+A lone `<` before a sentence leaks spoken "less than" (`लेस देन`). A lone `>` leaks "greater than". Broken tags (`<happy`, `happy>`, `<<happy>`, `<happy>>`, `<happy/>`) leak the same way. Keep tags well-formed, and leave no bare `<` or `>` in text sent to TTS.
 
 <details>
 <summary>Stray bracket and broken tag numbers</summary>
@@ -101,9 +109,9 @@ Screenshots are of the live report at desktop width. No image shows a private mo
 
 ---
 
-## How I verified (ear versus transcript)
+## How I checked it
 
-Every detector hit starts as a **suspect**. A clip is **confirmed by ear** only after a person listens to it and hears the result. Between those two labels, a **transcript only** result means Saaras wrote the changed words in its transcript, but no person listened.
+A detector hit is a **suspect** until a person listens to it. **Confirmed by ear** means I listened and heard it. **Transcript only** means Saaras wrote the changed words in its transcript, but nobody listened yet.
 
 ```mermaid
 flowchart LR
@@ -116,9 +124,15 @@ flowchart LR
   F -- "Yes" --> H["Confirmed by ear"]
 ```
 
-- **Ear checks so far:** 14 clips from the bracket, tag-typo and adversarial hunts; 10 repeat-1 number clips from the three-model comparison; 9 clips from the voice check; repeat-1 clips from the range and fix hunts; and 7 repeat-1 dose-unit clips.
-- **Everything else is suspect or transcript only.** Repeat 2 and repeat 3 clips, most controls and most unit and announcement clips were not listened to.
-- **warnings: null** means the API returned no warning for that call.
+What I've heard so far:
+
+- 14 clips from the bracket, tag-typo and adversarial hunts
+- 10 repeat-1 number clips from the three-model comparison
+- 9 clips from the voice check
+- Repeat-1 clips from the range and fix hunts
+- 7 repeat-1 dose-unit clips
+
+The rest was not listened to: repeat 2 and 3 clips, most controls, and most unit and announcement clips. `warnings: null` means the API returned no warning for that call.
 
 ---
 
@@ -128,7 +142,7 @@ Six short Hindi announcements (train notice, safety warning, bank alert, near-id
 
 ---
 
-## Quick start
+## Run it yourself
 
 ```powershell
 python -m venv .venv
@@ -143,14 +157,14 @@ Fill `.env` with your own values. Never commit `.env` or print its values.
 | `SARVAM_API_KEY` | Your Sarvam API key |
 | `TTS_MODEL_ID` | Model ID for Sarvam's latest TTS model |
 
-Run a hunt (prints the plan, character count and estimated credits, then waits for `yes`):
+Run a hunt. It prints the plan, character count and estimated credits, then waits for `yes`:
 
 ```powershell
 .venv\Scripts\python.exe -m src.unit_hunt --plan
 .venv\Scripts\python.exe -m src.unit_hunt --yes
 ```
 
-Check the page, tests and leak check:
+Rebuild the page, run the checker tests and the leak check:
 
 ```powershell
 .venv\Scripts\python.exe scripts\build_results.py
@@ -158,11 +172,11 @@ node tests\test_checker.js
 .venv\Scripts\python.exe scripts\check_leaks.py --staged
 ```
 
-All responses are cached under `data/raw/cache/` (ignored). Run data, audio and request logs stay in `data/raw/` and are not in the repo.
+Every response is cached under `data/raw/cache/` (ignored). Run data, audio and request logs stay in `data/raw/` and are not in the repo.
 
 ---
 
-## Sarvam products really used
+## Sarvam products actually used
 
 | Product | Model / endpoint | Role |
 |---|---|---|
@@ -177,7 +191,7 @@ All responses are cached under `data/raw/cache/` (ignored). Run data, audio and 
 
 ## Limits
 
-- A detector hit is not a bug until a clip is confirmed by ear. Only the clips listed under "How I verified" were heard; everything else is suspect or transcript only.
+- A detector hit is not a bug until a clip is confirmed by ear. Only the clips listed under "How I checked it" were heard; everything else is suspect or transcript only.
 - The bracket and tag hunts used one Hindi sentence. The language sweep has one translated sentence per language, 3 repeats each; translations are unreviewed; Malayalam and Odia used a Hindi voice.
 - The voice check used 3 Hindi voices on each model (9 voices). The ear check covers repeat 1 of `10-15 mg`; `100-200 mg` and `.5 mg` across voices are transcript results.
 - Dose units: 2 repeats per input per model. Only 7 repeat-1 clips were heard (6 written µg/mcg clips and one shared latest control); other repeats, units and controls are suspects.
