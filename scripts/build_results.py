@@ -18,6 +18,8 @@ SOURCES = [
     ("3. Tag typo hunt", "typos", ROOT / "findings" / "typos.md"),
     ("5. Adversarial probes (Sarvam 105B)", "adversarial", ROOT / "findings" / "adversarial.md"),
     ("6. Shrinking and failure rates", "shrinking", ROOT / "findings" / "shrink.md"),
+    ("7. Dose units", "units-log", ROOT / "findings" / "units.md"),
+    ("8. Skip hunt (what held up)", "skip-hunt", ROOT / "findings" / "skips.md"),
 ]
 
 # Native script display tags for the 11-language leak matrix.
@@ -2182,6 +2184,82 @@ def dose_finding_html():
     )
 
 
+def units_finding_html():
+    rows = [
+        (c("दवा 5 µg है।"), "sarvam-latest-tts", "&ldquo;दवा पाँच की है&rdquo;"),
+        (c("दवा 5 µg है।"), "bulbul:v4-flash", "&ldquo;meo g&rdquo;"),
+        (c("दवा 5 µg है।"), "bulbul:v3", "&ldquo;moo g&rdquo;"),
+        (c("दवा 5 mcg है।"), "sarvam-latest-tts", "&ldquo;mcnaif&rdquo;"),
+        (c("दवा 5 mcg है।"), "bulbul:v4-flash", "&ldquo;mcgrey&rdquo;"),
+        (c("दवा 5 mcg है।"), "bulbul:v3", "&ldquo;mcg&rdquo;"),
+    ]
+    body = "".join(
+        f"<tr><td>{a}</td><td>{c(m)}</td><td>{d}</td></tr>" for a, m, d in rows
+    )
+    return (
+        '<section class="band" id="units">'
+        '<div class="wrap">'
+        '<div class="band-header">'
+        '<div><span class="mono-label band-eyebrow">Lead finding &middot; dose units</span>'
+        '<h2>No model said <span class="squiggle">माइक्रोग्राम.</span></h2></div>'
+        '<div class="dose-aside">'
+        '<p class="band-sub">When <code>µg</code> or <code>mcg</code> is written as a symbol or short '
+        'form, none of the 6 repeat-1 clips I heard said &ldquo;माइक्रोग्राम&rdquo;. The latest '
+        'model said it clearly when the word was written out.</p>'
+        '<span class="stamp">Repeat 1 &middot; heard by ear</span>'
+        '</div>'
+        '</div>'
+        '<div class="table-wrap"><table><thead><tr>'
+        '<th>Input</th><th>Model</th><th>What was heard (repeat 1)</th>'
+        '</tr></thead><tbody>'
+        f'{body}'
+        '</tbody></table></div>'
+        '<div class="insight-callout">'
+        '<strong>Fix:</strong> write the unit word out. The latest model read '
+        '<code>दवा पाँच माइक्रोग्राम है।</code> and said &ldquo;माइक्रोग्राम&rdquo; clearly '
+        '(repeat 1, heard by ear).</div>'
+        '<details class="more"><summary>What the transcripts showed</summary>'
+        '<p>One spelled-out control was run for each of 8 medicine units (16 inputs, 2 repeats, 3 models). '
+        'By transcript, 20 of 48 written clips were flagged <code>changed_unit</code>: '
+        '<code>5 µg</code> on all 3 models, <code>5 mcg</code> on the latest model and '
+        '<code>bulbul:v4-flash</code>, <code>q8h</code> on all 3 models, and <code>10 mg/kg</code> on '
+        '<code>bulbul:v3</code>. <code>10 U</code>, <code>10 IU</code>, <code>5mg/5ml</code> and '
+        '<code>&le;5 mg</code> were not flagged in the transcript. All transcript hits are suspects; only '
+        'the 7 clips above and below were heard: the 6 written clips for <code>5 µg</code> and '
+        '<code>5 mcg</code> and one shared latest-model control clip. On <code>bulbul:v3</code>, '
+        '<code>5 mcg</code> repeat 1 was heard as &ldquo;mcg&rdquo; while its transcript said '
+        '<code>एम.सी.जी.</code> (the flag came from the transcript). The latest model returned a generic '
+        'quality-check warning on 5 of the written units. File: <code>findings/units.md</code>.</p></details>'
+        '</div>'
+        '</div></section>'
+    )
+
+
+def held_up_html():
+    return (
+        '<section class="band band-alt" id="held-up">'
+        '<div class="wrap">'
+        '<div class="band-header">'
+        '<div><span class="mono-label band-eyebrow">What held up</span>'
+        '<h2>What held up: <span class="squiggle">0 of 108 clips.</span></h2></div>'
+        '<div class="band-aside">'
+        '<p class="band-sub">Six short Hindi announcements, 3 repeats each. 0 of 108 clips were flagged '
+        'for a skipped or repeated sentence, a lost &ldquo;नहीं&rdquo; or a changed word order. '
+        'Transcript only; no clip was checked by ear.</p>'
+        '<details class="more"><summary>Test scope</summary>'
+        '<p>The latest model ran plain text, <code>&lt;whisper&gt;</code>, <code>&lt;shout&gt;</code>, '
+        '<code>[LAUGH]</code> mid-text and <code>[CRY]</code> mid-text. Tags were tested only on the latest '
+        'model; <code>bulbul:v4-flash</code> ran plain only, because its public docs do not list emotion or '
+        'sound tags. The 6 announcements are a train notice, a safety warning, a bank alert, a list of '
+        'near-identical token lines, a weather notice and a school notice; 5 of the 6 contain '
+        '&ldquo;नहीं&rdquo;. All 108 responses had warnings <code>null</code>. File: '
+        '<code>findings/skips.md</code>.</p></details>'
+        '</div>'
+        '</div>'
+        '</div></section>'
+    )
+
+
 def checker_html():
     chips = []
     for label, text in CHECKER_EXAMPLES:
@@ -2822,6 +2900,7 @@ def build():
         '</header>',
         # Lead finding: the stakes (below the stray-character hook)
         dose_finding_html(),
+        units_finding_html(),
         # Plain-language reading guide
         '<div class="legend-strip"><div class="wrap">'
         '<span class="mono-label legend-title">How to read this page</span>'
@@ -2836,6 +2915,7 @@ def build():
         strongest_html(data),
         languages_viz_html(data),
         typos_matrix_html(),
+        held_up_html(),
         thesis_html(),
         # Archive section
         '<section class="band" id="archive-section">'
@@ -2852,26 +2932,34 @@ def build():
         '<span class="mono-label" id="archive-search-count" style="color:var(--signal)"></span>'
         '</div>'
         '<details class="archive-drawer" id="archive">'
-        '<summary><span class="drawer-title">Open full archive (6 reports + 14 ear checks)</span>'
+        '<summary><span class="drawer-title">Open full archive (8 reports + 21 ear checks)</span>'
         '<span class="drawer-meta"><span class="meta-text">Logs &middot; Request IDs</span>'
         '<span class="drawer-plus" aria-hidden="true">+</span></span></summary>'
         '<div class="archive-inner">'
         '<nav class="archive-jump" aria-label="Archive sections">'
-        '<a href="#confirmed">Confirmed by ear (14)</a>'
+        '<a href="#confirmed">Confirmed by ear (21)</a>'
         '<a href="#stray-bracket">Hindi brackets</a>'
         '<a href="#languages">Languages</a>'
         '<a href="#typos">Tag typos</a>'
         '<a href="#adversarial">105B probes</a>'
         '<a href="#shrinking">Shrinking</a>'
+        '<a href="#units-log">Dose units</a>'
+        '<a href="#skip-hunt">Skip hunt</a>'
         '<a href="#probes">API probes</a>'
         '</nav>'
         '<section class="archive-doc" id="confirmed">'
-        '<h2>Confirmed by ear (14 clips)</h2>'
+        '<h2>Confirmed by ear (21 clips)</h2>'
         '<p>Each row below was listened to and confirmed for that specific clip only. '
         'All other hits on this page are transcript only (Saaras wrote literal markup words, no person listened).</p>'
-        f'{fold_html("Show the 14 clips confirmed by ear", confirmed_table_html())}'
+        f'{fold_html("Show the 14 clips confirmed by ear in the bracket, tag and adversarial hunts", confirmed_table_html())}'
         '<p class="note"><strong>Honest caveat:</strong> The word &ldquo;happy&rdquo; is not confirmed by ear; '
         'it appears in Saaras transcripts only. <code>API&lt;</code> may be a legitimate reading of a lone &ldquo;&lt;&rdquo;.</p>'
+        '<h3>The other 7 ear-checked clips (repeat 1, dose units)</h3>'
+        '<ul>'
+        '<li><code>दवा 5 µg है।</code>: latest &ldquo;दवा पाँच की है&rdquo;; <code>bulbul:v4-flash</code> &ldquo;meo g&rdquo;; <code>bulbul:v3</code> &ldquo;moo g&rdquo;.</li>'
+        '<li><code>दवा 5 mcg है।</code>: latest &ldquo;mcnaif&rdquo;; <code>bulbul:v4-flash</code> &ldquo;mcgrey&rdquo;; <code>bulbul:v3</code> &ldquo;mcg&rdquo;.</li>'
+        '<li>Latest spelled-out control <code>दवा पाँच माइक्रोग्राम है।</code> (one shared clip): &ldquo;माइक्रोग्राम&rdquo; clearly.</li>'
+        '</ul>'
         '</section>',
     ]
 
