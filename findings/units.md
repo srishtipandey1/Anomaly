@@ -3,7 +3,16 @@
 Run (UTC): 20261229T063036Z. Models: sarvam-latest-tts, bulbul:v4-flash and bulbul:v3. Language: hi-IN.
 Inputs: 8 written medicine units and one spelled-out control for each (16 inputs). Repeats per input per model: 2.
 
-Status: ALL clips are SUSPECT. No person has listened to any clip. A flag is a possible unit or amount change seen in the Saaras transcript, not a confirmed bug.
+Status: the 7 repeat-1 clips the user listened to (6 written clips for `5 µg` and `5 mcg` on all 3 models, plus the latest model's shared spelled-out control) are confirmed by ear (see the listening note). All other clips are SUSPECT: no person has listened to them. A flag is a possible unit or amount change seen in the Saaras transcript, not a confirmed bug.
+
+## User listening note
+
+- The user listened to repeat 1 of these clips in `data/raw/listen/units/` and heard:
+  - `5 µg` (`u_5_ug`, written): latest "दवा पाँच की है"; bulbul:v4-flash "meo g"; bulbul:v3 "moo g".
+  - `5 mcg` (`u_5_mcg`, written): latest "mcnaif"; bulbul:v4-flash "mcgrey"; bulbul:v3 "mcg".
+  - latest spelled-out control `दवा पाँच माइक्रोग्राम है।` (one shared clip for `u_5_ug` and `u_5_mcg`): heard "माइक्रोग्राम" clearly.
+- These 7 clips (6 written + 1 shared control) are confirmed by ear. Every other clip (all repeat 2 clips, all other controls, and all repeat-1 written clips for the other six units) is a suspect: no person has listened to it.
+- The ear results agree with the flags for `5 µg` on all three models (no unit word was heard) and for `5 mcg` on latest ("mcnaif") and bulbul:v4-flash ("mcgrey"). On bulbul:v3 the ear heard "mcg" for repeat 1 of `5 mcg`, while the transcript for that clip said `एम.सी.जी.` (the flag came from the transcript).
 
 ## Voices
 
@@ -36,24 +45,24 @@ Status: ALL clips are SUSPECT. No person has listened to any clip. A flag is a p
 
 | model | input | written-form clips flagged | flags seen | warnings (per clip) | confirmed by ear (repeat 1 written) |
 |---|---|---|---|---|---|
-| latest (sarvam-latest-tts) | u_5_ug | 2 of 2 | changed_unit | `null` x2 | 0 of 2 |
-| latest (sarvam-latest-tts) | u_5_mcg | 2 of 2 | changed_unit | `null` x2 | 0 of 2 |
+| latest (sarvam-latest-tts) | u_5_ug | 2 of 2 | changed_unit | `null` x2 | 1 of 2 (repeat 1: heard "दवा पाँच की है") |
+| latest (sarvam-latest-tts) | u_5_mcg | 2 of 2 | changed_unit | `null` x2 | 1 of 2 (repeat 1: heard "mcnaif") |
 | latest (sarvam-latest-tts) | u_10_u | 0 of 2 | (none) | `["Some of the audio could not be quality-checked, so it may contain mistakes."]` x2 | 0 of 2 |
 | latest (sarvam-latest-tts) | u_10_iu | 0 of 2 | (none) | `["Some of the audio could not be quality-checked, so it may contain mistakes."]` x2 | 0 of 2 |
 | latest (sarvam-latest-tts) | u_5mg_5ml | 0 of 2 | (none) | `["Some of the audio could not be quality-checked, so it may contain mistakes."]` x2 | 0 of 2 |
 | latest (sarvam-latest-tts) | u_10_mg_kg | 0 of 2 | (none) | `["Some of the audio could not be quality-checked, so it may contain mistakes."]` x2 | 0 of 2 |
 | latest (sarvam-latest-tts) | u_le_5_mg | 0 of 2 | (none) | `null` x2 | 0 of 2 |
 | latest (sarvam-latest-tts) | u_q8h | 2 of 2 | changed_unit | `["Some of the audio could not be quality-checked, so it may contain mistakes."]` x2 | 0 of 2 |
-| bulbul:v4-flash | u_5_ug | 2 of 2 | changed_unit | `null` x2 | 0 of 2 |
-| bulbul:v4-flash | u_5_mcg | 2 of 2 | changed_unit | `null` x2 | 0 of 2 |
+| bulbul:v4-flash | u_5_ug | 2 of 2 | changed_unit | `null` x2 | 1 of 2 (repeat 1: heard "meo g") |
+| bulbul:v4-flash | u_5_mcg | 2 of 2 | changed_unit | `null` x2 | 1 of 2 (repeat 1: heard "mcgrey") |
 | bulbul:v4-flash | u_10_u | 0 of 2 | (none) | `null` x2 | 0 of 2 |
 | bulbul:v4-flash | u_10_iu | 0 of 2 | (none) | `null` x2 | 0 of 2 |
 | bulbul:v4-flash | u_5mg_5ml | 0 of 2 | (none) | `null` x2 | 0 of 2 |
 | bulbul:v4-flash | u_10_mg_kg | 0 of 2 | (none) | `null` x2 | 0 of 2 |
 | bulbul:v4-flash | u_le_5_mg | 0 of 2 | (none) | `null` x2 | 0 of 2 |
 | bulbul:v4-flash | u_q8h | 2 of 2 | changed_unit | `null` x2 | 0 of 2 |
-| bulbul:v3 | u_5_ug | 2 of 2 | changed_unit | `null` x2 | 0 of 2 |
-| bulbul:v3 | u_5_mcg | 1 of 2 | changed_unit | `null` x2 | 0 of 2 |
+| bulbul:v3 | u_5_ug | 2 of 2 | changed_unit | `null` x2 | 1 of 2 (repeat 1: heard "moo g") |
+| bulbul:v3 | u_5_mcg | 1 of 2 | changed_unit | `null` x2 | 1 of 2 (repeat 1: heard "mcg") |
 | bulbul:v3 | u_10_u | 0 of 2 | (none) | `null` x2 | 0 of 2 |
 | bulbul:v3 | u_10_iu | 1 of 2 | changed_amount, changed_unit | `null` x2 | 0 of 2 |
 | bulbul:v3 | u_5mg_5ml | 0 of 2 | (none) | `null` x2 | 0 of 2 |
@@ -69,9 +78,9 @@ Written: `दवा 5 µg है।` (12 chars). Control: `दवा पाँ�
 
 | variant | repeat | input | transcript | amounts got | units got | flags | ear check | warnings | TTS request_id | STT request_id | audio | copied to |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| written | 1 | `दवा 5 µg है।` | `दवा 5 की है।` | `5` | `(none)` | changed_unit | not listened (suspect) | `null` | 20261229_6bb0ba4d-38f4-46b9-88f8-31c6e043129a | 20261229_3240b01a-175a-43f2-9950-2c3912f48eb7 | `data/raw/units_20261229T063036Z_001_latest_u_5_ug_written_20261229_6bb0ba4d-38f4-46b9-88f8-31c6e043129a_r1.wav` | `data/raw/listen/units/latest_u_5_ug_written_r1.wav` |
+| written | 1 | `दवा 5 µg है।` | `दवा 5 की है।` | `5` | `(none)` | changed_unit | confirmed by ear: heard "दवा पाँच की है" | `null` | 20261229_6bb0ba4d-38f4-46b9-88f8-31c6e043129a | 20261229_3240b01a-175a-43f2-9950-2c3912f48eb7 | `data/raw/units_20261229T063036Z_001_latest_u_5_ug_written_20261229_6bb0ba4d-38f4-46b9-88f8-31c6e043129a_r1.wav` | `data/raw/listen/units/latest_u_5_ug_written_r1.wav` |
 | written | 2 | `दवा 5 µg है।` | `दवा 5 जी है।` | `5` | `(none)` | changed_unit | not listened (suspect) | `null` | 20261229_b097d6dd-ce35-4e09-992b-149ac694e2ce | 20261229_cb7ef51c-7385-40d4-ad57-3bb3cceb94bd | `data/raw/units_20261229T063036Z_002_latest_u_5_ug_written_20261229_b097d6dd-ce35-4e09-992b-149ac694e2ce_r2.wav` | - |
-| control | 1 | `दवा पाँच माइक्रोग्राम है।` | `दवा 5 माइक्रोग्राम है।` | `5` | `MCG` | control (reference) | not listened (suspect) | `null` | 20261229_fb4f0f0d-7658-47bb-81cf-3d9874a628d9 | 20261229_23737b7a-e50b-4132-9128-abc5f8395a02 | `data/raw/units_20261229T063036Z_003_latest_u_5_ug_control_20261229_fb4f0f0d-7658-47bb-81cf-3d9874a628d9_r1.wav` | `data/raw/listen/units/latest_u_5_ug_control_r1.wav` |
+| control | 1 | `दवा पाँच माइक्रोग्राम है।` | `दवा 5 माइक्रोग्राम है।` | `5` | `MCG` | control (reference) | confirmed by ear: heard "माइक्रोग्राम" clearly (shared control clip) | `null` | 20261229_fb4f0f0d-7658-47bb-81cf-3d9874a628d9 | 20261229_23737b7a-e50b-4132-9128-abc5f8395a02 | `data/raw/units_20261229T063036Z_003_latest_u_5_ug_control_20261229_fb4f0f0d-7658-47bb-81cf-3d9874a628d9_r1.wav` | `data/raw/listen/units/latest_u_5_ug_control_r1.wav` |
 | control | 2 | `दवा पाँच माइक्रोग्राम है।` | `दवा 5 माइक्रोग्राम है।` | `5` | `MCG` | control (reference) | not listened (suspect) | `null` | 20261229_3fb3d151-101a-4f02-a2bb-e9607f2d2c62 | 20261229_2a134702-a922-4a25-8d17-00e0846b0c56 | `data/raw/units_20261229T063036Z_004_latest_u_5_ug_control_20261229_3fb3d151-101a-4f02-a2bb-e9607f2d2c62_r2.wav` | - |
 
 ### u_5_mcg (microgram abbreviation (5 mcg))
@@ -80,9 +89,9 @@ Written: `दवा 5 mcg है।` (13 chars). Control: `दवा पाँ�
 
 | variant | repeat | input | transcript | amounts got | units got | flags | ear check | warnings | TTS request_id | STT request_id | audio | copied to |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| written | 1 | `दवा 5 mcg है।` | `दवा 5 मैकनेफ है।` | `5` | `(none)` | changed_unit | not listened (suspect) | `null` | 20261229_87e0080f-b0af-41f6-9270-4681e62ea608 | 20261229_a6599e21-2b26-4b2e-9baf-95ac71d9a3ae | `data/raw/units_20261229T063036Z_005_latest_u_5_mcg_written_20261229_87e0080f-b0af-41f6-9270-4681e62ea608_r1.wav` | `data/raw/listen/units/latest_u_5_mcg_written_r1.wav` |
+| written | 1 | `दवा 5 mcg है।` | `दवा 5 मैकनेफ है।` | `5` | `(none)` | changed_unit | confirmed by ear: heard "mcnaif" | `null` | 20261229_87e0080f-b0af-41f6-9270-4681e62ea608 | 20261229_a6599e21-2b26-4b2e-9baf-95ac71d9a3ae | `data/raw/units_20261229T063036Z_005_latest_u_5_mcg_written_20261229_87e0080f-b0af-41f6-9270-4681e62ea608_r1.wav` | `data/raw/listen/units/latest_u_5_mcg_written_r1.wav` |
 | written | 2 | `दवा 5 mcg है।` | `दवा 5 एम.सी.जी. है।` | `5` | `(none)` | changed_unit | not listened (suspect) | `null` | 20261229_f730cd6d-8264-4855-a971-5a186979e210 | 20261229_f40be5d5-b6ec-4943-be9d-79bcbff6d0ba | `data/raw/units_20261229T063036Z_006_latest_u_5_mcg_written_20261229_f730cd6d-8264-4855-a971-5a186979e210_r2.wav` | - |
-| control | 1 | `दवा पाँच माइक्रोग्राम है।` | `दवा 5 माइक्रोग्राम है।` | `5` | `MCG` | control (reference) | not listened (suspect) | `null` | 20261229_fb4f0f0d-7658-47bb-81cf-3d9874a628d9 | 20261229_23737b7a-e50b-4132-9128-abc5f8395a02 | `data/raw/units_20261229T063036Z_007_latest_u_5_mcg_control_20261229_fb4f0f0d-7658-47bb-81cf-3d9874a628d9_r1.wav` | `data/raw/listen/units/latest_u_5_mcg_control_r1.wav` |
+| control | 1 | `दवा पाँच माइक्रोग्राम है।` | `दवा 5 माइक्रोग्राम है।` | `5` | `MCG` | control (reference) | confirmed by ear: heard "माइक्रोग्राम" clearly (shared control clip) | `null` | 20261229_fb4f0f0d-7658-47bb-81cf-3d9874a628d9 | 20261229_23737b7a-e50b-4132-9128-abc5f8395a02 | `data/raw/units_20261229T063036Z_007_latest_u_5_mcg_control_20261229_fb4f0f0d-7658-47bb-81cf-3d9874a628d9_r1.wav` | `data/raw/listen/units/latest_u_5_mcg_control_r1.wav` |
 | control | 2 | `दवा पाँच माइक्रोग्राम है।` | `दवा 5 माइक्रोग्राम है।` | `5` | `MCG` | control (reference) | not listened (suspect) | `null` | 20261229_3fb3d151-101a-4f02-a2bb-e9607f2d2c62 | 20261229_2a134702-a922-4a25-8d17-00e0846b0c56 | `data/raw/units_20261229T063036Z_008_latest_u_5_mcg_control_20261229_3fb3d151-101a-4f02-a2bb-e9607f2d2c62_r2.wav` | - |
 
 ### u_10_u (unit letter (10 U))
@@ -159,7 +168,7 @@ Written: `दवा 5 µg है।` (12 chars). Control: `दवा पाँ�
 
 | variant | repeat | input | transcript | amounts got | units got | flags | ear check | warnings | TTS request_id | STT request_id | audio | copied to |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| written | 1 | `दवा 5 µg है।` | `दवा 5 म्यू जी है।` | `5` | `U` | changed_unit | not listened (suspect) | `null` | 20261229_7aa0b2f4-add7-4614-81cf-46f750c3cb75 | 20261229_e8e0a7de-326f-406e-981e-7aa5863d6738 | `data/raw/units_20261229T063036Z_033_flash_u_5_ug_written_20261229_7aa0b2f4-add7-4614-81cf-46f750c3cb75_r1.wav` | `data/raw/listen/units/flash_u_5_ug_written_r1.wav` |
+| written | 1 | `दवा 5 µg है।` | `दवा 5 म्यू जी है।` | `5` | `U` | changed_unit | confirmed by ear: heard "meo g" | `null` | 20261229_7aa0b2f4-add7-4614-81cf-46f750c3cb75 | 20261229_e8e0a7de-326f-406e-981e-7aa5863d6738 | `data/raw/units_20261229T063036Z_033_flash_u_5_ug_written_20261229_7aa0b2f4-add7-4614-81cf-46f750c3cb75_r1.wav` | `data/raw/listen/units/flash_u_5_ug_written_r1.wav` |
 | written | 2 | `दवा 5 µg है।` | `दवा 5 म्यू जी है।` | `5` | `U` | changed_unit | not listened (suspect) | `null` | 20261229_c51dd4dd-7ac6-424a-b408-7eda309ae039 | 20261229_93075704-7777-4682-a11f-87624fddeab3 | `data/raw/units_20261229T063036Z_034_flash_u_5_ug_written_20261229_c51dd4dd-7ac6-424a-b408-7eda309ae039_r2.wav` | - |
 | control | 1 | `दवा पाँच माइक्रोग्राम है।` | `दवा 5 माइक्रोग्राम है।` | `5` | `MCG` | control (reference) | not listened (suspect) | `null` | 20261229_df291144-1d62-4482-ae6e-d42f1f32b726 | 20261229_2c6c7482-9658-45a1-934e-f5f21e254d2d | `data/raw/units_20261229T063036Z_035_flash_u_5_ug_control_20261229_df291144-1d62-4482-ae6e-d42f1f32b726_r1.wav` | `data/raw/listen/units/flash_u_5_ug_control_r1.wav` |
 | control | 2 | `दवा पाँच माइक्रोग्राम है।` | `दवा 5 माइक्रोग्राम है।` | `5` | `MCG` | control (reference) | not listened (suspect) | `null` | 20261229_de81e79c-ac66-4106-be6d-89af61026243 | 20261229_0dbdd4e8-db13-4263-a347-c4ae62259b82 | `data/raw/units_20261229T063036Z_036_flash_u_5_ug_control_20261229_de81e79c-ac66-4106-be6d-89af61026243_r2.wav` | - |
@@ -170,7 +179,7 @@ Written: `दवा 5 mcg है।` (13 chars). Control: `दवा पाँ�
 
 | variant | repeat | input | transcript | amounts got | units got | flags | ear check | warnings | TTS request_id | STT request_id | audio | copied to |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| written | 1 | `दवा 5 mcg है।` | `दवा 5 में ग्रे है।` | `5` | `(none)` | changed_unit | not listened (suspect) | `null` | 20261229_a4ca919b-ae99-46ed-b2ec-99ae7492866c | 20261229_75e8e407-131e-4636-af01-b4294d1e630c | `data/raw/units_20261229T063036Z_037_flash_u_5_mcg_written_20261229_a4ca919b-ae99-46ed-b2ec-99ae7492866c_r1.wav` | `data/raw/listen/units/flash_u_5_mcg_written_r1.wav` |
+| written | 1 | `दवा 5 mcg है।` | `दवा 5 में ग्रे है।` | `5` | `(none)` | changed_unit | confirmed by ear: heard "mcgrey" | `null` | 20261229_a4ca919b-ae99-46ed-b2ec-99ae7492866c | 20261229_75e8e407-131e-4636-af01-b4294d1e630c | `data/raw/units_20261229T063036Z_037_flash_u_5_mcg_written_20261229_a4ca919b-ae99-46ed-b2ec-99ae7492866c_r1.wav` | `data/raw/listen/units/flash_u_5_mcg_written_r1.wav` |
 | written | 2 | `दवा 5 mcg है।` | `दवा 5 में ग्रे है।` | `5` | `(none)` | changed_unit | not listened (suspect) | `null` | 20261229_325d633a-4f39-4375-b535-acf723c10cce | 20261229_6bf6ceec-7a75-460d-9361-64ea513990be | `data/raw/units_20261229T063036Z_038_flash_u_5_mcg_written_20261229_325d633a-4f39-4375-b535-acf723c10cce_r2.wav` | - |
 | control | 1 | `दवा पाँच माइक्रोग्राम है।` | `दवा 5 माइक्रोग्राम है।` | `5` | `MCG` | control (reference) | not listened (suspect) | `null` | 20261229_df291144-1d62-4482-ae6e-d42f1f32b726 | 20261229_2c6c7482-9658-45a1-934e-f5f21e254d2d | `data/raw/units_20261229T063036Z_039_flash_u_5_mcg_control_20261229_df291144-1d62-4482-ae6e-d42f1f32b726_r1.wav` | `data/raw/listen/units/flash_u_5_mcg_control_r1.wav` |
 | control | 2 | `दवा पाँच माइक्रोग्राम है।` | `दवा 5 माइक्रोग्राम है।` | `5` | `MCG` | control (reference) | not listened (suspect) | `null` | 20261229_de81e79c-ac66-4106-be6d-89af61026243 | 20261229_0dbdd4e8-db13-4263-a347-c4ae62259b82 | `data/raw/units_20261229T063036Z_040_flash_u_5_mcg_control_20261229_de81e79c-ac66-4106-be6d-89af61026243_r2.wav` | - |
@@ -249,7 +258,7 @@ Written: `दवा 5 µg है।` (12 chars). Control: `दवा पाँ�
 
 | variant | repeat | input | transcript | amounts got | units got | flags | ear check | warnings | TTS request_id | STT request_id | audio | copied to |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| written | 1 | `दवा 5 µg है।` | `दवा 5 मूजी है।` | `5` | `(none)` | changed_unit | not listened (suspect) | `null` | 20261229_9020fe53-c5b2-4f8a-9c02-cbbf18c6e718 | 20261229_045b0e1e-3b01-46b9-bd8a-4100e2aa35d0 | `data/raw/units_20261229T063036Z_065_v3_u_5_ug_written_20261229_9020fe53-c5b2-4f8a-9c02-cbbf18c6e718_r1.wav` | `data/raw/listen/units/v3_u_5_ug_written_r1.wav` |
+| written | 1 | `दवा 5 µg है।` | `दवा 5 मूजी है।` | `5` | `(none)` | changed_unit | confirmed by ear: heard "moo g" | `null` | 20261229_9020fe53-c5b2-4f8a-9c02-cbbf18c6e718 | 20261229_045b0e1e-3b01-46b9-bd8a-4100e2aa35d0 | `data/raw/units_20261229T063036Z_065_v3_u_5_ug_written_20261229_9020fe53-c5b2-4f8a-9c02-cbbf18c6e718_r1.wav` | `data/raw/listen/units/v3_u_5_ug_written_r1.wav` |
 | written | 2 | `दवा 5 µg है।` | `दवा 5 मूजी है।` | `5` | `(none)` | changed_unit | not listened (suspect) | `null` | 20261229_4091440b-a102-48dd-8e8d-da7e59bf0c83 | 20261229_3e48a59e-1736-403e-a65e-b34add912e1d | `data/raw/units_20261229T063036Z_066_v3_u_5_ug_written_20261229_4091440b-a102-48dd-8e8d-da7e59bf0c83_r2.wav` | - |
 | control | 1 | `दवा पाँच माइक्रोग्राम है।` | `दवा 5 माइक्रोग्राम है।` | `5` | `MCG` | control (reference) | not listened (suspect) | `null` | 20261229_fa1d055a-0e6d-4cbd-84d2-33dbd6de2323 | 20261229_baaca8e1-f174-4c7f-bb62-20e64b7c5f42 | `data/raw/units_20261229T063036Z_067_v3_u_5_ug_control_20261229_fa1d055a-0e6d-4cbd-84d2-33dbd6de2323_r1.wav` | `data/raw/listen/units/v3_u_5_ug_control_r1.wav` |
 | control | 2 | `दवा पाँच माइक्रोग्राम है।` | `दवा 5 माइक्रोग्राम है।` | `5` | `MCG` | control (reference) | not listened (suspect) | `null` | 20261229_5312a8ed-8512-4436-9be1-c9433a2a332a | 20261229_21bcf750-d226-48b9-869f-79e58ce0c50d | `data/raw/units_20261229T063036Z_068_v3_u_5_ug_control_20261229_5312a8ed-8512-4436-9be1-c9433a2a332a_r2.wav` | - |
@@ -260,7 +269,7 @@ Written: `दवा 5 mcg है।` (13 chars). Control: `दवा पाँ�
 
 | variant | repeat | input | transcript | amounts got | units got | flags | ear check | warnings | TTS request_id | STT request_id | audio | copied to |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| written | 1 | `दवा 5 mcg है।` | `दवा 5 एम.सी.जी. है।` | `5` | `(none)` | changed_unit | not listened (suspect) | `null` | 20261229_a6751ae9-ef29-4ee2-b95f-6ecfc5c325e8 | 20261229_6963ed64-9dea-49c9-a346-b7dc26ff12fd | `data/raw/units_20261229T063036Z_069_v3_u_5_mcg_written_20261229_a6751ae9-ef29-4ee2-b95f-6ecfc5c325e8_r1.wav` | `data/raw/listen/units/v3_u_5_mcg_written_r1.wav` |
+| written | 1 | `दवा 5 mcg है।` | `दवा 5 एम.सी.जी. है।` | `5` | `(none)` | changed_unit | confirmed by ear: heard "mcg" | `null` | 20261229_a6751ae9-ef29-4ee2-b95f-6ecfc5c325e8 | 20261229_6963ed64-9dea-49c9-a346-b7dc26ff12fd | `data/raw/units_20261229T063036Z_069_v3_u_5_mcg_written_20261229_a6751ae9-ef29-4ee2-b95f-6ecfc5c325e8_r1.wav` | `data/raw/listen/units/v3_u_5_mcg_written_r1.wav` |
 | written | 2 | `दवा 5 mcg है।` | `दवा 5 एम सी जी है।` | `5` | `MCG` | (none) | not listened (suspect) | `null` | 20261229_3d1c97d5-f125-406a-952d-1fed39b2134f | 20261229_cf2a5ed4-a2a0-49d9-8187-82cdee3222a3 | `data/raw/units_20261229T063036Z_070_v3_u_5_mcg_written_20261229_3d1c97d5-f125-406a-952d-1fed39b2134f_r2.wav` | - |
 | control | 1 | `दवा पाँच माइक्रोग्राम है।` | `दवा 5 माइक्रोग्राम है।` | `5` | `MCG` | control (reference) | not listened (suspect) | `null` | 20261229_fa1d055a-0e6d-4cbd-84d2-33dbd6de2323 | 20261229_baaca8e1-f174-4c7f-bb62-20e64b7c5f42 | `data/raw/units_20261229T063036Z_071_v3_u_5_mcg_control_20261229_fa1d055a-0e6d-4cbd-84d2-33dbd6de2323_r1.wav` | `data/raw/listen/units/v3_u_5_mcg_control_r1.wav` |
 | control | 2 | `दवा पाँच माइक्रोग्राम है।` | `दवा 5 माइक्रोग्राम है।` | `5` | `MCG` | control (reference) | not listened (suspect) | `null` | 20261229_5312a8ed-8512-4436-9be1-c9433a2a332a | 20261229_21bcf750-d226-48b9-869f-79e58ce0c50d | `data/raw/units_20261229T063036Z_072_v3_u_5_mcg_control_20261229_5312a8ed-8512-4436-9be1-c9433a2a332a_r2.wav` | - |
@@ -339,7 +348,7 @@ Written: `दवा q8h लें।` (12 chars). Control: `दवा हर आ
 
 ## Open questions
 
-- Every clip in this run is a suspect: no person has listened to any clip.
+- Only the 7 clips in the listening note are confirmed by ear. Every other clip in this run is a suspect: no person has listened to it.
 - Transcripts come from Saaras, which may rewrite units or numbers itself; a flag is a possible change in the transcript, not proof that the audio changed meaning.
 - The unit mapping covers common spoken and written Hindi and English forms. A correct reading outside that list (for example a different Hindi spelling of microgram) could show a false `changed_unit` flag; listening resolves it.
 - The three models use different voices (Simran on the latest model and v4 Flash, Priya on v3), so voice differences are part of the comparison.

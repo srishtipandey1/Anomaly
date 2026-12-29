@@ -119,9 +119,19 @@ CASES = [
      "control": "दवा हर आठ घंटे में लें।"},
 ]
 
-# User listening checks: repeat 1 of a written clip in data/raw/listen/units/.
-# (model_key, case_id) -> what the user heard. Empty until someone listens.
-EAR_HEARD = {}
+# User listening checks: repeat 1 clips in data/raw/listen/units/ that the user
+# listened to. (model_key, case_id, variant) -> what the user heard.
+# The control sentence is the same for u_5_ug and u_5_mcg, so they share one clip.
+EAR_HEARD = {
+    ("latest", "u_5_ug", "written"): '"दवा पाँच की है"',
+    ("flash", "u_5_ug", "written"): '"meo g"',
+    ("v3", "u_5_ug", "written"): '"moo g"',
+    ("latest", "u_5_mcg", "written"): '"mcnaif"',
+    ("flash", "u_5_mcg", "written"): '"mcgrey"',
+    ("v3", "u_5_mcg", "written"): '"mcg"',
+    ("latest", "u_5_ug", "control"): '"माइक्रोग्राम" clearly (shared control clip)',
+    ("latest", "u_5_mcg", "control"): '"माइक्रोग्राम" clearly (shared control clip)',
+}
 
 DEV_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 
@@ -174,8 +184,9 @@ def compare_units(ref_text, var_text):
 
 
 def ear_cell(model_key, case_id, variant, repeat):
-    if variant == "written" and repeat == 1 and (model_key, case_id) in EAR_HEARD:
-        return f"confirmed by ear: heard {EAR_HEARD[(model_key, case_id)]}"
+    key = (model_key, case_id, variant)
+    if repeat == 1 and key in EAR_HEARD:
+        return f"confirmed by ear: heard {EAR_HEARD[key]}"
     return "not listened (suspect)"
 
 
@@ -448,8 +459,28 @@ def write_findings(run, model_id):
         f"Inputs: {len(CASES)} written medicine units and one spelled-out control for each "
         f"({len(CASES) * 2} inputs). Repeats per input per model: {REPEATS}.",
         "",
-        "Status: ALL clips are SUSPECT. No person has listened to any clip. A flag is a "
-        "possible unit or amount change seen in the Saaras transcript, not a confirmed bug.",
+        "Status: the 7 repeat-1 clips the user listened to (6 written clips for `5 µg` and "
+        "`5 mcg` on all 3 models, plus the latest model's shared spelled-out control) are "
+        "confirmed by ear (see the listening note). All other clips are SUSPECT: no person "
+        "has listened to them. A flag is a possible unit or amount change seen in the "
+        "Saaras transcript, not a confirmed bug.",
+        "",
+        "## User listening note",
+        "",
+        "- The user listened to repeat 1 of these clips in `data/raw/listen/units/` and heard:",
+        "  - `5 µg` (`u_5_ug`, written): latest \"दवा पाँच की है\"; bulbul:v4-flash "
+        "\"meo g\"; bulbul:v3 \"moo g\".",
+        "  - `5 mcg` (`u_5_mcg`, written): latest \"mcnaif\"; bulbul:v4-flash \"mcgrey\"; "
+        "bulbul:v3 \"mcg\".",
+        "  - latest spelled-out control `दवा पाँच माइक्रोग्राम है।` (one shared clip for "
+        "`u_5_ug` and `u_5_mcg`): heard \"माइक्रोग्राम\" clearly.",
+        "- These 7 clips (6 written + 1 shared control) are confirmed by ear. Every other "
+        "clip (all repeat 2 clips, all other controls, and all repeat-1 written clips for "
+        "the other six units) is a suspect: no person has listened to it.",
+        "- The ear results agree with the flags for `5 µg` on all three models (no unit "
+        "word was heard) and for `5 mcg` on latest (\"mcnaif\") and bulbul:v4-flash "
+        "(\"mcgrey\"). On bulbul:v3 the ear heard \"mcg\" for repeat 1 of `5 mcg`, while "
+        "the transcript for that clip said `एम.सी.जी.` (the flag came from the transcript).",
         "",
         "## Voices",
         "",
@@ -500,9 +531,9 @@ def write_findings(run, model_id):
             rows = [r for r in case["rows"] if r.get("variant") == "written" and not r.get("skipped")]
             flagged = [r for r in rows if r.get("flagged")]
             flag_names = sorted({f for r in flagged for f in r["flags"]})
-            if (model["key"], case["id"]) in EAR_HEARD:
-                ear = (f"1 of {len(rows)} (repeat 1: heard "
-                       f"{EAR_HEARD[(model['key'], case['id'])]})")
+            ear_key = (model["key"], case["id"], "written")
+            if ear_key in EAR_HEARD:
+                ear = f"1 of {len(rows)} (repeat 1: heard {EAR_HEARD[ear_key]})"
             else:
                 ear = f"0 of {len(rows)}"
             lines.append(
@@ -583,7 +614,8 @@ def write_findings(run, model_id):
         "",
         "## Open questions",
         "",
-        "- Every clip in this run is a suspect: no person has listened to any clip.",
+        "- Only the 7 clips in the listening note are confirmed by ear. Every other clip in "
+        "this run is a suspect: no person has listened to it.",
         "- Transcripts come from Saaras, which may rewrite units or numbers itself; a flag "
         "is a possible change in the transcript, not proof that the audio changed meaning.",
         "- The unit mapping covers common spoken and written Hindi and English forms. A "
