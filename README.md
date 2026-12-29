@@ -1,4 +1,10 @@
-# Anomaly
+<div align="center">
+
+<img src="docs/assets/banner.png" alt="Anomaly — What you type isn't always what it says." width="100%">
+
+<a href="https://srishtipandey1.github.io/Anomaly/"><img src="https://img.shields.io/badge/LIVE%20REPORT-srishtipandey1.github.io%2FAnomaly-c02d14?style=for-the-badge" alt="Live report"></a>
+<a href="docs/assets/demo.gif"><img src="https://img.shields.io/badge/DEMO-WATCH%20THE%20GIF-191712?style=for-the-badge" alt="Demo GIF"></a>
+<a href="https://srishtipandey1.github.io/Anomaly/#archive"><img src="https://img.shields.io/badge/EVIDENCE-8%20REPORTS%20%2B%2021%20EAR%20CHECKS-8f5c08?style=for-the-badge" alt="Evidence"></a>
 
 **What you type isn't always what it says.**
 
@@ -9,6 +15,8 @@ Numbers change. A dose unit is not said as a word. A stray `<` is read out loud.
 **Live report:** [srishtipandey1.github.io/Anomaly](https://srishtipandey1.github.io/Anomaly/) &nbsp;&middot;&nbsp; **Demo:** the GIF below ([`docs/assets/demo.gif`](docs/assets/demo.gif)) &nbsp;&middot;&nbsp; **Full evidence:** live report, archive section
 
 ### See the checker catch it
+
+</div>
 
 ![Anomaly demo: exhibit tabs and the text checker](docs/assets/demo.gif)
 
